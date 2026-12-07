@@ -115,3 +115,5 @@ Node.js 18 以上で `node test.cjs`。外部ライブラリ・ビルド不要�
 - 学年・科目別ナビ29単元、小4の空気と水の性質・温度と体積、中2の化学変化と原子・分子、高校化学。小4では定性的な理解、公式は発展。実験器具図鑑20項目、自由研究テーマ13種類。既存の3保存キーとフォーマットを維持。
 - 参考：ACS https://www.acs.org/middleschoolchemistry/lessonplans/chapter6/lesson2.html 、OpenStax https://openstax.org/books/chemistry-2e/pages/9-2-relating-pressure-volume-amount-and-temperature-the-ideal-gas-law 、文科省小学校理科解説 p.48–49 https://www.mext.go.jp/content/20211020-mxt_kyoiku02-100002607_05.pdf 、中学校理科解説 https://www.mext.go.jp/kaigisiryo/content/000235671.pdf 。確認2026-12-07。新規図は計算に基づく模式図。生成画像・実演動画は追加せず。
 - QA：JS互換assertハーネス124件、全1201条件、全70ミッション（旧回路2含む）到達性、追加Canvas 75描画呼び出しで非有限座標なし。実ブラウザー・実機・現物予備実験・印刷・本番・PWAは未確認。
+
+- 追加QA：模擬DOM・Canvas・localStorageで実験カード27件、家庭用フィルター14件、小4・中2学年ナビから実物ガイド、器具図鑑20項目、自由研究テーマ13種と保存、新規3実験の実測入力とミッション達成・仮想記録保存、PWAバージョン参照を確認。実ブラウザー・印刷・現物は未検証。

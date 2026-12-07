@@ -1,4 +1,4 @@
-# ふしぎの実験室 v0.11.0
+# ふしぎの実験室 v0.12.0
 
 まなびたね 科学実験シリーズ S04。実験の条件・予想・比較・考察・記録をつなぐ総合実験室。
 
@@ -99,3 +99,9 @@ Node.js 18 以上で `node test.cjs`。外部ライブラリ・ビルド不要�
 - 出典（確認2026-12-07）：Harvard BTB https://sciencedemonstrations.fas.harvard.edu/presentations/bromothymolblue 、USGS https://www.usgs.gov/special-topics/water-science-school/properties-water 、ACS https://www.acs.org/education/activities/red-cabbage-indicator.html 、学校図書 https://r7-kagaku.gakuto-plus.jp/1-2/2-2/ 、MSU https://openbooks.lib.msu.edu/orgchemlabmanual/chapter/filtration-2/ 、OpenStax https://openstax.org/books/chemistry/pages/1-4-measurements 。図版転載なし。
 - 実物準備・記録・写真・印刷の共通機能を利用。既存保存形式・画像資産維持。追加図はCanvas模式図。GPT Images素材・動画は追加せず。
 - QA：JS互換assertハーネス105件、全1176条件、全61ミッション（旧回路2含む）到達性、追加Canvas 228呼び出しで非有限座標なし。実ブラウザー、実機、現物予備実験、印刷・PWA・本番接続は未確認。
+
+## v0.12.0 総合理科ナビ・実験器具図鑑・自由研究メーカー（2026-12-07）
+- 学年・科目10区分、26単元、24教材ID（23仮想実験＋電気専用アプリ・基本回路ガイド）への入口。授業関連と発展・関連を区別し、全学習指導要領網羅とは表示しない。小中は平成29年告示、高校は平成30年告示の関連題材を参照。高校は学年ではなく科目系別。浮力を中3、密度を中1・小学生発展として案内。モデル計算式・保存キーは変更なし。参考：https://www.mext.go.jp/a_menu/shotou/new-cs/1384661.htm 、小学校解説 p.22–25、中学校理科解説（運動とエネルギー等）、高校理科解説（物理基礎等）。
+- 器具図鑑19項目、分類、読み、基本操作、安全注意、関連実験リンク。6項目に既存の関連実験画像を使用例として表示（器具固有の実物写真や正確な操作図ではない）。文科省観察・実験手引き https://www.mext.go.jp/a_menu/shotou/new-cs/senseiouen/1304651.htm を参考とする独自要約。学校・説明書・大人の指示を優先。新規画像・手順動画は未追加。
+- 自由研究：家庭で試せる12テーマ、任意テーマ、4段階の編集、研究12件まで端末内下書き保存（独立キー manabitane.s04.research.v1）。実測・仮想記録の明示的転記（写真はコピーしない）、実測/モデル欄を分離、計画書・レポートをA4印刷/PDF、個別・一括JSON、復元時に同じIDを上書きしない（破損データからの明示復元を除く）。テーマ例の計画のみひな形、予想・結果・考察は空欄。個人情報を入力しない。旧仮想・実物記録は維持。
+- QA：JS互換assertハーネス110件。新規モジュール・既存機能の計算・保存形式・資料対応・研究入力を検証。実ブラウザー・実機・印刷改ページ・PWA・現物予備実験・本番接続の最終QAは未実施。

@@ -23,3 +23,19 @@
 | buoyancy | `assets/cards/buoyancy.webp` | 720×316 | 15934 | カードのみ／ばねばかりが描かれていないため紹介のみ |
 | friction | `assets/cards/friction.webp` | 720×315 | 20530 | カードのみ／力の数値や測定手順を示さないため紹介のみ |
 | dissolution | `assets/cards/dissolution.webp` | 720×315 | 27850 | カード・実物ガイドの器具イメージ／器具のイメージ |
+
+## v0.14.0 実験器具の外観イラスト（2026-12-08）
+GPT Imagesで生成した3×3の原画（generation:2f2a08fd-db88-4221-9dc6-2c38fefc8e76）から8枚を切り出し、410×410pxのWebPに変換。外観を知るための参考画像のみ。目盛り・数値・規格・操作手順の正確な資料としては使用しない。分度器は目盛りの不正確さのため除外。別生成の画面イメージ（837a8ff1-dbca-40ac-8bcc-908c72c1abda）は素材として不採用。残り12器具は単体画像準備中。
+
+| ID | ファイル | サイズ（byte） | Git blob SHA |
+| --- | --- | ---: | --- |
+| balance | `assets/equipment/balance.webp` | 8808 | `14f369469ebf99dd6e4c35689f1e63c5e19aed7d` |
+| ruler | `assets/equipment/ruler.webp` | 9004 | `422351497622649187b71264244062f6ef91dda9` |
+| stopwatch | `assets/equipment/stopwatch.webp` | 14500 | `a9cd9f4d5894a05243091cdca2d8a27b8e42b532` |
+| thermometer | `assets/equipment/thermometer.webp` | 6088 | `541b48c1afc7e5622f782910dad89ce0488cbed8` |
+| hygrometer | `assets/equipment/hygrometer.webp` | 9990 | `8d0dcb2eb6cab2632f68eba810e84b99e0888fa0` |
+| forcegauge | `assets/equipment/forcegauge.webp` | 7624 | `97b00bf9915130a3d1380e6a050ee70baa7abf77` |
+| beaker | `assets/equipment/beaker.webp` | 7712 | `e444e311f8209b19c7b2df0196b6c3d12b49083a` |
+| cylinder | `assets/equipment/cylinder.webp` | 7520 | `1a92f81b9fe942c5808cbfc0100d5946ce33c75c` |
+
+合計71,246バイト。生成元・用途・確認日・代替テキストは media.js の equipment に登録。ローカルで計算したGit blobハッシュと登録結果の一致を確認。商用利用は公開・販売前に適用規約を確認する。

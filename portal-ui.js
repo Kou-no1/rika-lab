@@ -6,7 +6,7 @@ function create(opt){
  const source=(url,label)=>'<a href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">'+esc(label)+'</a>';
  const goButtons=id=>id==='circuit'?'<div class="portal-links"><a class="primary room-link" href="https://kou-no1.github.io/denki-no-hoshi/" target="_blank" rel="noopener noreferrer">でんきのほしへ（別タブ） ↗</a><button data-portal-real="circuit">基本回路の実物ガイド</button></div><small class="muted">電気は専用アプリで学びます。公開先への接続は未確認です。</small>':'<div class="portal-links"><button class="primary" data-portal-start="'+esc(id)+'">画面で実験</button><button data-portal-real="'+esc(id)+'" class="real-entry">実物で試す</button><button data-portal-learn="'+esc(id)+'">しくみを知る</button></div>';
  const wireLinks=()=>{bind('[data-portal-start]',el=>start(el.dataset.portalStart));bind('[data-portal-real]',el=>openReal(el.dataset.portalReal));bind('[data-portal-learn]',el=>openLearn(el.dataset.portalLearn));};
- let gradeId='g3',equipmentGroup='all',equipmentId=null,researchId=null,step=0,db=P.empty(),locked=false,saveError='';
+ let gradeId='g3',equipmentGroup='all',equipmentId=null,equipmentQuery='',equipmentMode='list',quizIndex=0,quizAnswers=[],researchId=null,step=0,db=P.empty(),locked=false,saveError='';
  try{const raw=localStorage.getItem(P.KEY);if(raw)db=P.normalize(JSON.parse(raw),C.ids)}catch(err){locked=true;saveError='以前の自由研究データを読み込めませんでした。元データを保護しています。JSONで退避または復元してください。'}
  function grade(focus){
    const g=P.GRADES.find(x=>x.id===gradeId)||P.GRADES[0];
@@ -18,23 +18,59 @@ function create(opt){
    '<aside class="portal-notice"><b>教材の範囲について</b><p>平成29・30年告示の学習指導要領の題材を参考に整理した、現在収録している実験への案内です。全単元を網羅していません。高校は履修科目により学年が異なります。授業時期・教科書の扱いは学校で確認してください。</p><p>'+source(P.SOURCES.curriculum,'文部科学省 学習指導要領・解説')+' ／ '+source(P.SOURCES.elementary,'小学校理科')+' ／ '+source(P.SOURCES.middle,'中学校理科')+' ／ '+source(P.SOURCES.high,'高校理科')+'</p></aside>',focus);
    on('back',()=>nav('home'));bind('[data-grade]',el=>{gradeId=el.dataset.grade;grade(false);main.querySelector('[data-grade="'+gradeId+'"]')?.focus({preventScroll:true})});wireLinks();
  }
- const imageExamples={balance:'dissolution',beaker:'dissolution',stand:'pendulum',leverkit:'lever',forcegauge:'friction',thermometer:'heatmix'};
+
+ const imageExamples={stand:'pendulum',leverkit:'lever'};
+ const equipmentImage=(id,mode='card')=>{
+   const a=M.getEquipment(id);
+   const fallback='<span class="equipment-img-fallback"'+(a?' hidden':'')+'>'+(mode==='quiz'?'画像が表示されない場合はヒントで考えよう。':a?'画像を表示できません':'器具単体の画像は準備中')+'</span>';
+   return '<div class="equipment-art equipment-art-'+mode+'">'+(a?'<img data-equipment-image="'+esc(id)+'" src="./'+esc(a.path)+'" alt="'+(mode==='card'?'':mode==='quiz'?'器具名クイズの出題イラスト':esc(a.alt)+'（生成イラスト）')+'" width="'+a.width+'" height="'+a.height+'" loading="'+(mode==='card'?'lazy':'eager')+'" decoding="async">':'')+fallback+'</div>';
+ };
+ function bindEquipmentArt(){main.querySelectorAll('img[data-equipment-image]').forEach(img=>{const fallback=img.nextElementSibling,apply=()=>{if(img.complete){const good=img.naturalWidth>0;img.hidden=!good;if(fallback)fallback.hidden=good}};img.addEventListener('load',()=>{img.hidden=false;if(fallback)fallback.hidden=true});img.addEventListener('error',()=>{img.hidden=true;if(fallback)fallback.hidden=false});apply()})}
+ const quizIds=()=>P.EQUIPMENT.filter(e=>M.getEquipment(e.id)).map(e=>e.id);
+ function resetEquipmentQuiz(){equipmentMode='quiz';equipmentId=null;quizIndex=0;quizAnswers=[];equipment(true)}
+ function openEquipmentDetail(id){equipmentMode='list';equipmentId=id;equipment(true)}
+ function renderEquipmentQuiz(focus){
+   const ids=quizIds(),q=P.equipmentQuiz(ids,quizIndex),lookup=id=>P.EQUIPMENT.find(e=>e.id===id);
+   const listButton='<button class="portal-back" id="equipment-list">← 器具の一覧にもどる</button>';
+   if(!q){
+     const score=P.equipmentQuizScore(ids,quizAnswers);
+     render(back()+heading('EQUIPMENT / PRACTICE','器具名クイズの結果','器具の外観・用途と名前を結びつけよう。')+listButton+
+      '<section class="panel stack equipment-quiz-result"><span class="eyebrow">RESULT</span><h2>'+score.correct+' / '+score.total+' 問正解</h2><p>'+esc(score.correct===score.total?'すべての名前を見つけられたね！':'迷った器具を図鑑でもう一度確認しよう。')+'</p>'+
+      (score.missed.length?'<div class="equipment-review">'+score.missed.map(id=>'<button data-equipment-review="'+esc(id)+'">'+esc(lookup(id).name)+'を確認 →</button>').join('')+'</div>':'')+
+      '<button class="primary" id="equipment-retry">もう一度挑戦する</button></section>',focus);
+     on('back',()=>nav('home'));on('equipment-list',()=>{equipmentMode='list';equipmentId=null;equipment(true)});on('equipment-retry',resetEquipmentQuiz);bind('[data-equipment-review]',el=>openEquipmentDetail(el.dataset.equipmentReview));return;
+   }
+   const e=lookup(q.answer),chosen=quizAnswers[quizIndex],answered=typeof chosen==='string',ok=answered&&chosen===q.answer;
+   render(back()+heading('EQUIPMENT / PRACTICE','この器具の名前は？','画像と用途を見て、器具の名前を選ぼう。時間制限はありません。')+listButton+
+   '<section class="panel stack equipment-quiz"><div class="label-row"><b>第 '+(quizIndex+1)+' / '+q.total+' 問</b><small class="muted">外観・用途の確認</small></div><div class="equipment-progress" aria-hidden="true"><i style="width:'+((quizIndex+(answered?1:0))/q.total*100)+'%"></i></div>'+
+   '<div class="equipment-quiz-main">'+equipmentImage(e.id,'quiz')+'<div class="equipment-quiz-options"><div class="equipment-clue"><b>ヒント・用途</b><p>'+esc(e.what)+'</p></div><div class="equipment-answer-grid" role="group" aria-label="器具名の選択肢">'+q.options.map(id=>'<button data-equipment-answer="'+esc(id)+'" '+(answered?'disabled':'')+' aria-pressed="'+(chosen===id)+'" class="'+(answered&&id===q.answer?'answer-correct':answered&&id===chosen?'answer-incorrect':'')+'">'+(answered&&id===q.answer?'✓ ':answered&&id===chosen?'× ':'')+esc(lookup(id).name)+'</button>').join('')+'</div>'+
+   (answered?'<div class="equipment-feedback" role="status"><b>'+esc(ok?'正解！':'答えを確認しよう')+'</b><p>正解：'+esc(e.name)+'</p><p>'+esc(e.what)+'</p><small>安全：'+esc(e.safety)+'</small></div>':'<p class="muted">ヒントだけで答えても大丈夫。</p>')+
+   '<button class="primary" id="equipment-next" '+(!answered?'disabled':'')+'>'+(quizIndex+1===q.total?'結果を見る':'次の問題へ')+' →</button></div></div><p class="muted equipment-image-note">生成イラストは外観の参考です。目盛りや数値を読む問題ではありません。学習履歴には記録しません。</p></section>',focus);
+   on('back',()=>nav('home'));on('equipment-list',()=>{equipmentMode='list';equipmentId=null;equipment(true)});bindEquipmentArt();
+   bind('[data-equipment-answer]',el=>{if(answered||!q.options.includes(el.dataset.equipmentAnswer))return;quizAnswers[quizIndex]=el.dataset.equipmentAnswer;renderEquipmentQuiz(false);$('equipment-next')?.focus({preventScroll:true})});
+   on('equipment-next',()=>{if(!answered)return;quizIndex++;renderEquipmentQuiz(true)});
+ }
  function equipment(focus){
+   if(equipmentMode==='quiz'){renderEquipmentQuiz(focus);return}
    const groups=['all',...new Set(P.EQUIPMENT.map(x=>x.group))];
    const e=P.EQUIPMENT.find(x=>x.id===equipmentId);
    if(e){
-     const aid=imageExamples[e.id],art=aid&&M.get(aid,false);
-     const picture=art?'<figure class="equipment-figure"><img src="./'+esc(art.path)+'" alt="'+esc(art.alt)+'（器具を使う実験の生成イラスト）" width="'+art.width+'" height="'+art.height+'"><figcaption>関連する実験の紹介イラスト（生成画像）。器具の実物写真・正確な操作図ではありません。</figcaption></figure>':'';
+     const a=M.getEquipment(e.id),aid=imageExamples[e.id],related=aid&&M.get(aid,false);
+     const picture=a?'<figure class="equipment-figure equipment-figure-dedicated">'+equipmentImage(e.id,'detail')+'<figcaption>器具単体の生成イラスト（外観の参考）。画像の目盛り・表示値は読み取り練習に使用しません。製品の仕様は器具ごとに異なります。</figcaption></figure>':related?'<figure class="equipment-figure"><img src="./'+esc(related.path)+'" alt="'+esc(related.alt)+'（関連する実験の生成イラスト）" width="'+related.width+'" height="'+related.height+'"><figcaption>関連実験の紹介用生成イラスト。器具単体の画像は準備中です。</figcaption></figure>':'';
      render(back()+heading('EQUIPMENT / 器具図鑑',e.name,e.what)+'<button class="portal-back" id="equipment-list">← 器具の一覧にもどる</button>'+
-     '<section class="equipment-detail"><div class="panel stack"><div class="label-row"><span class="portal-chip">'+esc(e.group)+'</span><small>'+esc(e.reading)+'</small></div><h2>使い方の基本</h2><ol class="portal-numbered">'+e.steps.map(s=>'<li>'+esc(s)+'</li>').join('')+'</ol><div class="safety-box"><h3>安全上の注意</h3><p>'+esc(e.safety)+'</p><p>実際には器具の説明書・学校のルール・先生や保護者の指示を優先してください。</p></div></div>'+picture+'</section>'+
+     '<section class="equipment-detail">'+picture+'<div class="panel stack"><div class="label-row"><span class="portal-chip">'+esc(e.group)+'</span><small>'+esc(e.reading)+'</small></div><h2>使い方の基本</h2><ol class="portal-numbered">'+e.steps.map(s=>'<li>'+esc(s)+'</li>').join('')+'</ol><div class="safety-box"><h3>安全上の注意</h3><p>'+esc(e.safety)+'</p><p>実際には器具の説明書・学校のルール・先生や保護者の指示を優先してください。</p></div></div></section>'+
      '<section class="portal-unit"><header><h2>この器具を使う実験・関連する実験</h2></header><div class="unit-labs">'+e.labs.map(id=>'<article class="unit-lab"><h3>'+esc(C.experiments[id].name)+'</h3>'+goButtons(id)+'</article>').join('')+'</div></section><p class="portal-notice muted">器具の基本操作をまとめた独自教材です。参考：'+source(P.SOURCES.guide,'文部科学省 小学校理科の観察・実験の手引き')+'。器具の種類により操作が異なる場合があります。</p>',focus);
-     on('back',()=>nav('home'));on('equipment-list',()=>{equipmentId=null;equipment(true)});wireLinks();return;
+     on('back',()=>nav('home'));on('equipment-list',()=>{equipmentId=null;equipment(true)});bindEquipmentArt();wireLinks();return;
    }
-   const entries=P.EQUIPMENT.filter(x=>equipmentGroup==='all'||x.group===equipmentGroup);
+   const entries=P.findEquipment(equipmentGroup,'');
+   const cards=entries.map(x=>'<button class="equipment-card equipment-card-visual" data-equipment="'+esc(x.id)+'">'+equipmentImage(x.id,'card')+'<div class="equipment-card-copy"><span class="portal-chip">'+esc(x.group)+'</span><small class="equipment-reading">'+esc(x.reading)+'</small><strong>'+esc(x.name)+'</strong><span class="equipment-what">'+esc(x.what)+'</span><span class="equipment-open">使い方・注意を見る →</span></div></button>').join('');
    render(back()+heading('EQUIPMENT / 器具図鑑','実験器具をしらべる','名前・使い方・安全上の注意を確認してから実験しよう。')+
-     '<div class="portal-filter" role="group" aria-label="器具の種類">'+groups.map((g,i)=>'<button data-equipment-group="'+i+'" aria-pressed="'+(g===equipmentGroup)+'">'+esc(g==='all'?'すべて':g)+'</button>').join('')+'</div><p class="muted" aria-live="polite">'+entries.length+'種類の器具</p>'+
-     '<div class="equipment-grid">'+entries.map(x=>'<button class="equipment-card" data-equipment="'+esc(x.id)+'"><span class="portal-chip">'+esc(x.group)+'</span><small class="equipment-reading">'+esc(x.reading)+'</small><strong>'+esc(x.name)+'</strong><span class="equipment-what">'+esc(x.what)+'</span><span class="equipment-open">使い方・注意を見る →</span></button>').join('')+'</div><p class="portal-notice muted">参考：'+source(P.SOURCES.guide,'文部科学省 小学校理科の観察・実験の手引き')+'。詳しい準備物・手順は各実物ガイドにもあります。</p>',focus);
-   on('back',()=>nav('home'));bind('[data-equipment-group]',el=>{equipmentGroup=groups[Number(el.dataset.equipmentGroup)];equipment(false);main.querySelector('[data-equipment-group="'+el.dataset.equipmentGroup+'"]')?.focus({preventScroll:true})});bind('[data-equipment]',el=>{equipmentId=el.dataset.equipment;equipment(true)});
+   '<section class="equipment-toolbar no-print"><div><label for="equipment-search">器具をさがす</label><div class="equipment-search-row"><input id="equipment-search" type="search" maxlength="80" autocomplete="off" placeholder="例：はかり、温度計" value="'+esc(equipmentQuery)+'"><button id="equipment-clear">クリア</button></div><small class="muted">名前・ひらがな・用途で検索できます。</small></div><button id="equipment-quiz" class="primary">器具名クイズ（'+quizIds().length+'問） →</button></section>'+
+   '<div class="portal-filter" role="group" aria-label="器具の種類">'+groups.map((g,i)=>'<button data-equipment-group="'+i+'" aria-pressed="'+(g===equipmentGroup)+'">'+esc(g==='all'?'すべて':g)+'</button>').join('')+'</div><p class="muted" id="equipment-count" aria-live="polite"></p>'+
+   '<div class="equipment-grid">'+cards+'</div><p id="equipment-empty" class="callout" hidden>見つかりませんでした。別の名前で検索するか、種類を「すべて」にしてみよう。</p>'+
+   '<p class="portal-notice muted">写真風の画像はGPT Imagesによる器具外観の参考イラストで、実物写真ではありません。目盛りや表示値の読み取りには使わないでください。器具の名称・用途はすべて掲載し、未制作の画像は準備中と表示します。参考：'+source(P.SOURCES.guide,'文部科学省 小学校理科の観察・実験の手引き')+'。</p>',focus);
+   const apply=()=>{const matches=new Set(P.findEquipment(equipmentGroup,equipmentQuery).map(x=>x.id));let count=0;main.querySelectorAll('[data-equipment]').forEach(el=>{el.hidden=!matches.has(el.dataset.equipment);if(!el.hidden)count++});$('equipment-count').textContent=count+' / '+P.EQUIPMENT.length+' 種類の器具';$('equipment-empty').hidden=count!==0};
+   on('back',()=>nav('home'));on('equipment-quiz',resetEquipmentQuiz);$('equipment-search').addEventListener('input',()=>{equipmentQuery=$('equipment-search').value.slice(0,80);apply()});on('equipment-clear',()=>{equipmentQuery='';$('equipment-search').value='';apply();$('equipment-search').focus()});bind('[data-equipment-group]',el=>{equipmentGroup=groups[Number(el.dataset.equipmentGroup)];equipment(false);main.querySelector('[data-equipment-group="'+el.dataset.equipmentGroup+'"]')?.focus({preventScroll:true})});bind('[data-equipment]',el=>openEquipmentDetail(el.dataset.equipment));bindEquipmentArt();apply();
  }
  const today=()=>new Date().toISOString(),newId=()=>globalThis.crypto?.randomUUID?.()||Date.now()+'-'+Math.random().toString(36).slice(2);
  function persist(){if(locked)return false;try{localStorage.setItem(P.KEY,JSON.stringify(db));saveError='';return true}catch(e){saveError='端末に保存できません。JSONバックアップを保存してください。';return false}}

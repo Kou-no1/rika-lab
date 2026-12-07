@@ -13,5 +13,17 @@ const empty=()=>({schemaVersion:1,kind:KIND,projects:[]});
 function normalize(db,validIds){if(!db||db.schemaVersion!==1||db.kind!==KIND||!Array.isArray(db.projects)||db.projects.length>MAX)throw Error('対応していない研究ファイルです');const projects=db.projects.map(p=>normalizeProject(p,validIds));if(new Set(projects.map(p=>p.id)).size!==projects.length)throw Error('研究IDが重複しています');return {schemaVersion:1,kind:KIND,projects}}
 function progress(p){return {done:REQUIRED.filter(k=>p.fields[k].trim()).length,total:REQUIRED.length}}
 const formatActual=(r,g)=>['実測・観察（研究ノートから転記）',r.date,'予想：'+(r.prediction||'未入力'),g.headers.join(' ｜ '),...r.rows.map(row=>row.map(v=>v||'未入力').join(' ｜ ')),'考察：'+(r.conclusion||'未入力')].join('\n');
-return {GRADES,EQUIPMENT,SOURCES,KEY,KIND,MAX,FIELDS,REQUIRED,TEMPLATES,create,normalizeProject,empty,normalize,progress,formatActual};
+
+const EQUIPMENT_ALIASES=Object.freeze({balance:'電子天秤 てんびん 秤 はかり 質量 tare 風袋',ruler:'定規 じょうぎ 物差し 長さ',stopwatch:'時計 時間 計時',thermometer:'温度 測温 デジタル温度計',hygrometer:'湿度 温湿度計 相対湿度',forcegauge:'ばね秤 力 ニュートン N',protractor:'ぶんどき 角度',beaker:'容器 計量',cylinder:'メスシリンダー 体積 液面 メニスカス',dropper:'ピペット 液体',funnel:'ろうと ロート ろ過 濾過 ろ紙',stand:'支持台 スタンド',leverkit:'支点 てこ',pulleykit:'かっしゃ 動滑車 定滑車',mirror:'かがみ 反射',lenskit:'レンズ 焦点 スクリーン',phtest:'ピーエイチ リトマス 指示薬',electric:'電池 電球 回路 導線',goggles:'ゴーグル めがね 眼鏡',airkit:'空気 圧縮 圧力'});
+const searchKey=s=>String(s).normalize('NFKC').toLowerCase().replace(/[\u30a1-\u30f6]/g,ch=>String.fromCharCode(ch.charCodeAt(0)-0x60)).replace(/\s/g,'');
+function matchesEquipment(e,query){const terms=String(query).normalize('NFKC').trim().split(/\s+/).map(searchKey).filter(Boolean);const hay=searchKey([e.id,e.name,e.reading,e.group,e.what,EQUIPMENT_ALIASES[e.id]||''].join(' '));return terms.every(term=>hay.includes(term))}
+function findEquipment(group='all',query=''){return EQUIPMENT.filter(e=>(group==='all'||e.group===group)&&matchesEquipment(e,query))}
+function equipmentQuiz(ids,index){
+ const valid=[...new Set(ids)].filter(id=>EQUIPMENT.some(e=>e.id===id));if(!Number.isInteger(index)||index<0||index>=valid.length)return null;
+ const answer=valid[index],n=Math.min(4,valid.length),others=[];for(let k=1;k<n;k++)others.push(valid[(index+k)%valid.length]);
+ const at=(index*3+1)%n;others.splice(at,0,answer);return {answer,options:others,index,total:valid.length};
+}
+function equipmentQuizScore(ids,answers){const valid=[...new Set(ids)].filter(id=>EQUIPMENT.some(e=>e.id===id));return{correct:valid.filter((id,i)=>answers[i]===id).length,total:valid.length,missed:valid.filter((id,i)=>answers[i]!==id)}}
+
+return {GRADES,EQUIPMENT,SOURCES,KEY,KIND,MAX,FIELDS,REQUIRED,TEMPLATES,create,normalizeProject,empty,normalize,progress,formatActual,findEquipment,matchesEquipment,equipmentQuiz,equipmentQuizScore};
 });

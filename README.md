@@ -1,4 +1,4 @@
-# ふしぎの実験室 v0.7.0
+# ふしぎの実験室 v0.8.0
 
 まなびたね 科学実験シリーズ S04。実験の条件・予想・比較・考察・記録をつなぐ総合実験室。
 
@@ -64,3 +64,9 @@ Node.js 18 以上で `node test.cjs`。外部ライブラリ・ビルド不要�
 - 参考（2026-12-07確認）：[OpenStax College Physics 2e 17.2](https://openstax.org/books/college-physics-2e/pages/17-2-speed-of-sound-frequency-and-wavelength)、[14.2](https://openstax.org/books/college-physics-2e/pages/14-2-temperature-change-and-heat-capacity)、[OpenStax College Physics AP 2e 14.5、表14.3](https://openstax.org/books/college-physics-ap-courses-2e/pages/14-5-conduction)。木0.12は資料範囲内の仮定値。図版は転載せずCanvasで描画。
 - 旧保存キー・既存モデルID・旧ガイドの表構造は維持。新モデルを追加しただけなので旧データを強制移行しない。実機の音量やブラウザー実描画・印刷・PWAは別途検証が必要。GPT Images素材、手順動画、写真登録は今回未実装。
 - QA：JS互換assertハーネスで70件、全952条件、40ミッション到達性（旧電気2含む）、追加Canvas描画849回で非有限座標なし。これは実ブラウザーでの表示・音声再生・現物予備実験を保証するものではない。
+
+## v0.8.0 ビジュアル品質向上（2026-12-07）
+- GPT Imagesで生成した5枚のオリジナル素材をWebP登録（合計107,292バイト）。屈折・三原色・音・水の混合・熱伝導。カードと4つの実物ガイド、トップに使用。画像は生成イラストと明記し、読み込み失敗時は計算模式図に戻す。高コントラストモードも模式図を優先。
+- 画面で実験／実物で試すの2つの入口を並べて目立たせ、実物手順を番号付きカードに整理。画像の制作台帳は assets/README.md、登録情報は media.js。
+- 数値・器具の位置・光路・シミュレーションエンジン、学習記録・実測保存キーは変更しない。PWAキャッシュを更新し、5素材を含める。
+- 反射の画像は不自然な光路があったため未採用。実物手順の生成画像・動画・写真保存・残りの実験素材・実ブラウザー表示とPWA公開検証は今後。

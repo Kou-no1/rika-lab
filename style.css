@@ -60,3 +60,27 @@
 .sound-player{padding:14px;border:1px solid var(--line);border-radius:12px;display:grid;gap:8px;background:#f0f6f8}.sound-player p{font-size:13px;color:var(--muted)}
 .contrast .home-alternative,.contrast .location-tag,.contrast .teacher-alternative{background:white;color:black;border-color:#555}
 @media(max-width:600px){.room-filter{grid-template-columns:repeat(2,minmax(0,1fr))}.room-filter button[data-room-filter="home"]{grid-column:1/-1}.room-filter button{overflow-wrap:anywhere;white-space:normal;min-height:48px}.location-tag{font-size:12px}.sound-player .actions-row{display:grid;grid-template-columns:1fr;gap:8px}}
+
+/* v0.8.0 – illustrated experiment cards, with scientific fallback */
+.art-stack{position:relative;display:block;width:100%;aspect-ratio:3/2;overflow:hidden;background:#e3f0ef;isolation:isolate}
+.art-stack canvas,.art-stack img.lab-art{position:absolute;inset:0;display:block;width:100%;height:100%;max-height:none;aspect-ratio:auto;object-fit:contain;border:0;box-shadow:none;border-radius:0}
+.art-stack img.lab-art{opacity:0;object-fit:cover;pointer-events:none}
+.art-stack.art-loaded img.lab-art{opacity:1}.art-stack.art-loaded canvas{visibility:hidden}
+.art-credit,.schematic-credit{position:absolute;z-index:2;right:9px;bottom:9px;background:#173746e8;color:white;border-radius:5px;padding:4px 7px;font-size:10px;font-weight:700;line-height:1.2;letter-spacing:.04em}
+.art-credit{display:none}.art-loaded .art-credit{display:block}
+.room-card .tile-preview{overflow:hidden}.room-index{z-index:3}
+.welcome-visual .art-stack{border:1px solid #ffffff52;border-radius:18px;box-shadow:0 16px 32px #0c243b32}
+.real-hero-image .art-stack{border-radius:9px}.real-hero-image .art-stack:not(.has-art){aspect-ratio:2}
+.room-choices{display:grid;grid-template-columns:1fr;gap:8px}
+.room-choices .room-action,.room-choices .real-entry{min-height:54px;padding:13px 14px;font-size:16px;font-weight:800}
+.room-choices .real-entry{background:#fff4de;border:1.5px solid #c79b54;color:#624519}
+.room-choices .real-entry span{font-size:12px;white-space:nowrap}.room-choices .real-entry:hover:not(:disabled){background:#ffe7b6}
+.real-steps{list-style:none;padding:0;gap:10px}
+.real-steps li{display:grid;grid-template-columns:38px minmax(0,1fr);gap:11px;align-items:start;border:1px solid #d2e1df;background:#fff;border-radius:12px;padding:13px}
+.real-steps li .step-count{display:grid;place-items:center;width:38px;height:38px;background:#e1f1ef;color:#075f68;border:1px solid #c4dfd9;border-radius:11px;font-size:19px;font-weight:800}
+.real-steps li b{display:block;font-size:11px;letter-spacing:.1em;color:var(--accent-dark);margin:0 0 4px}
+.real-steps li p{font-size:15px;line-height:1.6}
+.contrast .art-stack.art-loaded img.lab-art,.contrast .art-credit{display:none!important}
+.contrast .art-stack.art-loaded canvas{visibility:visible}.contrast .real-steps li{border-color:#666;background:white;color:black}
+@media(max-width:600px){.welcome-visual .art-stack{aspect-ratio:3/2;max-height:220px}.room-card .tile-preview .art-stack{aspect-ratio:3/2}.room-choices .room-action,.room-choices .real-entry{min-height:54px;font-size:16px}.real-hero-image .art-stack{max-height:230px}.real-steps li{padding:10px;gap:9px}.real-steps li p{font-size:14px}}
+@media print{.art-credit,.schematic-credit{display:none!important}.real-steps li{break-inside:avoid}}

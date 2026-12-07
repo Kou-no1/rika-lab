@@ -84,3 +84,5 @@
 .contrast .art-stack.art-loaded canvas{visibility:visible}.contrast .real-steps li{border-color:#666;background:white;color:black}
 @media(max-width:600px){.welcome-visual .art-stack{aspect-ratio:3/2;max-height:220px}.room-card .tile-preview .art-stack{aspect-ratio:3/2}.room-choices .room-action,.room-choices .real-entry{min-height:54px;font-size:16px}.real-hero-image .art-stack{max-height:230px}.real-steps li{padding:10px;gap:9px}.real-steps li p{font-size:14px}}
 @media print{.art-credit,.schematic-credit{display:none!important}.real-steps li{break-inside:avoid}}
+
+.art-stack.art-loaded .schematic-credit{display:none}.contrast .art-stack .schematic-credit{display:block}

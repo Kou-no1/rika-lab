@@ -23,7 +23,7 @@ function create(opt){
  const equipmentImage=(id,mode='card')=>{
    const a=M.getEquipment(id);
    const fallback='<span class="equipment-img-fallback"'+(a?' hidden':'')+'>'+(mode==='quiz'?'画像が表示されない場合はヒントで考えよう。':a?'画像を表示できません':'器具単体の画像は準備中')+'</span>';
-   return '<div class="equipment-art equipment-art-'+mode+'">'+(a?'<img data-equipment-image="'+esc(id)+'" src="./'+esc(a.path)+'" alt="'+(mode==='card'?'':mode==='quiz'?'器具名クイズの出題イラスト':esc(a.alt)+'（生成イラスト）')+'" width="'+a.width+'" height="'+a.height+'" loading="'+(mode==='card'?'lazy':'eager')+'" decoding="async">':'')+fallback+'</div>';
+   return '<span class="equipment-art equipment-art-'+mode+'">'+(a?'<img data-equipment-image="'+esc(id)+'" src="./'+esc(a.path)+'" alt="'+(mode==='card'?'':mode==='quiz'?'器具名クイズの出題イラスト':esc(a.alt)+'（生成イラスト）')+'" width="'+a.width+'" height="'+a.height+'" loading="'+(mode==='card'?'lazy':'eager')+'" decoding="async">':'')+fallback+'</span>';
  };
  function bindEquipmentArt(){main.querySelectorAll('img[data-equipment-image]').forEach(img=>{const fallback=img.nextElementSibling,apply=()=>{if(img.complete){const good=img.naturalWidth>0;img.hidden=!good;if(fallback)fallback.hidden=good}};img.addEventListener('load',()=>{img.hidden=false;if(fallback)fallback.hidden=true});img.addEventListener('error',()=>{img.hidden=true;if(fallback)fallback.hidden=false});apply()})}
  const quizIds=()=>P.EQUIPMENT.filter(e=>M.getEquipment(e.id)).map(e=>e.id);
@@ -63,7 +63,7 @@ function create(opt){
      on('back',()=>nav('home'));on('equipment-list',()=>{equipmentId=null;equipment(true)});bindEquipmentArt();wireLinks();return;
    }
    const entries=P.findEquipment(equipmentGroup,'');
-   const cards=entries.map(x=>'<button class="equipment-card equipment-card-visual" data-equipment="'+esc(x.id)+'">'+equipmentImage(x.id,'card')+'<div class="equipment-card-copy"><span class="portal-chip">'+esc(x.group)+'</span><small class="equipment-reading">'+esc(x.reading)+'</small><strong>'+esc(x.name)+'</strong><span class="equipment-what">'+esc(x.what)+'</span><span class="equipment-open">使い方・注意を見る →</span></div></button>').join('');
+   const cards=entries.map(x=>'<button class="equipment-card equipment-card-visual" data-equipment="'+esc(x.id)+'">'+equipmentImage(x.id,'card')+'<span class="equipment-card-copy"><span class="portal-chip">'+esc(x.group)+'</span><small class="equipment-reading">'+esc(x.reading)+'</small><strong>'+esc(x.name)+'</strong><span class="equipment-what">'+esc(x.what)+'</span><span class="equipment-open">使い方・注意を見る →</span></span></button>').join('');
    render(back()+heading('EQUIPMENT / 器具図鑑','実験器具をしらべる','名前・使い方・安全上の注意を確認してから実験しよう。')+
    '<section class="equipment-toolbar no-print"><div><label for="equipment-search">器具をさがす</label><div class="equipment-search-row"><input id="equipment-search" type="search" maxlength="80" autocomplete="off" placeholder="例：はかり、温度計" value="'+esc(equipmentQuery)+'"><button id="equipment-clear">クリア</button></div><small class="muted">名前・ひらがな・用途で検索できます。</small></div><button id="equipment-quiz" class="primary">器具名クイズ（'+quizIds().length+'問） →</button></section>'+
    '<div class="portal-filter" role="group" aria-label="器具の種類">'+groups.map((g,i)=>'<button data-equipment-group="'+i+'" aria-pressed="'+(g===equipmentGroup)+'">'+esc(g==='all'?'すべて':g)+'</button>').join('')+'</div><p class="muted" id="equipment-count" aria-live="polite"></p>'+

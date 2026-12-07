@@ -12,3 +12,15 @@
 @media(min-width:601px){.condition .choices:has(button:nth-child(5)){grid-template-columns:repeat(3,minmax(0,1fr))}.condition .choices:has(button:nth-child(3)):not(:has(button:nth-child(4))){grid-template-columns:repeat(3,minmax(0,1fr))}.condition.locked .choices:has(button:nth-child(3)){grid-template-columns:1fr}}
 @media(max-width:600px){.stage-caption{font-size:13px;line-height:1.5}.condition .choices button{font-size:14px;min-height:52px}.room-card .tile-preview canvas{max-height:none;height:auto}}
 
+
+/* v0.4.0: room navigation and scientific models */
+.room-filter{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 18px}
+.room-filter button{min-height:48px;padding:10px 18px;border-radius:12px;font-size:15px}
+.room-filter button[aria-pressed=true]{background:var(--accent-dark);color:white;border-color:var(--accent-dark)}
+.room-filter button[aria-pressed=true]::before{content:'✓ ';font-weight:900}
+.room-filter #filter-count{margin-left:auto;font-size:13px;font-weight:700}
+.room-card[hidden]{display:none!important}
+.room-card.pulley .tile-preview,.room-card.friction .tile-preview{background:#edf0e9}
+.room-card.buoyancy .tile-preview{background:#e1f2f8}
+@media(max-width:600px){.room-filter{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.room-filter button{min-height:52px;padding:8px 5px;min-width:0}.room-filter #filter-count{grid-column:1/-1;margin-left:0;text-align:right}.room-card .tile-preview canvas{height:auto;max-height:none}}
+@media print{.room-filter{display:none!important}}

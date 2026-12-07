@@ -16,10 +16,10 @@ if(id==='lever'){const r=C.calculate(id,c),cx=400,cy=172,tilt=reveal?(r.balance?
 if(id==='pendulum'){const r=C.calculate(id,c),x=400,y=64,len=c.length*2.75,angle=c.angle*Math.PI/180*(reveal?Math.cos(2*Math.PI*time/r.value):1);rect(258,35,284,22,'#526d77',7);line(x,56,x,Math.min(y+len+25,330),'#8aa9b1',2);ctx.strokeStyle='#7ca3ab';ctx.lineWidth=2;ctx.setLineDash([5,7]);ctx.beginPath();ctx.arc(x,y,len,Math.PI/2-c.angle*Math.PI/180,Math.PI/2+c.angle*Math.PI/180);ctx.stroke();ctx.setLineDash([]);let bx=x+Math.sin(angle)*len,by=y+Math.cos(angle)*len;line(x,y,bx,by,'#365966',4);circ(x,y,8,'#31545e');let rad=15+Math.sqrt(c.mass)*1.2;const gg=ctx.createRadialGradient(bx-8,by-8,2,bx,by,rad);gg.addColorStop(0,'#f6d5a1');gg.addColorStop(1,'#b77a32');circ(bx,by,rad,gg,'#855b2a');txt(`${c.mass} g`,bx,by+6,18,'#382817');txt(`${c.length} cm`,x-80,y+len/2+8,23);if(reveal)txt(`1往復 ${fmt(r.value)} 秒`,400,380,23);else if(!preview)txt(`振り幅 ${c.angle}°`,400,380,18)}
 
 if(id==='spring'){
- const r=C.calculate(id,c),x=300,top=55,scale=17,zero=top+10*scale,extension=reveal?r.value:0,end=zero+extension*scale;
+ const r=C.calculate(id,c),x=300,top=55,scale=12,zero=top+10*scale,extension=reveal?r.value:0,end=zero+extension*scale;
  rect(150,31,300,25,'#526d77',7);line(x,55,x,65,'#526d77',4);
  rect(465,55,75,286,'#f7e5b4',5,'#a68c57');
- for(let cm=0;cm<=16;cm++){let y=top+cm*scale;line(465,y,cm%5===0?490:478,y,'#755d38',2);if(cm%5===0)txt(cm,515,y+6,16,'#49391f')}
+ for(let cm=0;cm<=20;cm++){let y=top+cm*scale;line(465,y,cm%5===0?490:478,y,'#755d38',2);if(cm%5===0)txt(cm,515,y+6,16,'#49391f')}
  txt('cm',515,334,15,'#49391f');
  ctx.beginPath();ctx.moveTo(x,65);for(let i=1;i<=24;i++)ctx.lineTo(x+(i%2?28:-28),65+(end-75)*i/24);ctx.lineTo(x,end);ctx.lineWidth=c.stiffness===20?4:c.stiffness===40?6:8;ctx.strokeStyle='#416c79';ctx.stroke();line(x,end,x,end+10,'#526d77',4);
  if(c.mass>0){rect(x-40,end+10,80,34,'#4776a6',6,'#234c71');txt(c.mass+' g',x,end+32,18,'white')}
@@ -28,7 +28,7 @@ if(id==='spring'){
  if(reveal&&extension>0){line(425,zero,425,end,'#9a5b26',3);line(416,zero,435,zero,'#9a5b26',2);line(416,end,435,end,'#9a5b26',2)}
 }
 if(id==='dissolution'){
- const r=C.calculate(id,c),waterY=285-c.water*.9;
+ const r=C.calculate(id,c),waterY=322-c.water*1.05;
  const beaker=(x,y,filled)=>{const L=x-95,R=x+95,B=y+240,T=y;
  ctx.fillStyle='#ffffff88';ctx.beginPath();ctx.moveTo(L,T);ctx.lineTo(L+12,B-12);ctx.quadraticCurveTo(L+13,B,R-12,B);ctx.lineTo(R,T);ctx.fill();
  if(filled){ctx.save();ctx.beginPath();ctx.moveTo(L,T);ctx.lineTo(L+12,B-12);ctx.quadraticCurveTo(L+13,B,R-12,B);ctx.lineTo(R,T);ctx.closePath();ctx.clip();const water=ctx.createLinearGradient(0,waterY,0,B);water.addColorStop(0,'#bfe9ee');water.addColorStop(1,'#74cbd5');ctx.fillStyle=water;ctx.fillRect(L,waterY,190,B-waterY);line(L,waterY,R,waterY,'#399aa9',2);if(reveal&&r.residue>0){let height=Math.min(38,5+r.residue*.55);ctx.fillStyle='#f8f5e8';ctx.beginPath();ctx.moveTo(L+12,B);ctx.lineTo(L+12,B-height/2);ctx.quadraticCurveTo(x,B-height,R-12,B-height/2);ctx.lineTo(R-12,B);ctx.fill();}ctx.restore();}

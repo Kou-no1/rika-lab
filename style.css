@@ -95,3 +95,6 @@
 
 /* v0.10.0 weather and water */
 .room-card.condensation .tile-preview,.room-card.cloud .tile-preview,.room-card.melting .tile-preview{background:#e2f1f7}.room-card.convection .tile-preview{background:#f7eedc}.room-filter button[data-room-filter="weather"]{border-color:#9ab4c5}.room-filter button[data-room-filter="weather"][aria-pressed=true]{background:#315f7b;border-color:#315f7b;color:white}@media(max-width:600px){.room-filter #filter-count{grid-column:1/-1}.room-filter button[data-room-filter="weather"]{min-height:50px}}
+
+/* v0.11.0 */
+.room-card.ph .tile-preview,.room-card.recrystal .tile-preview,.room-card.filtration .tile-preview,.room-card.density .tile-preview{background:#eef5f4}.room-filter button[data-room-filter="matter"]{border-color:#82b0a4}.room-filter button[data-room-filter="matter"][aria-pressed=true]{background:#225d56;color:white}

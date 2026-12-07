@@ -1,4 +1,4 @@
-# ふしぎの実験室 v0.10.0
+# ふしぎの実験室 v0.11.0
 
 まなびたね 科学実験シリーズ S04。実験の条件・予想・比較・考察・記録をつなぐ総合実験室。
 
@@ -91,3 +91,11 @@ Node.js 18 以上で `node test.cjs`。外部ライブラリ・ビルド不要�
 - 実物ガイドは熱湯、火、煙、密閉・加圧を避けた観察案。雲の活動は凝結の観察で断熱膨張の再現ではない。現物予備実験は未実施。新規の実測自動比較は追加しない。
 - 旧保存キー、既存モデルID、旧ガイド表構造、11枚の画像、写真容量制限を保持。追加実験はCanvas模式図。生成素材・動画・実ブラウザー・印刷・実機・PWA公開確認は未完了。
 - QA: JS互換assertハーネス 88件、全1100条件、全49ミッション到達性（旧電気2含む）、追加Canvas描画444回で非有限座標なし。実ブラウザーの見た目とは区別する。
+
+## v0.11.0 物質・化学（2026-12-07）
+- 水溶液の性質・再結晶・ろ過・密度を各3ミッション追加。23ローカル実験、59ミッション、実物ガイド24種（旧基本電気含む）。でんきのほし39ミッションへのリンク維持。
+- pHは25℃の例示値、BTB変色域とカテゴリ予想。pHは対数尺度、量の比ではない。実物は市販pH試験紙・食材を別々に使用し、洗剤・漂白剤・薬品を混ぜない。天然指示薬は定性観察。
+- 再結晶は既存溶解度表から60℃飽和と冷却後の差（結晶水変化・過飽和・蒸発を省略した見かけ量）。実物は先生が準備する40℃程度の溶液。ろ過は仮定孔径の理想ふるいモデル、溶けた食塩は通過し飲用不可。密度は質量/体積、物質名は断定しない。
+- 出典（確認2026-12-07）：Harvard BTB https://sciencedemonstrations.fas.harvard.edu/presentations/bromothymolblue 、USGS https://www.usgs.gov/special-topics/water-science-school/properties-water 、ACS https://www.acs.org/education/activities/red-cabbage-indicator.html 、学校図書 https://r7-kagaku.gakuto-plus.jp/1-2/2-2/ 、MSU https://openbooks.lib.msu.edu/orgchemlabmanual/chapter/filtration-2/ 、OpenStax https://openstax.org/books/chemistry/pages/1-4-measurements 。図版転載なし。
+- 実物準備・記録・写真・印刷の共通機能を利用。既存保存形式・画像資産維持。追加図はCanvas模式図。GPT Images素材・動画は追加せず。
+- QA：JS互換assertハーネス105件、全1176条件、全61ミッション（旧回路2含む）到達性、追加Canvas 228呼び出しで非有限座標なし。実ブラウザー、実機、現物予備実験、印刷・PWA・本番接続は未確認。

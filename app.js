@@ -72,7 +72,7 @@ if(id==='friction'){
  rect(86,floor,625,52,c.surface===.1?'#a8c3cc':c.surface===.3?'#c1b18b':'#ad9c85',5,'#78919b');
  for(let xx=97;xx<702;xx+=c.surface===.1?45:c.surface===.3?22:10)line(xx,floor+5,xx+5,floor+17,'#746d5e',1.8);
  rect(x-bw/2,top,bw,bh,'#d4a665',5,'#8a6439');txt(c.mass+' g',x,top+bh/2+7,20,'#463221');
- let mid=top+bh/2;line(x+bw/2,mid,477,mid,'#526d77',4);rect(477,mid-22,110,44,'#f8fbfc',8,'#63808a');txt(reveal?fmt(r.pull)+' N':'ばねばかり',532,mid+7,18);
+ let mid=top+bh/2,gaugeX=x+272;line(x+bw/2,mid,gaugeX,mid,'#526d77',4);rect(gaugeX,mid-22,110,44,'#f8fbfc',8,'#63808a');txt(reveal?fmt(r.pull)+' N':'ばねばかり',gaugeX+55,mid+7,18);
  if(reveal){const a=42*r.value,y=top-18;line(x,y,x-a,y,'#a5662c',4);line(x-a+8,y-7,x-a,y,'#a5662c',4);line(x-a+8,y+7,x-a,y,'#a5662c',4);line(x,y,x+a,y,'#086d81',4);line(x+a-8,y-7,x+a,y,'#086d81',4);line(x+a-8,y+7,x+a,y,'#086d81',4);txt('← 摩擦力　引く力 →',x,Math.max(35,y-20),19)}
  txt(c.surface===.1?'すべりやすい床':c.surface===.3?'中間の床':'すべりにくい床',400,328,20,'#3d4544');
  txt(reveal?'動摩擦力 '+fmt(r.value)+' N（一定速度）':'水平に一定の速さで引く条件',400,379,22);

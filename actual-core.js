@@ -21,12 +21,13 @@ function snapshot(d,id,date){return normalizeRecord({...normalizeDraft(d.experim
 function singleImport(data,id){if(!data||data.schemaVersion!==1||data.kind!=='actual-observation'||!known(data.experimentId)||!validDate(data.date))throw Error('対応していない実測記録です');const e=data.experimentId,g=G[e];if(!Array.isArray(data.headers)||JSON.stringify(data.headers)!==JSON.stringify(g.headers))throw Error('記録表の見出しが一致しません');return normalizeRecord({id,date:data.date,...blank(e),prediction:data.prediction,rows:data.rows,conclusion:data.conclusion,checked:data.checked??blank(e).checked,focalCm:data.focalCm??''})}
 function singleExport(d,date){return{schemaVersion:VERSION,kind:'actual-observation',date,headers:[...G[d.experimentId].headers],...normalizeDraft(d.experimentId,d)}}
 function number(s){if(typeof s!=='string')return null;const v=s.normalize('NFKC').trim();if(!/^(?:\d+(?:\.\d*)?|\.\d+)$/.test(v))return null;const n=Number(v);return Number.isFinite(n)?n:null}
-const supported=['reflection','pendulum','lens'];
+const supported=['reflection','pendulum','lens','heatmix'];
 function compare(d){
  const id=d.experimentId;let unit='',label='',note='',points=[];
  if(id==='reflection'){unit='°';label='反射角';note='入射角と反射角は鏡の法線から測る。理想的な平面鏡では入射角＝反射角。';d.rows.forEach((r,i)=>{const a=number(r[0]),b=number(r[1]);if(a!==null&&b!==null&&a<90&&b<90)points.push({row:i+1,condition:'入射 '+a+'°',model:a,actual:b,delta:b-a})})}
  if(id==='pendulum'){unit='秒';label='1往復の時間';note='支点からおもりの中心までの長さ、5〜10°の小振幅を想定。実測は10往復3回の平均÷10、モデルは 2π√(L/9.8)。表の手入力平均欄は比較の計算に使わない。';d.rows.forEach((r,i)=>{const l=number(r[0]),t=r.slice(1,4).map(number);if(l!==null&&l>0&&l<=1000&&t.every(x=>x!==null&&x>0&&x<=3600)){const actual=t.reduce((a,b)=>a+b,0)/30,model=2*Math.PI*Math.sqrt(l/100/9.8);points.push({row:i+1,condition:'長さ '+l+' cm',model,actual,delta:actual-model})}})}
  if(id==='lens'){unit='cm';label='像までの距離';note='実物レンズの焦点距離を入力し、物体距離が焦点距離より大きい実像条件だけ比較。理想的な薄レンズの式を使う。';const f=number(d.focalCm);d.rows.forEach((r,i)=>{const u=number(r[0]),v=number(r[1]);if(f!==null&&f>0&&u!==null&&u>f&&u<=10000&&v!==null&&v>0&&v<=10000){const model=f*u/(u-f);if(Number.isFinite(model)&&model<=100000)points.push({row:i+1,condition:'物体 '+u+' cm',model,actual:v,delta:v-model})}})}
+ if(id==='heatmix'){unit='℃';label='混ぜた後の温度';note='同じ水を混ぜ、容器や外への熱の移動を無視した質量加重平均。入力条件は液体の水0〜50℃、正の質量、温水≧冷水。モデルとの差は観察の手がかりであり正誤ではない。';d.rows.forEach((r,i)=>{const [mw,tw,mc,tc,actual]=r.map(number);if([mw,tw,mc,tc,actual].every(x=>x!==null)&&mw>0&&mc>0&&mw<=10000&&mc<=10000&&tw<=50&&tc<=tw&&actual<=50){const model=(mw*tw+mc*tc)/(mw+mc);points.push({row:i+1,condition:mw+' g / '+mc+' g',model,actual,delta:actual-model})}})}
  return supported.includes(id)?{unit,label,note,points}:null
 }
 return{KEY,VERSION,MAX_RECORDS,kind,blank,empty,normalizeDraft,normalize,changed,hasObservation,same,snapshot,singleImport,singleExport,number,compare,supported};

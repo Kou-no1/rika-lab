@@ -55,3 +55,15 @@ GPT Images 3×2素材 (generation:2dd99c81-51ec-452e-9516-59ec4961fc12) を6分�
 | equipment/leverkit.webp | 4834 | feb17b374fe30d594dc7691c316961f3cab52b7b |
 | equipment/mirror.webp | 3128 | 2f11404aeb283413259f45929893eb51b19dfbf5 |
 | equipment/goggles.webp | 6702 | cf67c93988b8c87e956af319fdc38df3f2d2289a |
+
+## v0.24.0 器具画像追加（2026-12-08）
+GPT Images原画 generation:f6451c0c-f2ea-4ef3-a92c-0494a940ca14 から5点切出し。Web用192×192px、384px版は会話内ZIPに保存。目盛り・pH色見本・配線・操作・安全性を示すものではない。圧縮実験器は先端が開いて見えるため不採用。別生成e9c42b46-fb75-434f-8bd7-d3135a26cb48は実装済みでない機能や数値を含む告知風画像のため不採用。
+
+| ID | WebP bytes | Git blob SHA |
+|---|---:|---|
+| protractor | 2078 | ffc522e4d262eb70e28eaadf33676d17f05a4e6d |
+| pulleykit | 1392 | 22d31a1acee6c46e2f1c37afebd07e40a2d7557c |
+| lenskit | 1804 | 5728100d1d6a6f3286fb891ce89e4d45b3315d3f |
+| phtest | 1438 | 8524d42622e5e1e2f46cf079b6874b0fa178bd4b |
+| electric | 2238 | 4d87cac0e2977b93ea121f1829140716cc3f03e1 |
+5画像のGit blob SHAはローカル計算結果と一致。元画像・大きい素材は会話内にあり、公開・販売用の元データの永続管理は別工程。

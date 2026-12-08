@@ -10,7 +10,10 @@ const terms=Object.keys(WORDS).sort((a,b)=>b.length-a.length);
 function ruby(s,enabled=true){const v=String(s);if(!enabled)return escape(v);let out='',i=0;while(i<v.length){const word=terms.find(w=>v.startsWith(w,i));if(word){out+='<ruby>'+escape(word)+'<rp>（</rp><rt>'+escape(WORDS[word])+'</rt><rp>）</rp></ruby>';i+=word.length}else{out+=escape(v[i]);i++}}return out}
 const stepIndex=(n,len)=>Math.max(0,Math.min(len-1,Number.isInteger(n)?n:0));
 function stageInfo(steps,index){if(!Array.isArray(steps)||steps.length===0)throw Error('手順がありません');const i=stepIndex(index,steps.length);return{index:i,number:i+1,total:steps.length,first:i===0,last:i===steps.length-1,progress:Math.round((i+1)/steps.length*100)}}
-function stepAssets(guide,step,equipmentId,getEquipment){if(typeof step!=='string'||!guide||!Array.isArray(guide.materials))return[];const allowed=new Set(guide.materials.map(equipmentId).filter(Boolean));const keys=[];for(const [id,re] of [['balance',/てんびん|はかり|秤/],['ruler',/定規|ものさし/],['stopwatch',/ストップウォッチ|時計/],['thermometer',/温度計|温湿度計/],['hygrometer',/湿度計|温湿度計/],['forcegauge',/ばねばかり/],['beaker',/ビーカー/],['cylinder',/メスシリンダー/],['dropper',/スポイト/],['funnel',/漏斗|ろうと|ろ紙/],['stand',/スタンド/],['leverkit',/てこ実験器/],['mirror',/(?<!眼)鏡/],['goggles',/保護眼鏡|ゴーグル/]])if(allowed.has(id)&&re.test(step)&&getEquipment(id))keys.push(id);return keys.slice(0,2)}
+// Curated apparatus cues for beginner lessons, checked against the written guide.
+// Only apparatus listed in preparation materials. These are not procedure images.
+const STEP_CUES=Object.freeze({pendulum:[['ruler'],['stopwatch'],['ruler','stopwatch']],sound:[['ruler'],['ruler'],['ruler']],dissolution:[['balance'],[],['balance']],melting:[['balance'],[],['stopwatch']],condensation:[[],['thermometer','hygrometer'],[]]});
+function stepAssets(guide,step,equipmentIds,getEquipment,experimentId,index){if(typeof step!=='string'||!guide||!Array.isArray(guide.materials))return[];const list=s=>{const a=equipmentIds(s);return Array.isArray(a)?a:a?[a]:[]};const allowed=new Set(guide.materials.flatMap(list));const cues=STEP_CUES[experimentId]?.[index]||[];return [...new Set([...cues,...list(step)])].filter(id=>allowed.has(id)&&getEquipment(id)).slice(0,2)}
 function localJapanese(voices){return (Array.isArray(voices)?voices:[]).filter(v=>v&&v.localService===true&&/^ja(?:[-_]|$)/i.test(v.lang||'')).sort((a,b)=>Number(!!b.default)-Number(!!a.default))[0]||null}
 function createSpeech(synth,Utterance){
  let current=null,generation=0;
@@ -23,5 +26,5 @@ function createSpeech(synth,Utterance){
  }
  return{stop,speak};
 }
-return{KEY,defaults,load,save,WORDS,ruby,stageInfo,stepAssets,localJapanese,createSpeech};
+return{KEY,defaults,load,save,WORDS,ruby,stageInfo,stepAssets,STEP_CUES,localJapanese,createSpeech};
 });

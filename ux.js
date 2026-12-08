@@ -24,7 +24,9 @@ function save(storage,mode){try{storage.setItem(KEY,safeMode(mode));return true}
 function matches(filter,id,room,home){return filter==='all'||filter==='easy'&&BEGINNER.includes(id)||filter==='home'&&home===true||filter===room}
 const friendly=(id,name,mode)=>mode==='easy'&&NAMES[id]?NAMES[id][0]:name;
 const hint=(id,intro,mode)=>mode==='easy'&&NAMES[id]?NAMES[id][1]:intro;
-function equipmentId(material){const s=String(material);for(const [re,id] of [[/保護眼鏡|保護めがね|ゴーグル/,'goggles'],[/スポイト/,'dropper'],[/漏斗|ろうと|ろ紙|濾紙/,'funnel'],[/てこ実験器|てこの実験器/,'leverkit'],[/実験スタンド|スタンド/,'stand'],[/鏡(?!筒)/,'mirror'],[/電子てんびん|はかり|秤/,'balance'],[/メスシリンダー/,'cylinder'],[/ばねばかり/,'forcegauge'],[/温度計/,'thermometer'],[/湿度計/,'hygrometer'],[/ストップウォッチ|時計/,'stopwatch'],[/ものさし|定規/,'ruler'],[/ビーカー/,'beaker']])if(re.test(s))return id;return null}
+// Recognize explicit apparatus names, not an arbitrary generic container or lead.
+function equipmentIds(material){const s=String(material);const rules=[[/保護眼鏡|保護めがね|ゴーグル/,'goggles'],[/スポイト/,'dropper'],[/漏斗|ろうと|ろ紙|濾紙/,'funnel'],[/てこ実験器|てこの実験器/,'leverkit'],[/実験スタンド|スタンド/,'stand'],[/(?<!眼)鏡(?!筒)/,'mirror'],[/電子てんびん|はかり|秤/,'balance'],[/メスシリンダー/,'cylinder'],[/ばねばかり/,'forcegauge'],[/温度計/,'thermometer'],[/湿度計|温湿度計/,'hygrometer'],[/ストップウォッチ|時計/,'stopwatch'],[/ものさし|定規/,'ruler'],[/ビーカー/,'beaker'],[/分度器/,'protractor'],[/滑車/,'pulleykit'],[/凸レンズ|スクリーン/,'lenskit'],[/pH試験紙|ｐＨ試験紙|試験紙/iu,'phtest'],[/乾電池|豆電球|低電圧電気実験キット/,'electric'],[/空気の圧縮実験器/,'airkit']];return rules.filter(([re])=>re.test(s)).map(([,id])=>id)}
+function equipmentId(material){return equipmentIds(material)[0]||null}
 const actions={'next':'screen','run':'screen','save':'research','save-actual':'research','view-note':'research','view-actual-notes':'research','learn-start':'screen','learn-real':'real','result-real':'real','real-sim':'screen','again':'screen','real-print':'research','real-blank-print':'grade'};
 
 // Visual settings must depict input conditions, not the predicted measurement.
@@ -55,5 +57,5 @@ const CTA=Object.freeze([
  {id:'back',screen:'shared',role:'secondary',label:'もどる / えらび直す',art:null,destination:'home or room-list'},
  {id:'settings',screen:'header',role:'tertiary',label:'設定',art:null,destination:'settings'}
 ]);
-return{CTA,unfinishedDrafts,resumeStage,resumeMarkup,nextState,KEY,ATLAS,ICONS,BEGINNER,DISCOVER,PURPOSES,NAMES,icon,landing,safeMode,load,save,matches,friendly,hint,equipmentId,actions,VISUAL_INPUTS,visualInput,choiceText,REAL_STAGES,realStage,realNavigation,predictionMark};
+return{CTA,unfinishedDrafts,resumeStage,resumeMarkup,nextState,KEY,ATLAS,ICONS,BEGINNER,DISCOVER,PURPOSES,NAMES,icon,landing,safeMode,load,save,matches,friendly,hint,equipmentId,equipmentIds,actions,VISUAL_INPUTS,visualInput,choiceText,REAL_STAGES,realStage,realNavigation,predictionMark};
 });

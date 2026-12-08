@@ -78,3 +78,6 @@ GPT Images 2172×724pxの3コマ原画（generation:f8467ecb-71e8-4002-acfd-ff8f
 |assets/steps/pendulum-3.webp|3744|8637533cdefcbdaef71c098136674ea6a3e91bf4|
 
 合計14298B。各ファイルのGitハッシュをローカル計算値と照合。generation:9c3e5e6c-258f-4149-810b-abd9efc96768 は既存手順と異なる水量・結果を含む教材画面風画像のため不採用。権利・印刷用途の最終確認と原本の永続管理は別工程。
+
+### v0.27.0 工程別の場面イラスト
+- GPT Images generation:1763fd2d-bbdf-4947-95d7-db28cea4b570 / 2026-12-08。`assets/steps/dissolution-{1,2}.webp`、`assets/steps/lever-{1,2,3}.webp`（384×384）。元の6コマから1コマ不採用。正確な測定値や実験操作ではない。識別情報・バイト数・説明は step-media.js。数値・距離・記録の空欄はコード模式図で補完。

@@ -1,6 +1,6 @@
 (function(root,factory){if(typeof module==='object'&&module.exports)module.exports=factory();else root.PortalUI=factory();})(typeof globalThis!=='undefined'?globalThis:this,function(){'use strict';
 function create(opt){
- const {core:C,guides:G,media:M,render,nav,openReal,openLearn,start,actualRecords,modelRecords,describeModel,toast,back,escape:esc,openScale,graphSheets,openGraph,graphCore:GC,graphUI:GU}=opt,P=opt.portalCore,$=id=>document.getElementById(id),main=$('main');
+ const {core:C,guides:G,media:M,render,nav,openReal,openLearn,start,actualRecords,modelRecords,describeModel,toast,back,escape:esc,openScale,graphSheets,openGraph,graphCore:GC,graphUI:GU,openAtom}=opt,P=opt.portalCore,$=id=>document.getElementById(id),main=$('main');
  const on=(id,fn)=>$(id)?.addEventListener('click',fn),bind=(sel,fn)=>main.querySelectorAll(sel).forEach(el=>el.addEventListener('click',()=>fn(el)));
  const heading=(k,title,desc)=>'<section class="portal-heading"><span class="eyebrow">'+esc(k)+'</span><h1>'+esc(title)+'</h1><p>'+esc(desc)+'</p></section>';
  const source=(url,label)=>'<a href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">'+esc(label)+'</a>';
@@ -15,8 +15,8 @@ function create(opt){
    '<div class="portal-grade-select" role="group" aria-label="学年・科目を選ぶ">'+P.GRADES.map(x=>'<button data-grade="'+x.id+'" aria-pressed="'+(g.id===x.id)+'"><b>'+esc(x.label)+'</b><small>'+x.units.length+'つの単元</small></button>').join('')+'</div>'+
    '<section class="portal-unit-head"><div><span class="eyebrow">LEARNING PATH</span><h2>'+esc(g.label)+'</h2><p>'+esc(g.aim)+'</p></div><p class="muted">授業関連は題材との対応です。実験内の数式・用語には上の学年の内容もあります。</p></section>'+
    g.units.map((u,i)=>'<section class="portal-unit"><header><span class="portal-step">'+String(i+1).padStart(2,'0')+'</span><h2>'+esc(u.name)+'</h2></header><div class="unit-labs">'+u.main.map(id=>item(id,false)).join('')+u.extension.map(id=>item(id,true)).join('')+'</div></section>').join('')+
-   '<aside class="portal-notice"><b>教材の範囲について</b><p>平成29・30年告示の学習指導要領の題材を参考に整理した、現在収録している実験への案内です。全単元を網羅していません。高校は履修科目により学年が異なります。授業時期・教科書の扱いは学校で確認してください。</p><p>'+source(P.SOURCES.curriculum,'文部科学省 学習指導要領・解説')+' ／ '+source(P.SOURCES.elementary,'小学校理科')+' ／ '+source(P.SOURCES.middle,'中学校理科')+' ／ '+source(P.SOURCES.high,'高校理科')+'</p></aside>',focus);
-   on('back',()=>nav('home'));bind('[data-grade]',el=>{gradeId=el.dataset.grade;grade(false);main.querySelector('[data-grade="'+gradeId+'"]')?.focus({preventScroll:true})});wireLinks();
+   (g.id==='j2'||g.id==='hc'?'<section class="portal-unit atom-grade-entry"><header><h2>原子・分子と化学反応式</h2></header><p>分子の形、化学式に含まれる原子数、反応前後の原子数を学ぶ専用の練習室。</p><button class="primary" id="grade-atom">原子・分子の実験室へ →</button></section>':'')+'<aside class="portal-notice"><b>教材の範囲について</b><p>平成29・30年告示の学習指導要領の題材を参考に整理した、現在収録している実験への案内です。全単元を網羅していません。高校は履修科目により学年が異なります。授業時期・教科書の扱いは学校で確認してください。</p><p>'+source(P.SOURCES.curriculum,'文部科学省 学習指導要領・解説')+' ／ '+source(P.SOURCES.elementary,'小学校理科')+' ／ '+source(P.SOURCES.middle,'中学校理科')+' ／ '+source(P.SOURCES.high,'高校理科')+'</p></aside>',focus);
+   on('back',()=>nav('home'));on('grade-atom',openAtom);bind('[data-grade]',el=>{gradeId=el.dataset.grade;grade(false);main.querySelector('[data-grade="'+gradeId+'"]')?.focus({preventScroll:true})});wireLinks();
  }
 
  const imageExamples={stand:'pendulum',leverkit:'lever'};

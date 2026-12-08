@@ -174,3 +174,5 @@ Node.js 18 以上で `node test.cjs`。外部ライブラリ・ビルド不要�
 - 参考：OpenStax Chemistry 2e [熱量測定](https://openstax.org/books/chemistry-2e/pages/5-2-calorimetry)、[化学電池](https://openstax.org/books/chemistry-2e/pages/17-2-galvanic-cells)、[標準電池電位](https://openstax.org/books/chemistry-2e/pages/17-3-electrode-and-cell-potentials)、文部科学省中学校学習指導要領。既存保存形式・19枚の生成画像を保持。新規図は計算に基づくCanvas模式図。生成画像・実演動画・実機・現物予備実験・本番公開は今回なし。
 
 - QA：JS互換assertハーネス159件、全1235条件と全76ミッション（旧回路2含む）、新規34条件の熱収支・電荷と電子数、Canvas 102回、学年対応・実物記録互換を確認。実ブラウザー・実機・現物予備実験・印刷は未検証。
+
+- 追加QA：模擬DOM・Canvas・localStorageでホーム29件、中2・中3ナビ、イオンから電池へのリンク、2実物ガイドの入力保存、新6ミッションの全達成・仮想記録・再読み込み、他5保存キー不変、版とキャッシュ参照を確認。実ブラウザーの視覚検証・現物の観察・実機・印刷・本番配信は未確認。

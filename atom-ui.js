@@ -1,5 +1,5 @@
 (function(root,factory){if(typeof module==='object'&&module.exports)module.exports=factory(require('./atom-core.js'));else root.AtomUI=factory(root.AtomCore);})(typeof globalThis!=='undefined'?globalThis:this,function(A){'use strict';
-function draw(canvas,m,yaw=-25,pitch=15){
+function draw(canvas,m,yaw=-25,pitch=15,mini=false){
  if(!canvas||!m)return;const ctx=canvas.getContext('2d');if(!ctx)return;const W=600,H=340;
  canvas.width=W;canvas.height=H;ctx.fillStyle='#eaf4f7';ctx.fillRect(0,0,W,H);
  const p=A.project(m,yaw,pitch).map(a=>({...a,sx:W/2+a.x*86,sy:H/2-a.y*86,r:A.ELEMENTS[a.symbol].radius*(1+a.z*.07)}));
@@ -17,10 +17,10 @@ function draw(canvas,m,yaw=-25,pitch=15){
    ctx.beginPath();ctx.arc(a.sx,a.sy,a.r,0,2*Math.PI);ctx.fillStyle=g;ctx.fill();ctx.lineWidth=2;ctx.strokeStyle='#516d78';ctx.stroke();
    ctx.fillStyle=e.ink;ctx.font='bold '+(a.symbol.length===1?20:17)+'px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(a.symbol,a.sx,a.sy+1);
  }
- ctx.fillStyle='#315664';ctx.font='600 15px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('回転できる球棒モデル・色と原子の大きさは模式表現',W/2,H-19);
+ ctx.fillStyle='#315664';ctx.font='600 15px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';if(!mini)ctx.fillText('回転できる球棒モデル・色と原子の大きさは模式表現',W/2,H-19);
 }
 function create(opt){
- const {render,nav,back,escape:esc,toast,openReal,openLearn,openIon}=opt,$=id=>document.getElementById(id),main=$('main');
+ const {render,nav,back,escape:esc,toast,openReal,openLearn,openIon,ux}=opt,$=id=>document.getElementById(id),main=$('main');
  let mode='menu',molId='h2o',rxId='water-formation',counts={},coeff=[],checked=false,showHint=false,yaw=-25,pitch=15,db=A.empty(),locked=false,error='';
  try{const raw=localStorage.getItem(A.KEY);if(raw)db=A.normalize(JSON.parse(raw))}catch(e){locked=true;error='以前の原子・分子の学習記録が読めません。元データを保護し、自動保存を停止しています。'}
  function save(type,id){db=A.record(db,type,id);if(locked)return;try{localStorage.setItem(A.KEY,JSON.stringify(db));error=''}catch(e){error='この端末には学習記録を保存できません。'}}
@@ -28,14 +28,14 @@ function create(opt){
  const heading=(title,sub)=>'<section class="portal-heading"><span class="eyebrow">ATOM & MOLECULE LAB / 粒子の世界</span><h1>'+esc(title)+'</h1><p>'+esc(sub)+'</p></section>';
  const tabs=()=>'<div class="atom-tabs" role="group" aria-label="学び方"><button data-atom-mode="menu" aria-pressed="'+(mode==='menu')+'">実験室の入口</button><button data-atom-mode="catalog" aria-pressed="'+(mode==='catalog')+'">分子図鑑</button><button data-atom-mode="build" aria-pressed="'+(mode==='build')+'">分子をつくる</button><button data-atom-mode="reaction" aria-pressed="'+(mode==='reaction')+'">化学反応式</button></div>';
  const notice=()=>'<aside class="portal-notice"><b>モデルの約束</b><p>球と棒は原子の種類と結び付きの説明用です。原子の実際の大きさ・色・結合距離や電子の分布を再現したものではありません。化学反応式は原子数の学習用で、反応条件・反応速度・実験操作を示しません。危険な実物の反応は行わないでください。</p><p>参考：<a href="https://openstax.org/books/chemistry/pages/7-6-molecular-structure-and-polarity" target="_blank" rel="noopener noreferrer">OpenStax 分子の形</a> ／ <a href="https://openstax.org/books/chemistry-2e/pages/4-1-writing-and-balancing-chemical-equations" target="_blank" rel="noopener noreferrer">化学反応式と係数</a></p></aside>';
- function wire(){on('back',()=>nav('home'));bind('[data-atom-mode]',el=>change(el.dataset.atomMode))}
+ function wire(){main.querySelectorAll('[data-atom-mini]').forEach(el=>{const m=A.byId(el.dataset.atomMini);if(m)draw(el,m,-25,15,true)});on('back',()=>nav('home'));bind('[data-atom-mode]',el=>change(el.dataset.atomMode))}
  function change(m){mode=m;checked=false;showHint=false;if(m==='build')counts={};if(m==='reaction')coeff=A.reaction(rxId).answer.map(()=>1);show(true)}
  const symbol=s=>'<span class="atom-symbol" style="background:'+A.ELEMENTS[s].color+';color:'+A.ELEMENTS[s].ink+'">'+esc(s)+'</span>';
  const atomsList=m=>Object.entries(A.countFormula(m.formula)).map(([s,n])=>'<span class="atom-count">'+symbol(s)+'<span>'+esc(A.ELEMENTS[s].name)+'</span><b>'+n+'個</b></span>').join('');
  function menu(focus){
    render(back()+heading('原子・分子の実験室','見えない粒子を、見て、数えて、組み合わせよう。')+tabs()+
    '<section class="atom-hero"><div><span class="eyebrow">EXPLORE THE MICRO WORLD</span><h2>小さな原子が、物質をつくる。</h2><p>原子の種類と数、分子の形、化学変化の前後を調べる。</p><div class="atom-hero-progress"><span>分子をつくる '+db.built.length+' / '+A.MOLECULES.length+'</span><span>反応式 '+db.balanced.length+' / '+A.REACTIONS.length+'</span></div></div><canvas id="atom-hero-canvas" role="img" aria-label="メタンの球棒モデル、炭素1個と水素4個"></canvas></section>'+
-   '<div class="atom-menu-grid"><button data-atom-mode="catalog"><span class="eyebrow">01 / EXPLORE</span><strong>分子図鑑</strong><small>8種類の分子を回転して観察</small><span>見る →</span></button><button data-atom-mode="build"><span class="eyebrow">02 / BUILD</span><strong>分子をつくる</strong><small>原子を選んで化学式を完成</small><span>組み立てる →</span></button><button data-atom-mode="reaction"><span class="eyebrow">03 / BALANCE</span><strong>化学反応式</strong><small>反応前後の原子数をそろえる'+A.REACTIONS.length+'問</small><span>挑戦する →</span></button></div>'+
+   '<div class="atom-menu-grid"><button data-atom-mode="catalog">'+(ux?.icon('atom')||'')+'<span class="eyebrow">01 / 見る</span><strong>分子図鑑</strong><small>8種類の分子を回転して観察</small><span>見る →</span></button><button data-atom-mode="build">'+(ux?.icon('atom')||'')+'<span class="eyebrow">02 / つくる</span><strong>分子をつくる</strong><small>原子を選んで化学式を完成</small><span>組み立てる →</span></button><button data-atom-mode="reaction">'+(ux?.icon('research')||'')+'<span class="eyebrow">03 / くらべる</span><strong>化学反応式</strong><small>反応前後の原子数をそろえる'+A.REACTIONS.length+'問</small><span>挑戦する →</span></button></div>'+
    '<section class="panel stack"><h2>次の学び：イオンと電離</h2><p>電子の増減、水溶液中のイオン、中和の粒子モデルを学ぼう。</p><div class="actions-row"><button class="primary" id="atom-open-ion">イオンの実験室へ →</button><button id="atom-open-print">原子カード・化学式プリント →</button></div></section>'+ 
    '<section class="panel stack"><h2>紙の原子カードで確かめよう</h2><p>色画用紙などに H・O・C などの記号を書き、原子を表すカードを用意する。水などの化学式に合わせて必要な枚数を並べよう。反応式では前後でカードの総数と種類が同じになるか考える。これは物質を実際に作る実験ではありません。</p><div class="actions-row"><button id="atom-mass-real" class="real-entry">質量保存の実物観察（学校・先生と）</button><button id="atom-mass-learn">質量保存のしくみ</button></div></section>'+
    '<section class="panel stack"><h2>元素をもっと調べたいとき</h2><p>118元素の周期表、原子の構造、物性は別アプリ「元素のほし」で学ぶ設計です。公開URLは未確認のため、開発リポジトリへの案内です。</p><a class="room-link" href="https://github.com/Kou-no1/genso-no-hoshi" target="_blank" rel="noopener noreferrer">元素のほし（GitHub） ↗</a></section>'+
@@ -43,7 +43,7 @@ function create(opt){
    draw($('atom-hero-canvas'),A.byId('ch4'),-30,20);wire();on('atom-mass-real',()=>openReal('masschange'));on('atom-mass-learn',()=>openLearn('masschange'));on('atom-open-ion',()=>openIon());on('atom-open-print',()=>openIon('print'));
  }
  function selectMolecule(id){molId=id;counts={};checked=false;yaw=-25;pitch=15;show(false);main.querySelector('[data-atom-molecule="'+id+'"]')?.focus({preventScroll:true})}
- const moleculePicker=()=>'<div class="atom-molecule-grid" role="group" aria-label="分子を選ぶ">'+A.MOLECULES.map(m=>'<button data-atom-molecule="'+m.id+'" aria-pressed="'+(m.id===molId)+'"><b>'+esc(A.formulaText(m.formula))+'</b><small>'+esc(m.name)+'</small>'+(db.built.includes(m.id)?'<span>✓ 組立済み</span>':'')+'</button>').join('')+'</div>';
+ const moleculePicker=()=>'<div class="atom-molecule-grid" role="group" aria-label="分子を選ぶ">'+A.MOLECULES.map(m=>'<button data-atom-molecule="'+m.id+'" aria-pressed="'+(m.id===molId)+'"><canvas data-atom-mini="'+m.id+'" aria-hidden="true"></canvas><b>'+esc(A.formulaText(m.formula))+'</b><small>'+esc(m.name)+'</small>'+(db.built.includes(m.id)?'<span>✓ 組立済み</span>':'')+'</button>').join('')+'</div>';
  function rotate(m){const redraw=()=>{draw($('atom-model'),m,yaw,pitch);const e=$('atom-angle-status');if(e)e.textContent='左右 '+yaw+'° ／ 上下 '+pitch+'°'};redraw();bind('[data-atom-rotate]',el=>{const k=el.dataset.atomRotate;if(k==='reset'){yaw=-25;pitch=15}else if(k==='left')yaw-=30;else if(k==='right')yaw+=30;else if(k==='up')pitch+=20;else pitch-=20;yaw=(yaw+540)%360-180;pitch=Math.max(-80,Math.min(80,pitch));redraw()})}
  function modelMarkup(m){return '<div class="atom-model-wrap"><canvas id="atom-model" role="img" aria-label="'+esc(m.name+'、'+m.shape+'、'+Object.entries(A.countFormula(m.formula)).map(([s,n])=>A.ELEMENTS[s].name+n+'個').join('、'))+'"></canvas><div class="atom-rotate" role="group" aria-label="分子を回転"><button data-atom-rotate="left">← 左</button><button data-atom-rotate="right">右 →</button><button data-atom-rotate="up">↑ 上</button><button data-atom-rotate="down">↓ 下</button><button data-atom-rotate="reset">元の向き</button></div><small id="atom-angle-status" class="muted" aria-live="polite"></small></div>'}
  function catalog(focus){const m=A.byId(molId);

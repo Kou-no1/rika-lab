@@ -1,0 +1,30 @@
+(function(root,factory){const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;else root.LabUx=api;})(typeof globalThis!=='undefined'?globalThis:this,function(){'use strict';
+const KEY='manabitane.s04.navigation.v1';
+const ATLAS='assets/navigation/purposes.webp';
+const ICONS=['screen','real','grade','tools','research','atom'];
+const BEGINNER=['sound','refraction','melting','condensation','pendulum','dissolution'];
+const NAMES={sound:['音のひみつ','おとを くらべよう'],refraction:['光のまがり方','水の中で どう見える？'],melting:['氷がとける','こおりを くらべよう'],condensation:['水てきのでき方','つめたいコップを見よう'],pendulum:['ふりこの動き','ゆれる はやさを くらべよう'],dissolution:['もののとけ方','水に とかしてみよう']};
+const DISCOVER={"sound":{"target":"frequency","choices":[[220,"ひくい音"],[440,"中くらいの音"],[880,"たかい音"]],"title":"音のひみつ","prompt":"音の高さをえらんで、ふるえ方を見よう。","message":"1秒間のふるえの回数が多いほど、音は高くなるよ。"},"refraction":{"target":"medium","choices":[["water","水"],["glass","ガラス"]],"title":"光のまがり方","prompt":"光が進むものをえらぼう。","message":"同じ角度で空気から入った光は、水よりガラスの方が法線に近い向きに進むよ。"},"melting":{"target":"energy","choices":[[0,"熱なし"],[6.68,"少し熱を受ける"],[13.36,"もっと熱を受ける"]],"title":"氷がとける","prompt":"氷が受け取る熱を変えてみよう。","message":"このモデルでは、氷が受け取る熱が多いほど、とける氷の量が増えるよ。"},"condensation":{"target":"surface","choices":[[25,"つめたくない"],[15,"つめたい"],[5,"もっとつめたい"]],"title":"水てきのでき方","prompt":"コップの表面のつめたさを変えよう。","message":"空気中の水蒸気は、露点より冷たいところで水てきになりやすいよ。"},"pendulum":{"target":"length","choices":[[20,"みじかい"],[40,"中くらい"],[80,"ながい"]],"title":"ふりこの動き","prompt":"ふりこの長さをえらぼう。","message":"同じふり幅なら、長いふりこほど1往復にかかる時間が長くなるよ。"},"dissolution":{"target":"water","choices":[[50,"水が少ない"],[100,"中くらい"],[200,"水が多い"]],"title":"もののとけ方","prompt":"水の量を変えてみよう。","message":"同じ温度なら、水の量が多いほどミョウバンがとける限度は大きくなるよ。"}};
+const PURPOSES=[
+{id:'first-experiment',icon:'screen',title:'画面で実験',sub:'えらんで、ためして、くらべよう',label:'がめんで じっけん'},
+{id:'first-real',icon:'real',title:'本物でためす',sub:'用意するもの・安全な手順',label:'ほんもので ためす'},
+{id:'portal-grade',icon:'grade',title:'学年からさがす',sub:'小学生から高校生まで',label:'がくねんから さがす'},
+{id:'portal-equipment',icon:'tools',title:'道具をしらべる',sub:'名前・使い方・測り方',label:'どうぐを しらべる'},
+{id:'portal-research',icon:'research',title:'自由研究をつくる',sub:'調べたことをまとめよう',label:'じゆうけんきゅう'},
+{id:'portal-atom',icon:'atom',title:'原子・分子を学ぶ',sub:'中学生から・発展の学び',label:'げんし・ぶんし'}
+];
+const escape=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const icon=(id,cls='')=>ICONS.includes(id)?'<span aria-hidden="true" class="ux-illustration ux-art-'+id+(cls?' '+escape(cls):'')+'"></span>':'';
+const buttons=(mode)=>PURPOSES.map(x=>'<button id="'+x.id+'" class="ux-purpose-card">'+icon(x.icon)+'<span class="ux-purpose-copy">'+(mode==='easy'?'<small class="ux-reading">'+escape(x.label)+'</small>':'')+'<strong>'+escape(x.title)+'</strong><span>'+escape(x.sub)+'</span></span><span class="ux-chevron" aria-hidden="true">›</span></button>').join('');
+const shortcuts=()=>'<div class="ux-shortcuts"><button id="portal-scale">'+icon('tools')+'<span><b>目盛りを読む</b><small>めもりの れんしゅう</small></span><span aria-hidden="true">›</span></button><button id="portal-graph">'+icon('research')+'<span><b>表・グラフをつくる</b><small>はかった数を くらべる</small></span><span aria-hidden="true">›</span></button><button id="home-notes">'+icon('research')+'<span><b>研究ノート</b><small>きろくを 見る</small></span><span aria-hidden="true">›</span></button></div>';
+function landing(mode){return '<section class="ux-landing"><div class="ux-intro"><div><span class="ux-brand">まなびたね・理科ラボ</span><h1>きょうは何を<br class="ux-mobile-break">しようかな？</h1><p>好きな絵をえらんで、ふしぎを調べよう。</p></div><div class="ux-view-choice"><span>表示のしかた</span><div role="group" aria-label="表示のしかた"><button data-ux-mode="easy" aria-pressed="'+(mode==='easy')+'">やさしく</button><button data-ux-mode="all" aria-pressed="'+(mode==='all')+'">すべて</button></div><small>いつでも切り替えられます</small></div></div><div class="ux-purpose-grid" aria-label="やりたいことを選ぶ">'+buttons(mode)+'</div>'+shortcuts()+'<div class="ux-adult"><button id="teacher-home">先生・保護者の準備リスト →</button><span>実物の実験は大人と安全を確認してね。</span></div></section>'}
+const safeMode=v=>v==='all'?'all':'easy';
+function load(storage){try{return safeMode(storage.getItem(KEY))}catch(e){return 'easy'}}
+function save(storage,mode){try{storage.setItem(KEY,safeMode(mode));return true}catch(e){return false}}
+function matches(filter,id,room,home){return filter==='all'||filter==='easy'&&BEGINNER.includes(id)||filter==='home'&&home===true||filter===room}
+const friendly=(id,name,mode)=>mode==='easy'&&NAMES[id]?NAMES[id][0]:name;
+const hint=(id,intro,mode)=>mode==='easy'&&NAMES[id]?NAMES[id][1]:intro;
+function equipmentId(material){const s=String(material);for(const [re,id] of [[/電子てんびん|はかり|秤/,'balance'],[/メスシリンダー/,'cylinder'],[/ばねばかり/,'forcegauge'],[/温度計/,'thermometer'],[/湿度計/,'hygrometer'],[/ストップウォッチ|時計/,'stopwatch'],[/ものさし|定規/,'ruler'],[/ビーカー/,'beaker']])if(re.test(s))return id;return null}
+const actions={'next':'screen','run':'screen','save':'research','save-actual':'research','view-note':'research','view-actual-notes':'research','learn-start':'screen','learn-real':'real','result-real':'real','real-sim':'screen','again':'screen','real-print':'research','real-blank-print':'grade'};
+return{KEY,ATLAS,ICONS,BEGINNER,DISCOVER,PURPOSES,NAMES,icon,landing,safeMode,load,save,matches,friendly,hint,equipmentId,actions};
+});

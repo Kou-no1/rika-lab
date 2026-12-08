@@ -1,6 +1,6 @@
 (function(root,factory){if(typeof module==='object'&&module.exports)module.exports=factory(require('./ion-core.js'),require('./atom-core.js'));else root.IonUI=factory(root.IonCore,root.AtomCore);})(typeof globalThis!=='undefined'?globalThis:this,function(I,A){'use strict';
 function create(opt){
- const {render,nav,back,escape:esc,toast,openAtom,openLearn,openReal}=opt,$=id=>document.getElementById(id),main=$('main');
+ const {render,nav,back,escape:esc,toast,openAtom,openLearn,openReal,ux}=opt,$=id=>document.getElementById(id),main=$('main');
  let mode='menu',ionId='na',electrons=11,solutionId='salt',units=2,mixId='acid',acid=5,base=2,checked=false,pred=null,db=I.empty(),locked=false,error='';
  try{const raw=localStorage.getItem(I.KEY);if(raw)db=I.normalize(JSON.parse(raw))}catch(e){locked=true;error='以前の記録を読み込めません。元データを保護するため自動保存を停止しました。'}
  const save=(k,id)=>{db=I.record(db,k,id);if(!locked)try{localStorage.setItem(I.KEY,JSON.stringify(db));error=''}catch(e){error='端末に保存できません。'}};
@@ -17,7 +17,7 @@ function create(opt){
  function wire(){on('back',()=>nav('home'));on('ion-back-atom',openAtom);bind('[data-ion-mode]',el=>change(el.dataset.ionMode));}
  function menu(focus){
    render(back()+head('イオンと電離の実験室','原子の電子が変わると？ 水に溶けた粒はどうなる？')+tabs()+
-   '<div class="ion-menu-grid">'+[['ion','01','イオンをつくる','陽子と電子の数を比べよう',db.ions.length,I.IONS.length],['solution','02','水溶液を調べる','電解質と非電解質の違い',db.solutions.length,I.SOLUTIONS.length],['neutral','03','中和のモデル','酸とアルカリの粒を数える',db.mixes.length,I.MIXES.length],['print','04','紙で学ぶ','原子カード・化学式プリント',null,null]].map(([id,n,t,d,p,total])=>'<button data-ion-mode="'+id+'"><small>LAB '+n+'</small><strong>'+t+'</strong><span>'+d+'</span>'+(p===null?'':'<b>'+p+' / '+total+' 達成</b>')+'</button>').join('')+'</div>'+
+   '<div class="ion-menu-grid">'+[['ion','01','イオンをつくる','陽子と電子の数を比べよう',db.ions.length,I.IONS.length],['solution','02','水溶液を調べる','電解質と非電解質の違い',db.solutions.length,I.SOLUTIONS.length],['neutral','03','中和のモデル','酸とアルカリの粒を数える',db.mixes.length,I.MIXES.length],['print','04','紙で学ぶ','原子カード・化学式プリント',null,null]].map(([id,n,t,d,p,total])=>'<button data-ion-mode="'+id+'">'+(ux?.icon(id==='print'?'grade':id==='solution'?'real':'atom')||'')+'<small>LAB '+n+'</small><strong>'+t+'</strong><span>'+d+'</span>'+(p===null?'':'<b>'+p+' / '+total+' 達成</b>')+'</button>').join('')+'</div>'+
    '<section class="panel stack"><h2>実物で確かめたいとき（学校・先生と）</h2><p>必要なもの：学校用の市販電気伝導度計、付属の説明書、先生が準備した純水・食塩水・砂糖水、別々の容器、記録用紙。先生が計器を確認し、説明書どおりに各試料を別々に測って比較します。</p><p>試料は飲まない・混ぜない。自作の電源、コンセント、電気分解は使わず、計器を洗う方法も説明書と先生の指示に従ってください。表示値は実測記録に書き、画面の粒子数とは直接比較しません。</p><p>中和は画面内のモデルで学びます。家庭で薬品を混ぜる活動は案内しません。</p><div class="actions-row"><button id="ion-ph-real" class="real-entry">水溶液の性質を実物で調べる</button><button id="ion-ph-learn">水溶液の性質のしくみ</button><button id="ion-cell-learn">化学電池のしくみ →</button><button id="ion-back-atom">原子・分子の実験室へ</button></div></section>'+status()+notes(),focus);
    wire();on('ion-ph-real',()=>openReal('ph'));on('ion-ph-learn',()=>openLearn('ph'));on('ion-cell-learn',()=>openLearn('chemicalcell'))
  }

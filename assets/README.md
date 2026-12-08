@@ -39,3 +39,7 @@ GPT Imagesで生成した3×3の原画（generation:2f2a08fd-db88-4221-9dc6-2c38
 | cylinder | `assets/equipment/cylinder.webp` | 7520 | `1a92f81b9fe942c5808cbfc0100d5946ce33c75c` |
 
 合計71,246バイト。生成元・用途・確認日・代替テキストは media.js の equipment に登録。ローカルで計算したGit blobハッシュと登録結果の一致を確認。商用利用は公開・販売前に適用規約を確認する。
+
+## 入口の生成イラスト（v0.20.0）
+- assets/navigation/purposes.webp：GPT Imagesで制作した6コマ（画面で実験／実物／学年／道具／研究／原子・分子）。3列×2段のアトラス、288×192、5736バイト、generation:4277ca0c-ac06-4f48-baf0-d99bbc089a2d。元画像から縮小・WebP化。Git blob SHA 67f9ebbfb0f3296abf1e81bb996435d450e312fb と一致を確認。ナビゲーションの概念画で、器具の目盛り・実物の操作図・科学的測定資料として使用しない。
+- 既存の実験11画像・器具8画像は維持。画像未制作の器具には分類イメージと未制作表示。個別の正確な器具画像・動画は今後の制作対象。

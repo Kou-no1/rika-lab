@@ -67,3 +67,14 @@ GPT Images原画 generation:f6451c0c-f2ea-4ef3-a92c-0494a940ca14 から5点切�
 | phtest | 1438 | 8524d42622e5e1e2f46cf079b6874b0fa178bd4b |
 | electric | 2238 | 4d87cac0e2977b93ea121f1829140716cc3f03e1 |
 5画像のGit blob SHAはローカル計算結果と一致。元画像・大きい素材は会話内にあり、公開・販売用の元データの永続管理は別工程。
+
+## v0.26.0 振り子の工程場面画像（2026-12-08）
+GPT Images 2172×724pxの3コマ原画（generation:f8467ecb-71e8-4002-acfd-ff8f6f4dd295）から各384×384pxのWebPに縮小。原本と派生画像は会話内のZIPに収録。器具・観察場面の参考。目盛り・振れ幅・寸法・実際の測定操作を保証しない。長さを測る位置はstep-media.jsの独立したCanvas模式図と実物ガイド原文で説明する。
+
+|ファイル|bytes|Git blob SHA|
+|---|---:|---|
+|assets/steps/pendulum-1.webp|5246|2c6fd3b2d3b97f127547192d343afcd4d581401e|
+|assets/steps/pendulum-2.webp|5308|22bb0f8a3e15ff434f16c8240b65c665e658526b|
+|assets/steps/pendulum-3.webp|3744|8637533cdefcbdaef71c098136674ea6a3e91bf4|
+
+合計14298B。各ファイルのGitハッシュをローカル計算値と照合。generation:9c3e5e6c-258f-4149-810b-abd9efc96768 は既存手順と異なる水量・結果を含む教材画面風画像のため不採用。権利・印刷用途の最終確認と原本の永続管理は別工程。

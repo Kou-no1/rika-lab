@@ -6,18 +6,18 @@ const BEGINNER=['sound','refraction','melting','condensation','pendulum','dissol
 const NAMES={sound:['音のひみつ','おとを くらべよう'],refraction:['光のまがり方','水の中で どう見える？'],melting:['氷がとける','こおりを くらべよう'],condensation:['水てきのでき方','つめたいコップを見よう'],pendulum:['ふりこの動き','ゆれる はやさを くらべよう'],dissolution:['もののとけ方','水に とかしてみよう']};
 const DISCOVER={"sound":{"target":"frequency","choices":[[220,"ひくい音"],[440,"中くらいの音"],[880,"たかい音"]],"title":"音のひみつ","prompt":"音の高さをえらんで、ふるえ方を見よう。","message":"1秒間のふるえの回数が多いほど、音は高くなるよ。"},"refraction":{"target":"medium","choices":[["water","水"],["glass","ガラス"]],"title":"光のまがり方","prompt":"光が進むものをえらぼう。","message":"同じ角度で空気から入った光は、水よりガラスの方が法線に近い向きに進むよ。"},"melting":{"target":"energy","choices":[[0,"熱なし"],[6.68,"少し熱を受ける"],[13.36,"もっと熱を受ける"]],"title":"氷がとける","prompt":"氷が受け取る熱を変えてみよう。","message":"このモデルでは、氷が受け取る熱が多いほど、とける氷の量が増えるよ。"},"condensation":{"target":"surface","choices":[[25,"つめたくない"],[15,"つめたい"],[5,"もっとつめたい"]],"title":"水てきのでき方","prompt":"コップの表面のつめたさを変えよう。","message":"空気中の水蒸気は、露点より冷たいところで水てきになりやすいよ。"},"pendulum":{"target":"length","choices":[[20,"みじかい"],[40,"中くらい"],[80,"ながい"]],"title":"ふりこの動き","prompt":"ふりこの長さをえらぼう。","message":"同じふり幅なら、長いふりこほど1往復にかかる時間が長くなるよ。"},"dissolution":{"target":"water","choices":[[50,"水が少ない"],[100,"中くらい"],[200,"水が多い"]],"title":"もののとけ方","prompt":"水の量を変えてみよう。","message":"同じ温度なら、水の量が多いほどミョウバンがとける限度は大きくなるよ。"}};
 const PURPOSES=[
-{id:'first-experiment',icon:'screen',title:'画面で実験',sub:'えらんで、ためして、くらべよう',label:'がめんで じっけん'},
-{id:'first-real',icon:'real',title:'本物でためす',sub:'用意するもの・安全な手順',label:'ほんもので ためす'},
-{id:'portal-grade',icon:'grade',title:'学年からさがす',sub:'小学生から高校生まで',label:'がくねんから さがす'},
-{id:'portal-equipment',icon:'tools',title:'道具をしらべる',sub:'名前・使い方・測り方',label:'どうぐを しらべる'},
-{id:'portal-research',icon:'research',title:'自由研究をつくる',sub:'調べたことをまとめよう',label:'じゆうけんきゅう'},
-{id:'portal-atom',icon:'atom',title:'原子・分子を学ぶ',sub:'中学生から・発展の学び',label:'げんし・ぶんし'}
+{id:'first-experiment',icon:'screen',title:'絵で実験をはじめる',sub:'ふりこ・音・光などを ためしてくらべる',label:'えで じっけんを はじめる'},
+{id:'first-real',icon:'real',title:'本物でためす',sub:'大人と道具を用意して観察する',label:'ほんもので ためす'},
+{id:'portal-grade',icon:'grade',title:'学年からさがす',sub:'授業でならう実験をえらぶ',label:'がくねんから さがす'},
+{id:'portal-equipment',icon:'tools',title:'道具をしらべる',sub:'名前を覚え、目盛りを読む',label:'どうぐを しらべる'},
+{id:'portal-research',icon:'research',title:'自由研究をつくる',sub:'観察・グラフ・レポートをまとめる',label:'じゆうけんきゅう'},
+{id:'portal-atom',icon:'atom',title:'分子を組み立てる',sub:'中学生から・原子やイオンも学ぶ',label:'げんし・ぶんし'}
 ];
 const escape=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const icon=(id,cls='')=>ICONS.includes(id)?'<span aria-hidden="true" class="ux-illustration ux-art-'+id+(cls?' '+escape(cls):'')+'"></span>':'';
-const buttons=(mode)=>PURPOSES.map(x=>'<button id="'+x.id+'" class="ux-purpose-card">'+icon(x.icon)+'<span class="ux-purpose-copy">'+(mode==='easy'?'<small class="ux-reading">'+escape(x.label)+'</small>':'')+'<strong>'+escape(x.title)+'</strong><span>'+escape(x.sub)+'</span></span><span class="ux-chevron" aria-hidden="true">›</span></button>').join('');
+const buttons=(mode)=>PURPOSES.map(x=>'<button type="button" id="'+x.id+'" class="ux-purpose-card'+(x.id==='first-experiment'?' ux-purpose-primary':'')+'">'+icon(x.icon)+'<span class="ux-purpose-copy">'+(mode==='easy'?'<small class="ux-reading">'+escape(x.label)+'</small>':'')+'<strong>'+escape(x.title)+'</strong><span>'+escape(x.sub)+'</span></span><span class="ux-chevron" aria-hidden="true">›</span></button>').join('');
 const shortcuts=()=>'<div class="ux-shortcuts"><button id="portal-scale">'+icon('tools')+'<span><b>目盛りを読む</b><small>めもりの れんしゅう</small></span><span aria-hidden="true">›</span></button><button id="portal-graph">'+icon('research')+'<span><b>表・グラフをつくる</b><small>はかった数を くらべる</small></span><span aria-hidden="true">›</span></button><button id="home-notes">'+icon('research')+'<span><b>研究ノート</b><small>きろくを 見る</small></span><span aria-hidden="true">›</span></button></div>';
-function landing(mode){return '<section class="ux-landing"><div class="ux-intro"><div><span class="ux-brand">まなびたね・理科ラボ</span><h1>きょうは何を<br class="ux-mobile-break">しようかな？</h1><p>好きな絵をえらんで、ふしぎを調べよう。</p></div><div class="ux-view-choice"><span>表示のしかた</span><div role="group" aria-label="表示のしかた"><button data-ux-mode="easy" aria-pressed="'+(mode==='easy')+'">やさしく</button><button data-ux-mode="all" aria-pressed="'+(mode==='all')+'">すべて</button></div><small>いつでも切り替えられます</small></div></div><div class="ux-purpose-grid" aria-label="やりたいことを選ぶ">'+buttons(mode)+'</div>'+shortcuts()+'<div class="ux-adult"><button id="teacher-home">先生・保護者の準備リスト →</button><span>実物の実験は大人と安全を確認してね。</span></div></section>'}
+function landing(mode,resume=null){return '<section class="ux-landing"><div class="ux-intro"><div><span class="ux-brand">まなびたね・理科ラボ</span><h1>ふしぎを、<br class="ux-mobile-break">ためして見つけよう！</h1><p>絵をえらぶと、理科の実験をはじめられるよ。</p></div><div class="ux-view-choice"><span>表示のしかた</span><div role="group" aria-label="表示のしかた"><button data-ux-mode="easy" aria-pressed="'+(mode==='easy')+'">やさしく</button><button data-ux-mode="all" aria-pressed="'+(mode==='all')+'">すべて</button></div><small>いつでも切り替えられます</small></div></div><div class="ux-purpose-grid" aria-label="やりたいことを選ぶ">'+buttons(mode)+'</div>'+resumeMarkup(resume)+shortcuts()+'<div class="ux-adult"><button id="teacher-home">先生・保護者の準備リスト →</button><span>実物の実験は大人と安全を確認してね。</span></div></section>'}
 const safeMode=v=>v==='all'?'all':'easy';
 function load(storage){try{return safeMode(storage.getItem(KEY))}catch(e){return 'easy'}}
 function save(storage,mode){try{storage.setItem(KEY,safeMode(mode));return true}catch(e){return false}}
@@ -35,5 +35,25 @@ const REAL_STAGES=[{id:'prepare',title:'用意する',reading:'ようい',icon:'
 const realStage=(stage,mode)=>stage==='all'||REAL_STAGES.some(x=>x.id===stage)?stage:mode==='easy'?'prepare':'all';
 function realNavigation(stage){return '<nav class="ux-real-nav no-print" aria-label="実物実験の進め方">'+REAL_STAGES.map((s,i)=>'<button type="button" data-real-stage="'+s.id+'" aria-pressed="'+(stage===s.id)+'">'+icon(s.icon,'ux-action-art')+'<span><small>STEP '+(i+1)+'</small><b>'+s.title+'</b><small class="ux-real-reading">'+s.reading+'</small></span></button>').join('')+'<button type="button" class="ux-real-all" data-real-stage="all" aria-pressed="'+(stage==='all')+'">全部見る</button></nav>'}
 function predictionMark(kind,i,colors){if(kind==='color')return /^#[0-9a-f]{6}$/i.test(colors?.[i]||'')?'<span class="ux-prediction-mark ux-prediction-color" aria-hidden="true" style="--prediction-color:'+colors[i]+'"></span>':'';if(kind==='category')return '';return ['↓','＝','↑'][i]?'<span class="ux-prediction-mark" aria-hidden="true">'+['↓','＝','↑'][i]+'</span>':''}
-return{KEY,ATLAS,ICONS,BEGINNER,DISCOVER,PURPOSES,NAMES,icon,landing,safeMode,load,save,matches,friendly,hint,equipmentId,actions,VISUAL_INPUTS,visualInput,choiceText,REAL_STAGES,realStage,realNavigation,predictionMark};
+
+function unfinishedDrafts(actual,A){
+ const records=Array.isArray(actual?.records)?actual.records:[];
+ return Object.values(actual?.drafts||{}).filter(d=>A.changed(d)&&!records.some(r=>r.experimentId===d.experimentId&&A.same(d,r)));
+}
+function resumeStage(d,A){return A.hasObservation(d)?'record':d.checked.length&&d.checked.every(Boolean)?'try':'prepare'}
+function resumeMarkup(resume){if(!resume||!Number.isInteger(resume.count)||resume.count<1)return '';return '<section class="ux-continue" aria-label="続きから"><button type="button" id="resume-actual" class="ux-action">'+icon('research','ux-action-art')+'<span><b>つづきから：'+(resume.count===1?escape(resume.name):resume.count+'件の実物実験')+'</b><small>'+(resume.count===1?'保存した下書きを開く':'下書きから選ぶ')+' ・ 安全の確認も表示</small></span><span aria-hidden="true">›</span></button></section>'}
+function nextState(valid,prediction){if(!valid)return{enabled:false,message:'最初とはちがう条件を1つえらぼう。'};if(prediction===null||prediction===undefined)return{enabled:false,message:'「どうなると思う？」の答えを1つえらぼう。'};return{enabled:true,message:'条件と予想が決まったよ。次へ進もう。'}}
+const CTA=Object.freeze([
+ ...PURPOSES.map(x=>({id:x.id,screen:'home',role:x.id==='first-experiment'?'primary':'mode',label:x.title,art:x.icon,destination:({'first-experiment':'home/room-list','first-real':'home/real-list','portal-grade':'grade','portal-equipment':'equipment','portal-research':'research','portal-atom':'atom'})[x.id]})),
+ {id:'resume-actual',screen:'home',role:'secondary',label:'つづきから',art:'research',destination:'real draft / actual-notes'},
+ {id:'discovery-formal',screen:'discover',role:'primary',label:'もっと調べる',art:'screen',destination:'lab phase 0'},
+ {id:'discovery-real',screen:'discover',role:'secondary',label:'本物でためす',art:'real',destination:'real prepare'},
+ {id:'next',screen:'lab',role:'primary',label:'よそうする / 実験へ',art:'screen',destination:'next phase'},
+ {id:'run',screen:'lab',role:'primary',label:'実験スタート',art:'screen',destination:'compare'},
+ {id:'save',screen:'result',role:'primary',label:'研究ノートに保存',art:'research',destination:'saved'},
+ {id:'save-actual',screen:'real record',role:'primary',label:'研究ノートに記録する',art:'research',destination:'actual record'},
+ {id:'back',screen:'shared',role:'secondary',label:'もどる / えらび直す',art:null,destination:'home or room-list'},
+ {id:'settings',screen:'header',role:'tertiary',label:'設定',art:null,destination:'settings'}
+]);
+return{CTA,unfinishedDrafts,resumeStage,resumeMarkup,nextState,KEY,ATLAS,ICONS,BEGINNER,DISCOVER,PURPOSES,NAMES,icon,landing,safeMode,load,save,matches,friendly,hint,equipmentId,actions,VISUAL_INPUTS,visualInput,choiceText,REAL_STAGES,realStage,realNavigation,predictionMark};
 });

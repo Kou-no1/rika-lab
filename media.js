@@ -238,7 +238,13 @@ const equipment=Object.freeze({
     "checkedAt": "2026-12-08",
     "purpose": "器具の外観を知るための参考イラスト。目盛り・表示値・器具仕様の読み取り練習には使用しない。",
     "sha": "1a92f81b9fe942c5808cbfc0100d5946ce33c75c"
-  }
+  },
+  "dropper": {"width":384,"height":384,"bytes":3368,"sha":"7d1adfd75443c6772302c562c12ed03ff61b74f3","alt":"赤いゴム球と透明な管を持つスポイト","path":"assets/equipment/dropper.webp","kind":"generated-illustration","credit":"まなびたね / GPT Images","source":"generation:2dd99c81-51ec-452e-9516-59ec4961fc12","checkedAt":"2026-12-08","purpose":"器具の外観を知るための参考イラスト。目盛り・表示値・器具仕様の読み取り練習には使用しない。保護具は実験に適した防護性能を説明書と先生が確認する。"},
+  "funnel": {"width":384,"height":384,"bytes":3334,"sha":"80bc403d64da50c0d9bec18211a393e6faff7e26","alt":"透明な漏斗と白いろ紙","path":"assets/equipment/funnel.webp","kind":"generated-illustration","credit":"まなびたね / GPT Images","source":"generation:2dd99c81-51ec-452e-9516-59ec4961fc12","checkedAt":"2026-12-08","purpose":"器具の外観を知るための参考イラスト。目盛り・表示値・器具仕様の読み取り練習には使用しない。保護具は実験に適した防護性能を説明書と先生が確認する。"},
+  "stand": {"width":384,"height":384,"bytes":4736,"sha":"0f0b944ac87431301af526ce464ad06362b24502","alt":"台座・金属の支柱・クランプを備えた実験スタンド","path":"assets/equipment/stand.webp","kind":"generated-illustration","credit":"まなびたね / GPT Images","source":"generation:2dd99c81-51ec-452e-9516-59ec4961fc12","checkedAt":"2026-12-08","purpose":"器具の外観を知るための参考イラスト。目盛り・表示値・器具仕様の読み取り練習には使用しない。保護具は実験に適した防護性能を説明書と先生が確認する。"},
+  "leverkit": {"width":384,"height":384,"bytes":4834,"sha":"feb17b374fe30d594dc7691c316961f3cab52b7b","alt":"支点のある横棒と左右のおもりを備えたてこ実験器","path":"assets/equipment/leverkit.webp","kind":"generated-illustration","credit":"まなびたね / GPT Images","source":"generation:2dd99c81-51ec-452e-9516-59ec4961fc12","checkedAt":"2026-12-08","purpose":"器具の外観を知るための参考イラスト。目盛り・表示値・器具仕様の読み取り練習には使用しない。保護具は実験に適した防護性能を説明書と先生が確認する。"},
+  "mirror": {"width":384,"height":384,"bytes":3128,"sha":"2f11404aeb283413259f45929893eb51b19dfbf5","alt":"青緑の枠が付いた平面鏡","path":"assets/equipment/mirror.webp","kind":"generated-illustration","credit":"まなびたね / GPT Images","source":"generation:2dd99c81-51ec-452e-9516-59ec4961fc12","checkedAt":"2026-12-08","purpose":"器具の外観を知るための参考イラスト。目盛り・表示値・器具仕様の読み取り練習には使用しない。保護具は実験に適した防護性能を説明書と先生が確認する。"},
+  "goggles": {"width":384,"height":384,"bytes":6702,"sha":"cf67c93988b8c87e956af319fdc38df3f2d2289a","alt":"透明な側面保護付きの保護眼鏡の外観例","path":"assets/equipment/goggles.webp","kind":"generated-illustration","credit":"まなびたね / GPT Images","source":"generation:2dd99c81-51ec-452e-9516-59ec4961fc12","checkedAt":"2026-12-08","purpose":"器具の外観を知るための参考イラスト。目盛り・表示値・器具仕様の読み取り練習には使用しない。保護具は実験に適した防護性能を説明書と先生が確認する。"}
 });
 const getEquipment=id=>Object.prototype.hasOwnProperty.call(equipment,id)?equipment[id]:null;
 return {cards,get,equipment,getEquipment};

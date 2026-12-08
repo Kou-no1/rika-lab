@@ -43,3 +43,15 @@ GPT Imagesで生成した3×3の原画（generation:2f2a08fd-db88-4221-9dc6-2c38
 ## 入口の生成イラスト（v0.20.0）
 - assets/navigation/purposes.webp：GPT Imagesで制作した6コマ（画面で実験／実物／学年／道具／研究／原子・分子）。3列×2段のアトラス、288×192、5736バイト、generation:4277ca0c-ac06-4f48-baf0-d99bbc089a2d。元画像から縮小・WebP化。Git blob SHA 67f9ebbfb0f3296abf1e81bb996435d450e312fb と一致を確認。ナビゲーションの概念画で、器具の目盛り・実物の操作図・科学的測定資料として使用しない。
 - 既存の実験11画像・器具8画像は維持。画像未制作の器具には分類イメージと未制作表示。個別の正確な器具画像・動画は今後の制作対象。
+
+## v0.21.0 器具外観の参考画像（2026-12-08）
+GPT Images 3×2素材 (generation:2dd99c81-51ec-452e-9516-59ec4961fc12) を6分割・WebP化。形状を目視確認。外観の参考のみであり、器具の寸法・測定値・使い方・防護性能の保証ではない。
+
+| ファイル | バイト | Git blob SHA |
+|---|---:|---|
+| equipment/dropper.webp | 3368 | 7d1adfd75443c6772302c562c12ed03ff61b74f3 |
+| equipment/funnel.webp | 3334 | 80bc403d64da50c0d9bec18211a393e6faff7e26 |
+| equipment/stand.webp | 4736 | 0f0b944ac87431301af526ce464ad06362b24502 |
+| equipment/leverkit.webp | 4834 | feb17b374fe30d594dc7691c316961f3cab52b7b |
+| equipment/mirror.webp | 3128 | 2f11404aeb283413259f45929893eb51b19dfbf5 |
+| equipment/goggles.webp | 6702 | cf67c93988b8c87e956af319fdc38df3f2d2289a |

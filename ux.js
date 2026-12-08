@@ -24,7 +24,7 @@ function save(storage,mode){try{storage.setItem(KEY,safeMode(mode));return true}
 function matches(filter,id,room,home){return filter==='all'||filter==='easy'&&BEGINNER.includes(id)||filter==='home'&&home===true||filter===room}
 const friendly=(id,name,mode)=>mode==='easy'&&NAMES[id]?NAMES[id][0]:name;
 const hint=(id,intro,mode)=>mode==='easy'&&NAMES[id]?NAMES[id][1]:intro;
-function equipmentId(material){const s=String(material);for(const [re,id] of [[/電子てんびん|はかり|秤/,'balance'],[/メスシリンダー/,'cylinder'],[/ばねばかり/,'forcegauge'],[/温度計/,'thermometer'],[/湿度計/,'hygrometer'],[/ストップウォッチ|時計/,'stopwatch'],[/ものさし|定規/,'ruler'],[/ビーカー/,'beaker']])if(re.test(s))return id;return null}
+function equipmentId(material){const s=String(material);for(const [re,id] of [[/保護眼鏡|保護めがね|ゴーグル/,'goggles'],[/スポイト/,'dropper'],[/漏斗|ろうと|ろ紙|濾紙/,'funnel'],[/てこ実験器|てこの実験器/,'leverkit'],[/実験スタンド|スタンド/,'stand'],[/鏡(?!筒)/,'mirror'],[/電子てんびん|はかり|秤/,'balance'],[/メスシリンダー/,'cylinder'],[/ばねばかり/,'forcegauge'],[/温度計/,'thermometer'],[/湿度計/,'hygrometer'],[/ストップウォッチ|時計/,'stopwatch'],[/ものさし|定規/,'ruler'],[/ビーカー/,'beaker']])if(re.test(s))return id;return null}
 const actions={'next':'screen','run':'screen','save':'research','save-actual':'research','view-note':'research','view-actual-notes':'research','learn-start':'screen','learn-real':'real','result-real':'real','real-sim':'screen','again':'screen','real-print':'research','real-blank-print':'grade'};
 return{KEY,ATLAS,ICONS,BEGINNER,DISCOVER,PURPOSES,NAMES,icon,landing,safeMode,load,save,matches,friendly,hint,equipmentId,actions};
 });

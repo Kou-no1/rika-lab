@@ -1,0 +1,67 @@
+(function(root,factory){if(typeof module==='object'&&module.exports)module.exports=factory(require('./ion-core.js'),require('./atom-core.js'));else root.IonUI=factory(root.IonCore,root.AtomCore);})(typeof globalThis!=='undefined'?globalThis:this,function(I,A){'use strict';
+function create(opt){
+ const {render,nav,back,escape:esc,toast,openAtom,openLearn,openReal}=opt,$=id=>document.getElementById(id),main=$('main');
+ let mode='menu',ionId='na',electrons=11,solutionId='salt',units=2,mixId='acid',acid=5,base=2,checked=false,pred=null,db=I.empty(),locked=false,error='';
+ try{const raw=localStorage.getItem(I.KEY);if(raw)db=I.normalize(JSON.parse(raw))}catch(e){locked=true;error='以前の記録を読み込めません。元データを保護するため自動保存を停止しました。'}
+ const save=(k,id)=>{db=I.record(db,k,id);if(!locked)try{localStorage.setItem(I.KEY,JSON.stringify(db));error=''}catch(e){error='端末に保存できません。'}};
+ const on=(id,f)=>$(id)?.addEventListener('click',f),bind=(sel,fn)=>main.querySelectorAll(sel).forEach(el=>el.addEventListener('click',()=>fn(el)));
+ const head=(t,s)=>'<section class="portal-heading"><span class="eyebrow">ION LAB / イオンの世界</span><h1>'+esc(t)+'</h1><p>'+esc(s)+'</p></section>';
+ const tabs=()=>'<div class="ion-tabs" role="group" aria-label="学習を選ぶ">'+[['menu','実験室'],['ion','イオンの生成'],['solution','水溶液と電離'],['neutral','中和'],['print','プリント']].map(([k,t])=>'<button data-ion-mode="'+k+'" aria-pressed="'+(mode===k)+'">'+t+'</button>').join('')+'</div>';
+ const status=()=>error?'<p class="notice" role="status">'+esc(error)+'</p>':'';
+ const notes=()=>'<aside class="portal-notice"><b>学習モデルについて</b><p>粒の色・配置・大きさは説明用です。水和、熱運動、イオン間相互作用などは省略します。電荷と粒子数の関係を学ぶもので、薬品の調製や電気分解の操作・電流値を示すものではありません。</p><p>参考：<a href="https://openstax.org/books/chemistry-2e/pages/2-3-atomic-structure-and-symbolism" target="_blank" rel="noopener noreferrer">原子の構成</a> ／ <a href="https://openstax.org/books/chemistry-2e/pages/11-2-electrolytes" target="_blank" rel="noopener noreferrer">電解質</a> ／ <a href="https://openstax.org/books/chemistry-2e/pages/4-2-classifying-chemical-reactions" target="_blank" rel="noopener noreferrer">中和</a></p></aside>';
+ const pick=(sel,items,current,label)=>'<div class="ion-picks" role="group" aria-label="'+esc(label)+'">'+items.map(([id,t])=>'<button data-'+sel+'="'+esc(id)+'" aria-pressed="'+(String(id)===String(current))+'">'+esc(t)+'</button>').join('')+'</div>';
+ const particle=(s,q)=>'<span class="ion-particle '+(q>0?'plus':q<0?'minus':'neutral')+'">'+esc(s)+'</span>';
+ const particles=(parts)=>parts.flatMap(p=>Array.from({length:p.count},()=>particle(p.symbol,p.charge))).join('');
+ const answer=(correct,good,bad)=>checked?'<div role="status" class="ion-feedback '+(correct?'ok':'')+'"><b>'+esc(correct?good:bad)+'</b></div>':'';
+ function change(m){mode=m;checked=false;pred=null;show(true)}
+ function wire(){on('back',()=>nav('home'));on('ion-back-atom',openAtom);bind('[data-ion-mode]',el=>change(el.dataset.ionMode));}
+ function menu(focus){
+   render(back()+head('イオンと電離の実験室','原子の電子が変わると？ 水に溶けた粒はどうなる？')+tabs()+
+   '<div class="ion-menu-grid">'+[['ion','01','イオンをつくる','陽子と電子の数を比べよう',db.ions.length,I.IONS.length],['solution','02','水溶液を調べる','電解質と非電解質の違い',db.solutions.length,I.SOLUTIONS.length],['neutral','03','中和のモデル','酸とアルカリの粒を数える',db.mixes.length,I.MIXES.length],['print','04','紙で学ぶ','原子カード・化学式プリント',null,null]].map(([id,n,t,d,p,total])=>'<button data-ion-mode="'+id+'"><small>LAB '+n+'</small><strong>'+t+'</strong><span>'+d+'</span>'+(p===null?'':'<b>'+p+' / '+total+' 達成</b>')+'</button>').join('')+'</div>'+
+   '<section class="panel stack"><h2>実物で確かめたいとき（学校・先生と）</h2><p>必要なもの：学校用の市販電気伝導度計、付属の説明書、先生が準備した純水・食塩水・砂糖水、別々の容器、記録用紙。先生が計器を確認し、説明書どおりに各試料を別々に測って比較します。</p><p>試料は飲まない・混ぜない。自作の電源、コンセント、電気分解は使わず、計器を洗う方法も説明書と先生の指示に従ってください。表示値は実測記録に書き、画面の粒子数とは直接比較しません。</p><p>中和は画面内のモデルで学びます。家庭で薬品を混ぜる活動は案内しません。</p><div class="actions-row"><button id="ion-ph-real" class="real-entry">水溶液の性質を実物で調べる</button><button id="ion-ph-learn">水溶液の性質のしくみ</button><button id="ion-back-atom">原子・分子の実験室へ</button></div></section>'+status()+notes(),focus);
+   wire();on('ion-ph-real',()=>openReal('ph'));on('ion-ph-learn',()=>openLearn('ph'))
+ }
+ function ionPage(focus){
+  const el=I.getIon(ionId),r=I.ion(ionId,electrons),target=el.symbol+I.superCharge(el.charge);
+  render(back()+head('イオンをつくる','電子を増減し、指定されたイオンの電荷にしよう。')+tabs()+pick('ion-element',I.IONS.map(x=>[x.id,x.name+' '+x.symbol]),ionId,'元素を選ぶ')+
+   '<section class="panel stack"><div class="label-row"><h2>目標：'+esc(target)+'</h2><small>'+db.ions.length+' / '+I.IONS.length+' 達成</small></div><div class="ion-atom-view"><div><b>原子核の陽子</b><div class="ion-particle-board">'+Array.from({length:el.z},()=>particle('+',1)).join('')+'</div><strong>'+el.z+'個（固定）</strong></div><div><b>電子</b><div class="ion-particle-board">'+Array.from({length:electrons},()=>particle('−',-1)).join('')+'</div><strong>'+electrons+'個</strong></div></div><p class="muted">陽子と電子の個数を数える模式図。電子殻や中性子の配置は表していません。</p><div class="ion-control"><button id="ion-remove-electron" '+(electrons<=el.z-3?'disabled':'')+'>電子を1個減らす</button><button id="ion-add-electron" '+(electrons>=el.z+3?'disabled':'')+'>電子を1個増やす</button><button id="ion-reset">原子に戻す</button></div><div class="ion-metric"><div><small>電荷の数</small><strong>'+el.z+' − '+electrons+' = '+(r.charge>0?'+':'')+r.charge+'</strong></div><div><small>現在の表記・分類</small><strong>'+esc(r.notation)+'</strong><span>'+esc(r.category)+'</span></div></div><p>電子を失うと正の電荷、受け取ると負の電荷になります。陽子の数は変わりません。途中の電子数がすべて安定なイオンになるという意味ではありません。</p><button class="primary" id="ion-check">答え合わせ</button>'+answer(r.correct,'✓ 指定されたイオンの電荷になったよ！','目標の電荷と陽子−電子の差を比べよう。')+'</section>'+status()+notes(),focus);
+  wire();bind('[data-ion-element]',b=>{ionId=b.dataset.ionElement;electrons=I.getIon(ionId).z;checked=false;ionPage(false)});const move=(n,id)=>{electrons+=n;checked=false;ionPage(false);$(id)?.focus()};on('ion-remove-electron',()=>move(-1,'ion-remove-electron'));on('ion-add-electron',()=>move(1,'ion-add-electron'));on('ion-reset',()=>{electrons=el.z;checked=false;ionPage(false)});on('ion-check',()=>{checked=true;if(r.correct)save('ions',ionId);ionPage(false);$('ion-check')?.focus()})
+ }
+ function solutionPage(focus){
+  const s=I.getSolution(solutionId),r=I.solution(solutionId,units),water=s.id==='water';
+  render(back()+head('水溶液と電離','電気を通す水溶液はどれかな？ 粒子の違いを調べよう。')+tabs()+pick('ion-solution',I.SOLUTIONS.map(s=>[s.id,s.name]),solutionId,'水溶液を選ぶ')+
+   '<section class="panel stack"><h2>'+esc(s.name)+'</h2><p>水に溶けたとき、電気を通しやすいか予想しよう。純水のごく少量のイオンはモデルから省いています。</p>'+pick('ion-predict',[['yes','通しやすい'],['no','通しにくい']],pred,'予想')+'<button class="primary" id="ion-check-solution" '+(pred===null?'disabled':'')+'>予想を確かめる</button>'+
+   (checked?'<div class="ion-feedback '+((pred==='yes')===s.conductive?'ok':'')+'" role="status"><b>'+((pred==='yes')===s.conductive?'✓ 正解！':'モデルを見て確かめよう。')+' '+(s.conductive?'電気を通しやすい':'電気を通しにくい')+'</b><p>'+esc(s.detail)+'</p></div><p class="ion-formula">'+esc(s.formula)+'</p>'+(!water?'<b>溶けた物質の組成単位・分子の個数（模式）</b>'+pick('ion-units',[1,2,3,4,5,6].map(n=>[n,String(n)]),units,'粒子数'):'')+'<div class="ion-particle-board solution" aria-label="水溶液の粒子">'+(particles(r.parts)||'<span>モデルでは水分子だけ（水分子の描画は省略）</span>')+'</div><div class="ion-metric"><div><small>移動できる溶質由来のイオン</small><strong>'+r.mobileIons+'個</strong></div><div><small>溶質由来の電荷の合計</small><strong>'+r.totalCharge+'</strong></div></div><p class="muted">粒子数は組成比の学習用です。電気伝導度・電流・濃度の定量比較ではありません。水分子・水和は省略。</p>':'')+'</section>'+status()+notes(),focus);
+  wire();bind('[data-ion-solution]',b=>{solutionId=b.dataset.ionSolution;pred=null;checked=false;units=2;solutionPage(false)});bind('[data-ion-predict]',b=>{pred=b.dataset.ionPredict;checked=false;solutionPage(false)});bind('[data-ion-units]',b=>{units=Number(b.dataset.ionUnits);solutionPage(false)});on('ion-check-solution',()=>{if(pred===null)return;checked=true;if((pred==='yes')===s.conductive)save('solutions',s.id);solutionPage(false)})
+ }
+ function neutralPage(focus){
+   const r=I.neutralize(acid,base),m=I.MIXES.find(x=>x.id===mixId),matched=acid===m.a&&base===m.b;
+   const categories=[['酸性','酸性'],['中性（理想モデル）','中性'],['アルカリ性','アルカリ性']];
+   render(back()+head('中和の粒子モデル','水素イオンと水酸化物イオンが1対1で反応することを確かめよう。')+tabs()+
+    pick('ion-mix',I.MIXES.map((v,i)=>[v.id,'MISSION '+(i+1)+'　H⁺ '+v.a+' / OH⁻ '+v.b]),mixId,'中和ミッション')+'<section class="panel stack"><h2>反応前のイオンを選ぶ</h2><p>塩酸と水酸化ナトリウム水溶液を題材とした、個数だけを扱う理想モデル。H⁺は水中の水和した水素イオンの簡略表記です。</p><div class="ion-atom-view"><div><b>酸側 H⁺ / Cl⁻</b>'+pick('ion-acid',[0,1,2,3,4,5,6].map(n=>[n,String(n)]),acid,'水素イオン数')+'<div class="ion-particle-board">'+particles([{symbol:'H⁺',charge:1,count:acid},{symbol:'Cl⁻',charge:-1,count:acid}])+'</div></div><div><b>アルカリ側 Na⁺ / OH⁻</b>'+pick('ion-base',[0,1,2,3,4,5,6].map(n=>[n,String(n)]),base,'水酸化物イオン数')+'<div class="ion-particle-board">'+particles([{symbol:'Na⁺',charge:1,count:base},{symbol:'OH⁻',charge:-1,count:base}])+'</div></div></div><p>反応後は何性になるかな？</p>'+pick('ion-neutral-predict',categories,pred,'反応後の性質')+'<button class="primary" id="ion-check-neutral" '+(pred===null?'disabled':'')+'>結果を見る</button>'+
+   (checked?'<p class="ion-formula">H⁺ + OH⁻ → H₂O</p><div class="ion-feedback '+(pred===r.category?'ok':'')+'" role="status"><b>'+esc((pred===r.category?'✓ 正解！ ':'もう一度考えよう。 ')+r.category)+'</b><p>1対1で反応した組 '+r.water+'。余った H⁺ '+r.h+'個、OH⁻ '+r.oh+'個。</p></div><div class="ion-particle-board solution">'+particles([{symbol:'H⁺',charge:1,count:r.h},{symbol:'OH⁻',charge:-1,count:r.oh},{symbol:'Na⁺',charge:1,count:r.na},{symbol:'Cl⁻',charge:-1,count:r.cl},{symbol:'H₂O',charge:0,count:r.water}])+'</div><p>Na⁺とCl⁻は水溶液中に残ります。モデルの全電荷は '+r.charge+'。</p><p class="muted">水分子は生成分だけ表示。水の自己電離、濃度、体積、実際のpHは計算しません。'+(matched?'':'設定を変更した自由観察なのでミッション達成には加算しません。')+'</p>':'')+'</section>'+status()+notes(),focus);
+   wire();bind('[data-ion-mix]',b=>{mixId=b.dataset.ionMix;const v=I.MIXES.find(x=>x.id===mixId);acid=v.a;base=v.b;pred=null;checked=false;neutralPage(false)});
+   const changeNum=(k,n)=>{if(k==='a'&&n+base===0||k==='b'&&n+acid===0){toast('両方0にはできません。');return}if(k==='a')acid=n;else base=n;pred=null;checked=false;neutralPage(false)};
+   bind('[data-ion-acid]',b=>changeNum('a',Number(b.dataset.ionAcid)));bind('[data-ion-base]',b=>changeNum('b',Number(b.dataset.ionBase)));bind('[data-ion-neutral-predict]',b=>{pred=b.dataset.ionNeutralPredict;checked=false;neutralPage(false)});
+   on('ion-check-neutral',()=>{if(pred===null)return;checked=true;if(pred===r.category&&matched)save('mixes',mixId);neutralPage(false)})
+ }
+ function printPage(focus){
+   render(back()+head('原子カード・化学式プリント','紙に印刷して、原子を並べたり、化学反応式の係数を考えたりしよう。')+tabs()+
+    '<div class="ion-menu-grid">'+[['cards','原子カード','36枚・A4縦2ページ'],['questions','練習問題','分子組成8問・化学反応式12問・イオン6問'],['answers','解答','問題と別に印刷']].map(([k,t,d])=>'<button data-ion-print="'+k+'"><strong>'+t+'</strong><span>'+d+'</span><b>印刷 / PDF →</b></button>').join('')+'</div><section class="panel stack"><h2>使い方</h2><p>原子カードを切って化学式の原子数と同じ枚数を並べます。反応の前後でカードの種類と枚数をそろえて、原子数が保存されることを確かめよう。カードは反応物・生成物に並べ替えるものです。危険な物質の実物を用意する必要はありません。</p><p>印刷画面からプリンター・PDF保存を選択できます。名前は紙に書いてください。</p></section>',focus);
+   wire();bind('[data-ion-print]',b=>print(b.dataset.ionPrint))
+ }
+ function print(kind){
+   $('ion-print-sheet')?.remove();const el=document.createElement('section');el.id='ion-print-sheet';el.className='ion-print-sheet';const header=(title)=>'<header><small>まなびたね / ふしぎの実験室</small><h1>'+esc(title)+'</h1></header>';
+   if(kind==='cards'){const cs=I.cards();el.innerHTML=[0,1].map(page=>'<section class="ion-print-page">'+header('原子カード '+(page+1)+' / 2')+'<p>線に沿って切り、原子の種類と数を確かめよう。モデル活動用。実物の物質・色・大きさではありません。</p><div class="ion-paper-cards">'+cs.slice(page*18,page*18+18).map(c=>'<article><strong>'+esc(c.symbol)+'</strong><small>'+esc(c.name)+'</small></article>').join('')+'</div></section>').join('')}
+   else{const answer=kind==='answers';const equationQuestion=r=>r.left.map(f=>(answer?'':'（　）')+A.formulaText(f)).join(' ＋ ')+' → '+r.right.map(f=>(answer?'':'（　）')+A.formulaText(f)).join(' ＋ ');
+    el.innerHTML='<section class="ion-print-page">'+header(answer?'分子・イオン 練習解答':'分子・イオン 練習問題')+'<p>日付：＿＿＿＿＿　名前：＿＿＿＿＿＿（紙に記入）</p><h2>1　化学式から原子の個数を読む（8問）</h2><ol>'+A.MOLECULES.map(m=>'<li>'+esc(m.name+' '+A.formulaText(m.formula))+'　'+(answer?esc(Object.entries(A.countFormula(m.formula)).map(([s,n])=>s+' '+n+'個').join('、')):'原子の種類と数：＿＿＿＿＿＿＿＿＿＿')+'</li>').join('')+'</ol><h2>2　指定のイオンになる電子数（6問）</h2><ol>'+I.IONS.map(x=>'<li>'+esc(x.symbol+I.superCharge(x.charge)+'　陽子 '+x.z+' 個')+'　電子 '+(answer?String(x.z-x.charge)+' 個':'＿＿＿個')+'</li>').join('')+'</ol></section><section class="ion-print-page">'+header(answer?'化学反応式 解答':'化学反応式 練習問題')+'<p>係数は最も小さい整数比に。係数1も空欄に記入しよう。化学式の小さい数字は変えません。</p><ol class="ion-paper-equations">'+A.REACTIONS.map(r=>'<li><b>'+esc(r.name)+'</b><p>'+esc(answer?A.equation(r.id,r.answer):equationQuestion(r))+'</p></li>').join('')+'</ol><p>反応の操作を示すものではありません。</p></section>'
+   }
+   main.appendChild(el);document.body.classList.add('print-ion');window.print()
+ }
+ window.addEventListener('afterprint',()=>{document.body.classList.remove('print-ion');$('ion-print-sheet')?.remove()});
+ function show(focus){if(mode==='ion')ionPage(focus);else if(mode==='solution')solutionPage(focus);else if(mode==='neutral')neutralPage(focus);else if(mode==='print')printPage(focus);else menu(focus)}
+ function open(next='menu'){mode=['menu','ion','solution','neutral','print'].includes(next)?next:'menu';checked=false;pred=null;nav('ion')}
+ return{show,open};
+}
+return{create};
+});

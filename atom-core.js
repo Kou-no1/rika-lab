@@ -25,7 +25,11 @@ const REACTIONS=[
  {id:'ammonia',name:'アンモニアができる変化',left:['N2','H2'],right:['NH3'],answer:[1,3,2],hint:'N₂に合わせてNH₃を2つにし、水素をそろえよう。'},
  {id:'magnesium',name:'マグネシウムの酸化',left:['Mg','O2'],right:['MgO'],answer:[2,1,2],hint:'O₂は酸素原子2個。MgOの係数を考えよう。'},
  {id:'iron-sulfur',name:'鉄と硫黄の化合',left:['Fe','S'],right:['FeS'],answer:[1,1,1],hint:'鉄と硫黄の原子数を別々に数えよう。'},
- {id:'calcium-carbonate',name:'炭酸カルシウムの分解',left:['CaCO3'],right:['CaO','CO2'],answer:[1,1,1],hint:'Ca、C、Oの3種類を数え、右辺の酸素を足そう。'}
+ {id:'calcium-carbonate',name:'炭酸カルシウムの分解',left:['CaCO3'],right:['CaO','CO2'],answer:[1,1,1],hint:'Ca、C、Oの3種類を数え、右辺の酸素を足そう。'},
+ {id:'iron-oxide',name:'鉄と酸素（酸化鉄IIIを生成）',left:['Fe','O2'],right:['Fe2O3'],answer:[4,3,2],hint:'酸素原子数を6にそろえてから鉄を数えよう。'},
+ {id:'carbon-monoxide',name:'一酸化炭素の酸化',left:['CO','O2'],right:['CO2'],answer:[2,1,2],hint:'COにも酸素が含まれる。左右を別々に数えよう。'},
+ {id:'sulfur-oxide',name:'硫黄と酸素（二酸化硫黄を生成）',left:['S','O2'],right:['SO2'],answer:[1,1,1],hint:'左の酸素原子は2個。右辺も数えよう。'},
+ {id:'magnesium-chloride',name:'塩化マグネシウムの生成',left:['Mg','Cl2'],right:['MgCl2'],answer:[1,1,1],hint:'MgCl₂のClは2個。原子数を比較しよう。'}
 ];
 const reaction=id=>REACTIONS.find(r=>r.id===id);
 function countFormula(formula){

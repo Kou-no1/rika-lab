@@ -12,7 +12,21 @@ const LabBench={
     conduction:['熱の伝わり方','この場所は何度？','温度計を左右に動かそう。材料を変えて熱の流れもくらべよう','温度','℃',40],
     filtration:['ろ過','砂は何 g 残る？','砂と食塩水の容器をろうとの上へ運ぼう。粒と目の大きさは模式図だよ','残った砂','g',20],
     recrystal:['再結晶','結晶は何 g 出る？','温度を変えて「確かめる」を押そう。粒の数や形はイメージだよ','結晶の量','g',93],
-    density:['密度','浮くかな？ 沈むかな？','黄色のブロックを水へ運ぼう。密度は質量を体積で割った値だよ','密度','g/cm³',16]
+    density:['密度','浮くかな？ 沈むかな？','黄色のブロックを水へ運ぼう。密度は質量を体積で割った値だよ','密度','g/cm³',16],
+    friction:['摩擦','引く力はどれくらい？','黄色の箱を右に引こう。一定の速さで動かすときの力を調べるよ','引く力','N',2,.01],
+    echo:['反響','何秒で音がもどる？','壁を左右に動かそう。音の往復をゆっくり表示するよ','往復時間','秒',.5,.001],
+    compression:['空気の圧縮','押すと圧力は？','ピストンを左右に動かそう。温度は一定だよ','絶対圧','kPa',210,1],
+    gasexpand:['空気の体積','温めるとふくらむ？','温度計を上下に動かそう。圧力は一定だよ','空気の体積','mL',220,1],
+    condensation:['結露','コップに水滴がつく？','温度計でコップの表面温度を変えよう','水滴','',1,1,['つかない','つく']],
+    cloud:['雲のでき方','雲ができ始める？','空気のかたまりを上へ。雲ができ始めた高さで止まるよ','雲','',1,1,['できない','でき始める']],
+    convection:['水の対流','下の水は上がる？','上下の水をそれぞれ左右になぞって温度を変えよう','下からの対流','',1,1,['起きにくい','起きやすい']],
+    heatmix:['水を混ぜる','混ぜたら何度？','左右の容器の水面を上下に動かし、水の量を変えよう','混ぜた温度','℃',40,.1],
+    melting:['氷がとける','氷は何 g とける？','下のつまみで0℃の氷に与える熱量を変えよう','とける量','g',100,1],
+    reactionheat:['発熱と吸熱','周りの水は何度？','熱の矢印を外か内に動かそう。最初の水は20℃だよ','周りの水温','℃',30,.1],
+    circuit:['電気回路','どれだけ電流が流れる？','黄色のスイッチを上下に動かそう。矢印は電流の向きだよ','回路全体の電流','A',.6,.005],
+    chemicalcell:['化学電池','電子は何個移動する？','上の導線を上下に動かし、イオンの通り道も変えてみよう','移動する電子','個',8,1],
+    ph:['水溶液の性質','BTB液は何色に？','スポイトを調べたい試料の上に動かそう。値は一例だよ','BTB液の色','',2,1,['黄','緑付近','青']],
+    masschange:['質量保存','気体が出ると軽くなる？','黄色の枠の右端を動かし、質量を数える範囲を変えよう','範囲内の質量','g',100,1]
   };
   const get=id=>root.querySelector('#bx-'+id);
   root.innerHTML=`<div class="bx-tabs">${Object.entries(labs).map(([id,l])=>`<button data-lab3="${id}">${l[0]}</button>`).join('')}</div>
@@ -332,16 +346,277 @@ const LabBench={
     if(!shown&&!drag)label(5,7,'水へ ↓');
     if(shown&&t===1)label(4,8,ratio<1?'浮く':ratio>1?'沈む':'水中で止まる',gold);
   }
+  // Every position maps to an existing, selectable model condition.
+  const values=k=>core.experiments[id].variables.find(v=>v.id===k).values;
+  function nearest(k,n){
+    return values(k).reduce((a,b)=>Math.abs(b-n)<Math.abs(a-n)?b:a);
+  }
+  const experiments39={
+    friction(x){slide=clip(x,-11,7)},
+    echo(x){c.distance=nearest('distance',(x+12)/.32)},
+    compression(x){c.volume=nearest('volume',(x+14)/.75)},
+    gasexpand(x,y){c.temperature=nearest('temperature',25+2*y)},
+    condensation(x,y){c.surface=nearest('surface',17.5+1.5*y)},
+    cloud(x,y){c.altitude=nearest('altitude',(y+9)*80)},
+    convection(x){const key=drag.y>0?'top':'bottom';c[key]=nearest(key,25+x*1.5)},
+    heatmix(x,y){const key=drag.x0<0?'warmMass':'coolMass';c[key]=nearest(key,(y+2)*25)},
+    melting(x){c.energy=values('energy')[clip(Math.round((x+12)/4.8),0,5)]},
+    reactionheat(x){c.process=Math.abs(x)>6?'exo':'endo'},
+    circuit(x,y){c.closed=y<8},
+    chemicalcell(x,y){if(drag.y>4)c.wire=y<8?'closed':'open';else c.ionpath=y<1?'present':'absent'},
+    ph(x){c.sample=values('sample')[clip(Math.round((x+12)/6),0,4)]},
+    masschange(x){c.scope=x>6?'total':'remaining'}
+  };
+  let slide=-10;
+  function bead(x,y,color=gold,d=1.7,z=6){shape('ball',x,y,z,d,d,d,color)}
+  const waterColor=t=>t>=40?'#e45446':t>=30?'#f59951':t>=20?'#26abc4':'#3675d2';
+  function thermometer(x,y,n){
+    line(x,-9,x,9,silver,1,3);
+    line(x,-9,x,y,red,.55,4);
+    disc(x,-9,1,red,4);bead(x,y,gold,2.2);
+    label(x,11,n+'℃',gold);
+  }
+  function slideBox(){
+    const w=c.face==='wide'?7:4,h=28/w;
+    const x=shown?Math.max(-9,slide)+(7-Math.max(-9,slide))*progress:slide;
+    for(let j=-16;j<=16;j+=1)box(j,-6,.9,.55+c.surface*(j%2===0?2:0),silver);
+    line(-16,-5.2,16,-5.2,silver,.3);
+    box(x,-5+h/2,w,h,gold,2);
+    label(x,-5+h/2,c.mass+' g',dark);
+    if(shown){
+      const span=2+result.value*3;
+      arrow(x,4,x+span,4,cyan);arrow(x,-8,x-span,-8,red);
+      label(0,7,'引く力 → '+fmt(result.value)+' N',cyan);
+      label(0,-11,'← 摩擦力 '+fmt(result.value)+' N','#ffaf99');
+    }else label(0,-10,'箱を右へ →',gold);
+    label(0,11,'動摩擦係数 '+c.surface);
+  }
+  function echoScene(){
+    const wall=-12+.32*c.distance;
+    box(wall+.65,0,1.3,15,gold);
+    for(let j=-6;j<=6;j+=2)box(wall+.65,j,1.3,.12,dark,1);
+    box(-14,0,1.6,3,silver);box(-12.6,0,.8,5,cyan);
+    label(0,11,'壁まで '+c.distance+' m');
+    if(shown){
+      const p=1-Math.abs(2*progress-1),x=-12+p*(wall+12);
+      for(let i=-2;i<=2;i++)bead(x-.12*i*i,i*.95,progress<.5?gold:cyan,.76);
+      label(0,-10,progress<.5?'音が進む →':progress<1?'← はね返る':'もどった！ '+fmt(result.value)+' 秒',cyan);
+    }else label(0,-10,'← 壁を動かそう →',gold);
+  }
+  function piston(){
+    const compressed=id==='compression';
+    const len=compressed ? .75*c.volume:(shown?c.initialVolume+progress*result.delta:c.initialVolume)*.107;
+    const x=-14+len;
+    for(const y of [-4,4])line(-14,y,10,y,silver,.36);
+    box(-14,0,.6,8,silver);
+    box(-14+len/2,0,len,7.6,'#21597d');
+    for(let j=0;j<24;j++)bead(-14+len*((j%6+.5)/6),-2.7+Math.floor(j/6)*1.8,cyan,.53);
+    box(x,0,.95,7.8,gold,4);box((x+13)/2,0,13-x,1,silver,3);
+    if(compressed){
+      label(0,10,'空気 '+c.volume+' mL');
+      for(const n of values('volume'))line(-14+n*.75,-4,-14+n*.75,-5,silver);
+      label(0,-9,shown?'圧力 '+fmt(result.value)+' kPa':'← 押す　引く →',gold);
+    }else{
+      thermometer(14,(c.temperature-25)/2,c.temperature);
+      line(-14+.107*c.initialVolume,-6,-14+.107*c.initialVolume,6,'#ffb8d4',.15,5);
+      label(-3,10,'20℃で '+c.initialVolume+' mL');
+      label(-3,-10,shown?'体積 '+fmt(result.value)+' mL':'ピンクは最初の位置','#ffb8d4');
+    }
+  }
+  function dewScene(){
+    vessel(-3,-8,14,14,9);
+    thermometer(12,(c.surface-17.5)/1.5,c.surface);
+    label(-4,11,'室温 '+c.air+'℃ ・ 湿度 '+c.humidity+'%');
+    if(shown&&result.margin>0)for(let i=0;i<14*progress;i++){
+      bead(i%2?4.6:-10.6,4-Math.floor(i/2)*1.7,cyan,.65+(i%3)*.21);
+    }
+    label(-2,-11,shown?'露点 '+fmt(result.dew)+'℃':'コップの外側を見よう',cyan);
+  }
+  function cloudScene(){
+    const z=shown?result.height*progress:c.altitude,y=-9+z/80;
+    box(0,-10.7,32,1,'#69b98c');
+    for(const n of values('altitude'))line(-14,-9+n/80,-12,-9+n/80,silver);
+    line(-11,-9,-11,-9+c.altitude/80,gold,.24);
+    if(shown&&progress===1&&result.saturated){
+      for(let i=-3;i<=3;i++)bead(i*1.55,y+(i%2)*.45,'#f4fcff',2.8+progress,3);
+    }else bead(0,y,gold,3.8);
+    label(0,13,'目標 '+c.altitude+' m');
+    label(0,-13,shown&&progress===1?'到達 '+Math.round(z)+' m ・ '+fmt(result.temperature)+'℃':shown?'上昇中 '+Math.round(z)+' m':'空気を上に動かそう ↑',cyan);
+  }
+  function circulation(){
+    vessel(0,-9,24,19,0);
+    for(const side of [1,-1]){
+      const t=side>0?c.top:c.bottom,y=side*4.5;
+      box(0,y,23.6,8.9,waterColor(t));
+      line(-10,y,10,y,silver,.15);
+      bead((t-25)/1.5,y);
+      label(0,y+2,t+'℃');
+    }
+    label(0,12,'← 冷たく　温かく →');
+    if(shown&&result.unstable){
+      arrow(-5,-6,-5,6,gold,.5);arrow(5,6,5,-6,cyan,.5);
+      bead(-5,-5+9*progress,gold,1.2);bead(5,5-9*progress,cyan,1.2);
+    }
+    label(0,-12,shown?(result.unstable?'下の軽い水が上がる':'上下の入れ替わりは起きにくい'):'上と下の温度を変えよう');
+  }
+  function mixing(){
+    for(const sign of [-1,1]){
+      const m=sign<0?c.warmMass:c.coolMass,t=sign<0?c.warmTemp:c.coolTemp,x=sign*9;
+      vessel(x,-2,9,10,0);
+      const h=m/25*(1-progress);
+      if(h>.01)box(x,-2+h/2,8.6,h,waterColor(t));
+      label(x,11,t+'℃ ・ '+m+' g');
+      if(!shown)bead(x,h-2);
+      if(progress>0&&progress<1)line(x,-2,sign*4,-8,waterColor(t),.55);
+    }
+    vessel(0,-11,18,7,0);
+    const fill=result.totalMass/65*progress;
+    if(fill>0)box(0,-11+fill/2,17.6,fill,waterColor(result.value));
+    label(0,-13,shown?'混ぜると '+fmt(result.value)+'℃':'水面の丸を上下に動かそう',gold);
+  }
+  function ice(){
+    vessel(0,-4,20,12,0);
+    const water=progress*result.value;
+    if(water>0)box(0,-4+water*.04,19.6,water*.08,'#2583c3');
+    for(let i=0;i<(c.mass-water-1e-7)/10;i++){
+      shape('box',-7.2+i%5*3.6,-2.1+Math.floor(i/5)*3.5+water*.074,3,3,3,3,'#a8efff',.07);
+    }
+    label(0,11,shown?'残った氷 '+fmt(result.remaining)+' g':'0℃の氷 '+c.mass+' g');
+    line(-12,-8,12,-8,silver);
+    values('energy').forEach((v,i)=>bead(i*4.8-12,-8,v===c.energy?gold:silver,v===c.energy?2:.65));
+    label(0,-12,'与える熱 '+c.energy+' kJ',gold);
+  }
+  function reaction(){
+    vessel(0,-8,26,16,0);
+    const t=20+result.delta*progress;
+    box(0,-1,25.5,13.6,t===20?'#2787a9':t>20?'#bd6440':'#2856b4');
+    disc(0,0,3.8,dark,2);
+    label(0,0,'反応');
+    const out=c.process==='exo',a=out?4:11,b=15-a;
+    for(const s of [-1,1]){
+      arrow(s*a,0,s*b,0,gold,.45);
+      bead(s*(a+(b-a)*(.16+.52*progress)),0,gold,1.3);
+    }
+    label(0,11,'周りの水 '+c.mass+' g ・ '+fmt(t)+'℃');
+    label(0,-11,(out?'反応から水へ ':'水から反応へ ')+c.energy+' J',gold);
+  }
+  function switchWire(closed){
+    line(-11,6,-3,6,silver,.4);line(3,6,11,6,silver,.4);
+    disc(-3,6,.5,silver);disc(3,6,.5,silver);
+    line(-3,6,closed?3:1,closed?6:10,gold,.48);
+    bead(closed?3:1,closed?6:10);
+  }
+  function circuit(){
+    switchWire(c.closed);
+    const parallel=c.connection==='parallel',series=c.connection==='series';
+    for(const s of [-1,1])line(11*s,6,11*s,-7,silver,.36);
+    box(-11,0,2.5,6,dark,4);box(-11,1.8,2.5,2,red,5);
+    label(-11,1.8,'＋');label(-11,-1.6,'−');label(-6,0,c.voltage+' V');
+    for(const y of parallel?[-7,-1]:[-7]){
+      line(-4,y,11,y,silver,.34);
+      for(const x of series?[0,7]:[4]){
+        box(x,y,5.6,2.5,'#ccaa76',4);label(x,y,c.resistance+'Ω',dark);
+      }
+      if(shown&&c.closed)arrow(10,y,7.5,y,cyan);
+    }
+    line(-11,-7,-4,-7,silver,.36);
+    if(parallel)line(-4,-7,-4,-1,silver,.36);
+    if(shown&&c.closed){arrow(-10,6,-6,6,cyan);bead(-10+20*progress,6,cyan,.95)}
+    label(0,13,c.closed?'スイッチを閉じたよ':'スイッチを開いたよ',gold);
+    label(0,-11,shown?'電流 '+fmt(result.value)+' A':'スイッチを上下に動かそう',cyan);
+  }
+  function cell(){
+    switchWire(c.wire==='closed');
+    for(const s of [-1,1]){
+      vessel(s*10,-9,10,10,7);
+      line(s*11,6,s*11,-6,silver,.38);
+      box(s*11,-3,2,10,s<0?silver:'#eb9755',4);
+      label(s*11,-11,s<0?'亜鉛':'銅');
+    }
+    if(c.ionpath==='present'){
+      for(const s of [-1,1])line(7*s,1,7*s,-4,'#92efc9',.9);
+      line(-7,1,7,1,'#92efc9',.9);
+    }
+    label(0,-5,c.ionpath==='present'?'通り道あり':'通り道なし');
+    if(shown&&result.active){
+      for(let i=0;i<result.value;i++){
+        const t=clip(progress*1.6-i*.08,0,1);
+        if(t>0&&t<1)bead(-11+22*t,6,cyan,.8);
+      }
+      for(let i=0;i<result.pairs*progress;i++)bead(9.7,-3-i*1.25,'#eb9755',1);
+    }
+    label(0,13,shown?'電子 '+result.value+' 個'+(result.active?'　亜鉛 → 銅':''):'導線をつなごう',cyan);
+  }
+  function indicator(){
+    const index=values('sample').indexOf(c.sample),x=index*6-12;
+    for(let i=0;i<5;i++){
+      const a=i*6-12;
+      vessel(a,-6,4,8,0);
+      const selected=i===index;
+      box(a,-3.5,3.6,4.6,shown&&selected&&progress>.55?['#ffe342','#48ba72','#3280ff'][result.category]:'#afdcec');
+      label(a,-8,['食酢','水','重曹水','レモン水','食塩水'][i],selected?gold:silver);
+    }
+    box(x,7,1,5,silver);bead(x,9,gold,2.6);
+    if(shown&&progress<.6)bead(x,4-9*progress,cyan,.8);
+    label(0,13,'BTB液のスポイト',gold);
+    label(0,-12,shown?result.property+' ・ '+result.indicator+' ・ pH '+result.value:'スポイトを左右に動かそう');
+  }
+  function balance(){
+    const right=c.scope==='total'?14:1;
+    vessel(-7,-6,10,11,6);
+    for(const y of [-8,9])line(-14,y,right,y,gold,.25);
+    for(const x of [-14,right])line(x,-8,x,9,gold,.25);
+    bead(right,0);
+    for(let i=0;i<c.gas;i++){
+      const t=clip(progress*1.5-i*.12,0,1);
+      bead(-10+i*1.4+13*t, -3+8*t+5*Math.sin(t*Math.PI)-i*.6,cyan,1);
+    }
+    label(0,12,'はじめの質量 100 g');
+    label(7,-4,'気体 '+c.gas+' g');
+    label(0,-12,shown?'枠の中 '+result.value+' g':'黄色の枠を広げよう',gold);
+  }
+  const scenes39={friction:slideBox,echo:echoScene,compression:piston,gasexpand:piston,condensation:dewScene,
+    cloud:cloudScene,convection:circulation,heatmix:mixing,melting:ice,reactionheat:reaction,circuit,chemicalcell:cell,ph:indicator,masschange:balance};
+  function detail39(){
+    switch(id){
+      case 'friction':return '　一定の速さで引く力と摩擦力の大きさは同じ';
+      case 'echo':return '　往復 '+result.roundTrip+' m';
+      case 'compression':return '　外の気圧との差 '+fmt(result.gauge)+' kPa';
+      case 'gasexpand':return '　20℃からの変化 '+fmt(result.delta)+' mL';
+      case 'condensation':return '　露点 '+fmt(result.dew)+'℃ ・ '+result.state;
+      case 'cloud':return result.saturated?'　約 '+Math.round(result.height)+' m で湿度100%':'　湿度 '+fmt(result.value)+'%';
+      case 'convection':return '　上 '+fmt(result.topDensity)+'、下 '+fmt(result.bottomDensity)+' kg/m³';
+      case 'heatmix':return '　合計 '+result.totalMass+' g';
+      case 'melting':return '　残った氷 '+fmt(result.remaining)+' g'+(result.excess>0?'（余った熱での温度変化は省略）':'');
+      case 'reactionheat':return '　水温の変化 '+fmt(result.delta)+'℃';
+      case 'circuit':return '　合成抵抗 '+fmt(result.resistance)+' Ω'+(c.connection==='parallel'?' ・ 各枝 '+fmt(result.branchCurrent)+' A':'');
+      case 'chemicalcell':return result.active?'　亜鉛から銅へ':'　導線とイオンの通り道の両方が必要';
+      case 'ph':return '　'+result.property+' ・ pH '+result.value;
+      case 'masschange':return '　容器内 '+result.remaining+' g ＋ 気体 '+result.escaped+' g ＝ 100 g';
+    }
+  }
+  function answer39(){
+    if(id==='ph')return result.indicator;
+    if(id==='condensation')return lab[7][Number(result.margin>0)];
+    if(id==='convection')return lab[7][Number(result.unstable)];
+    if(id==='cloud')return lab[7][Number(result.saturated)];
+    return fmt(result.value)+' '+lab[4];
+  }
   function draw(){
     if(!stage.clientWidth)return;
     items=[];labels=[];
     const scenes={pulley,buoyancy:water,lens,rgb,sound,dissolution:dissolve,conduction:heat,filtration:filterLab,recrystal:crystals,density};
-    (scenes[id]||optics)();
+    (scenes[id]||scenes39[id]||optics)();
     get('labels').innerHTML=labels.join('');
     if(model)model.draw(items);else plan();
   }
   function reset(){
     cancelAnimationFrame(frame);shown=false;progress=0;
+    if(id==='gasexpand'&&Number(pin.min)!==Math.floor(c.initialVolume*.95)){
+      pin.min=Math.floor(c.initialVolume*.95);pin.max=Math.ceil(c.initialVolume*1.08);pin.step=.1;pin.value=c.initialVolume;
+    }
+    if(id==='melting')pin.max=c.mass;
+    if(id==='friction'&&!drag)slide=-10;
     if(id==='filtration')pin.max=c.sand;
     if(id==='recrystal')pin.max=Math.ceil(core.calculate(id,c).initial);
     if(id==='dissolution')pin.max=c.added;
@@ -352,7 +627,9 @@ const LabBench={
     if(id==='sound')stopTone();
     result=core.calculate(id,c);get('run').disabled=false;
     get('result').textContent='';
-    get('guess').textContent=lab[3]+'の予想　'+pin.value+' '+lab[4];
+    const guess=lab[7]?.[Number(pin.value)]??(pin.value+' '+lab[4]);
+    pin.setAttribute('aria-valuetext',guess);
+    get('guess').textContent=lab[3]+'の予想　'+guess;
     root.querySelectorAll('[data-bx]').forEach(el=>el.setAttribute('aria-pressed',String(String(c[el.dataset.bx])===el.dataset.val)));
     draw();
   }
@@ -372,7 +649,7 @@ const LabBench={
     get('note').textContent=ex.advanced+' '+ex.assumption+(id==='pulley'?' 動滑車では引く向きを変える定滑車も使います。':id==='buoyancy'?' 水位は一定。動きは静止位置までの模式表示です。浮力の数値は手をはなす前のものです。':id==='rgb'?' 赤・緑・青の光を中央の丸に入れたときの色を調べます。':id==='lens'?' Fは焦点です。黄色い矢印の先から出た光が集まる位置に、上下が逆の像ができます。':isMore(id)?'':' 角度は法線から測ります。ピンクの点線は予想です。');
     get('fields').innerHTML=ex.variables.map(v=>`<b>${v.name}</b><div class="bx-choices">${v.values.map((x,n)=>`<button data-bx="${v.id}" data-val="${x}">${id==='rgb'?(x?'中央に重ねる':'外に戻す'):v.labels?.[n]||x+v.unit}</button>`).join('')}</div>`).join('');
     root.querySelectorAll('[data-bx]').forEach(b=>b.onclick=()=>{
-      c[b.dataset.bx]=typeof c[b.dataset.bx]==='string'?b.dataset.val:Number(b.dataset.val);
+      c[b.dataset.bx]=values(b.dataset.bx).find(x=>String(x)===b.dataset.val);
       if(id==='rgb'){
         const i=channels.indexOf(b.dataset.bx);
         spots[i]=(c[b.dataset.bx]?joined:home)[i].slice();
@@ -381,6 +658,13 @@ const LabBench={
     });
     root.querySelectorAll('[data-lab3]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.lab3===id)));
     pin.max=lab[5];pin.min=id==='lens'?1:0;pin.step=lab[4]==='°'?1:.1;pin.value=id==='lens'?12:lab[4]==='°'?30:1;
+    if(lab[6]){
+      pin.step=lab[6];pin.min=id==='masschange'?95:0;
+      pin.value=lab[7]?0:id==='masschange'?100:lab[5]/2;
+    }
+    if(id==='compression')pin.value=101;
+    if(id==='heatmix'){pin.min=10;pin.value=25}
+    if(id==='reactionheat'){pin.min=12;pin.value=20}
     if(id==='density'){pin.step=.125;pin.value=1}
     if(id==='filtration'){pin.step=1;pin.value=5}
     if(id==='recrystal'){pin.step=.05;pin.value=10}
@@ -394,19 +678,19 @@ const LabBench={
   }
   get('run').onclick=()=>{
     shown=true;get('run').disabled=true;
-    const answer=id==='sound'?c.frequency/110+' 回':id==='conduction'?fmt(temperature())+' ℃':id==='rgb'?result.color:fmt(result.value)+' '+lab[4];
+    const answer=scenes39[id]?answer39():id==='sound'?c.frequency/110+' 回':id==='conduction'?fmt(temperature())+' ℃':id==='rgb'?result.color:fmt(result.value)+' '+lab[4];
     const detail={
       filtration:'　通った砂 '+result.passed+' g ・ 食塩 10 g は水にとけたまま通る',
       recrystal:'　水にとけている量 '+(id==='recrystal'?fmt(result.remaining):0)+' g',
       density:'　密度は'+result.waterRelation
     };
-    const extra=detail[id]|| (id==='dissolution'?'　とけ残り '+fmt(result.residue)+' g':id==='sound'?'　1回に約 '+fmt(result.periodMs)+' ミリ秒':id==='conduction'?'　熱の流れ '+Number(result.value.toFixed(6))+' W（1秒あたりの熱量）':id==='lens'?'　上下が逆・大きさは約'+fmt(result.magnification)+'倍':id==='buoyancy'?'　→ '+result.freeState:id==='pulley'?'　引く距離 '+result.distance+' cm':'');
+    const extra=detail39()||detail[id]|| (id==='dissolution'?'　とけ残り '+fmt(result.residue)+' g':id==='sound'?'　1回に約 '+fmt(result.periodMs)+' ミリ秒':id==='conduction'?'　熱の流れ '+Number(result.value.toFixed(6))+' W（1秒あたりの熱量）':id==='lens'?'　上下が逆・大きさは約'+fmt(result.magnification)+'倍':id==='buoyancy'?'　→ '+result.freeState:id==='pulley'?'　引く距離 '+result.distance+' cm':'');
     get('result').textContent=(id==='buoyancy'?'はなす前の':'')+lab[3]+' '+answer+extra;
     const row=id==='rgb'?channels.map((ch,i)=>c[ch]?letters[i]:'').join('')||'なし':core.experiments[id].variables.map(v=>v.labels?.[v.values.indexOf(c[v.id])]||c[v.id]+v.unit).join('・');
-    logs[id].unshift(row+(id==='conduction'?' 左から'+fmt(probe*c.length/100)+'cm':'')+' → '+answer+(isMore(id)?extra:''));logs[id].length=Math.min(6,logs[id].length);history();
+    logs[id].unshift(row+(scenes39[id]?'（予想 '+pin.getAttribute('aria-valuetext')+'）':'')+(id==='conduction'?' 左から'+fmt(probe*c.length/100)+'cm':'')+' → '+answer+(isMore(id)?extra:''));logs[id].length=Math.min(6,logs[id].length);history();
     const start=performance.now();
     function animate(now){
-      progress=reduced||!['buoyancy','sound','dissolution','density','filtration','recrystal'].includes(id)?1:clip((now-start)/(id==='sound'?3200:700),0,1);
+      progress=reduced||!scenes39[id]&&!['buoyancy','sound','dissolution','density','filtration','recrystal'].includes(id)?1:clip((now-start)/(id==='sound'?3200:scenes39[id]?1250:700),0,1);
       draw();if(progress<1)frame=requestAnimationFrame(animate);
     }
     animate(start);
@@ -435,6 +719,9 @@ const LabBench={
   stage.onpointermove=e=>{
     if(e.pointerId!==drag?.id)return;
     const [x,y]=point(e);
+    if(experiments39[id]){
+      experiments39[id](x,y);reset();return;
+    }
     if(id==='recrystal'){
       const n=y>3.5?60:y< -3.5?20:40;
       if(c.finalTemp!==n){c.finalTemp=n;reset()}
@@ -478,6 +765,7 @@ const LabBench={
   };
   stage.onpointerup=e=>{
     if(drag?.id!==e.pointerId)return;
+    if(id==='friction'&&slide>0)get('run').click();
     if(id==='filtration'&&Math.abs(drag.x-3)<=8&&drag.sy>=2)get('run').click();
     if(id==='density'&&Math.abs(drag.x-5)<=8&&drag.sy<=6)get('run').click();
     if(id==='dissolution'&&drag?.id===e.pointerId&&Math.abs(drag.x)<7.8&&drag.sy<=5)get('run').click();
@@ -505,11 +793,16 @@ const LabBench={
   const groups={
     labs:['pulley','buoyancy','reflection','refraction','lens','rgb'],
     morelab:['dissolution','sound','conduction'],
-    matter:['filtration','recrystal','density']
+    matter:['filtration','recrystal','density'],
+    forces:['friction','echo','compression','gasexpand'],
+    weather:['condensation','cloud','convection'],
+    thermal:['heatmix','melting','reactionheat'],
+    chemistry:['circuit','chemicalcell','ph','masschange']
   };
   const isMore=k=>!groups.labs.includes(k);
   function group(tab){
     const keys=groups[tab];
+    root.querySelector('.bx-tabs').classList.toggle('four',keys.length===4);
     root.querySelector('.bx-tabs').classList.toggle('more',keys.length===3);
     root.querySelectorAll('[data-lab3]').forEach(b=>b.hidden=!keys.includes(b.dataset.lab3));
     if(!keys.includes(id))select(keys[0]);

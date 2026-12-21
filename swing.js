@@ -45,7 +45,7 @@ const LabSwing = (() => {
       <b id="sw-size${i}"></b><span id="sw-count${i}"></span></div>`;
     root.innerHTML = `
       ${resume?'<button id="sw-resume">実物実験のつづきから →</button>':''}
-      <div class="sw-pair sw-tabs"><button id="sw-tab" aria-pressed="true">ふりこを振る</button><button id="sw-lever" aria-pressed="false">てこをつり合わせる</button><button id="sw-spring" aria-pressed="false">ばねをのばす</button><button id="sw-labs" aria-pressed="false">滑車・浮力・光</button><button id="sw-morelab" aria-pressed="false">水・音・熱</button><button id="sw-matter" aria-pressed="false">物質を調べる</button></div><div id="sw-bench" hidden></div><div id="sw-coil" hidden></div>
+      <div class="sw-pair sw-tabs"><button id="sw-tab" aria-pressed="true">ふりこを振る</button><button id="sw-lever" aria-pressed="false">てこをつり合わせる</button><button id="sw-spring" aria-pressed="false">ばねをのばす</button><button id="sw-labs" aria-pressed="false">滑車・浮力・光</button><button id="sw-morelab" aria-pressed="false">水・音・熱</button><button id="sw-matter" aria-pressed="false">物質を調べる</button><button id="sw-forces" aria-pressed="false">力・音・空気</button><button id="sw-weather" aria-pressed="false">天気と対流</button><button id="sw-thermal" aria-pressed="false">熱と変化</button><button id="sw-chemistry" aria-pressed="false">電気・化学</button></div><div id="sw-bench" hidden></div><div id="sw-coil" hidden></div>
       <div id="sw-beam" hidden></div>
       <div id="sw-pane">
       <section aria-label="ふりこの仮想実験">
@@ -305,6 +305,7 @@ const LabSwing = (() => {
       }
     }catch(e){fallback()}
     let beam,spring,bench;
+    const benchTabs=['labs','morelab','matter','forces','weather','thermal','chemistry'];
     function switchLab(tab){
       if(get(tab).getAttribute('aria-pressed')==='true')return;
       if(running){paused=reduced;update()}
@@ -313,10 +314,9 @@ const LabSwing = (() => {
         get(button).setAttribute('aria-pressed',String(tab===button));
       }
       cancelAnimationFrame(frame);
-      get("morelab").setAttribute("aria-pressed",String(tab==="morelab"));
-      get("matter").setAttribute("aria-pressed",String(tab==="matter"));
+      for(const key of benchTabs)get(key).setAttribute('aria-pressed',String(tab===key));
       bench?.stop();
-      if(["labs","morelab","matter"].includes(tab)){
+      if(benchTabs.includes(tab)){
         get("bench").hidden=false;
         if(!bench)bench=LabBench.mount(get("bench"),core,reduced,playTone,stopTone);
         bench.group(tab);
@@ -332,7 +332,7 @@ const LabSwing = (() => {
         if(!paused)restart();
       }
     }
-    for(const tab of ['tab','lever','spring','labs','morelab','matter'])get(tab).onclick=()=>switchLab(tab);
+    for(const tab of ['tab','lever','spring',...benchTabs])get(tab).onclick=()=>switchLab(tab);
     return () => {cancelAnimationFrame(frame);model?.dispose();beam?.dispose();spring?.dispose();bench?.dispose()};
   }
   return {mount};

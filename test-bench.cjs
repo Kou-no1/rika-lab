@@ -80,3 +80,31 @@ for(const id of ['filtration','recrystal','density']){
   }
  });
 }
+const remainingLabs=['friction','echo','compression','gasexpand','condensation','cloud','convection','heatmix','melting','reactionheat','circuit','chemicalcell','ph','masschange'];
+for(const id of remainingLabs)test('interactive lab model: '+id,()=>{
+ let all=[{}];
+ for(const v of core.experiments[id].variables)all=all.flatMap(c=>v.values.map(n=>({...c,[v.id]:n})));
+ for(const c of all){
+  const r=core.calculate(id,c),near=(a,b)=>assert.ok(Math.abs(a-b)<1e-7,JSON.stringify({id,c,a,b}));
+  assert.ok(Number.isFinite(r.value));
+  switch(id){
+   case 'friction':near(r.value,9.8*c.mass*c.surface/1000);break;
+   case 'echo':near(r.value*r.speed,2*c.distance);break;
+   case 'compression':near(r.value*c.volume,2026.5);break;
+   case 'gasexpand':near(r.value*293.15,c.initialVolume*(273.15+c.temperature));break;
+   case 'condensation':near(r.value,Math.max(0,r.dew-c.surface));break;
+   case 'cloud':
+    assert.ok(r.height<=c.altitude&&r.value<=100);
+    if(r.saturated){near(r.height,r.cloudBase);near(r.value,100)}else near(r.height,c.altitude);
+    break;
+   case 'convection':assert.equal(r.unstable,c.bottom>c.top);break;
+   case 'heatmix':near((r.value-c.coolTemp)*c.coolMass,(c.warmTemp-r.value)*c.warmMass);break;
+   case 'melting':near(r.value+r.remaining,c.mass);near(r.value*.334+r.excess,c.energy);break;
+   case 'reactionheat':near((r.value-20)*c.mass*4.184,c.process==='exo'?c.energy:-c.energy);break;
+   case 'circuit':near(r.value,c.closed?c.voltage/c.resistance*({single:1,parallel:2,series:.5})[c.connection]:0);break;
+   case 'chemicalcell':near(r.value,c.wire==='closed'&&c.ionpath==='present'?2*c.pairs:0);break;
+   case 'ph':assert.equal(r.indicator,['黄','緑付近','青'][r.category]);break;
+   case 'masschange':near(r.value,c.scope==='remaining'?100-c.gas:100);break;
+  }
+ }
+});

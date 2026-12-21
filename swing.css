@@ -156,3 +156,8 @@
 @media(max-width:980px){#swing .sw-tabs{grid-template-columns:repeat(3,1fr)}#swing .sw-tabs button:nth-child(n){grid-column:auto;padding:4px}}
 @media(max-width:480px){#swing .sw-tabs{grid-template-columns:repeat(2,1fr)}}
 #swing #bx-fields [data-bx=filter]{flex-basis:76px;overflow-wrap:anywhere}
+#swing .sw-tabs{grid-template-columns:repeat(5,minmax(0,1fr));max-width:1060px}
+#swing .bx-tabs.four{grid-template-columns:repeat(4,minmax(0,1fr))}
+#swing #bx-fields :is([data-bx=surface][data-val^="0."],[data-bx=sample],[data-bx=wire],[data-bx=scope],[data-bx=process]){flex-basis:90px;overflow-wrap:anywhere}
+@media(max-width:720px){#swing .sw-tabs{grid-template-columns:repeat(3,minmax(0,1fr))}#swing .sw-tabs button:last-child{grid-column:span 3}}
+@media(max-width:480px){#swing .sw-tabs,#swing .bx-tabs.four{grid-template-columns:repeat(2,minmax(0,1fr))}#swing .sw-tabs button:last-child{grid-column:auto}}

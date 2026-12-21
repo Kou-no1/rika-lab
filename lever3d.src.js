@@ -35,11 +35,11 @@ window.makeLever3D=function(canvas,fail){
     const hook=mesh(holder,new T.TorusGeometry(.52,.115,8,24,Math.PI*1.68),steel,0,-.35,1.34);
     hook.rotation.z=-.78;
     box(holder,0,-1.8,1.34,.17,2.05,.18,steel);
-    const disks=Array.from({length:4},(_,i)=>mesh(holder,new T.CylinderGeometry(1,1,1.15,32),0xffffff,0,-3.32-i*1.28,1.34));
+    const disks=Array.from({length:12},(_,i)=>mesh(holder,new T.CylinderGeometry(1,1,1.15,32),0xffffff,0,-3.32-i*1.28,1.34));
     return {d,holder,disks};
   });
   let width,height;
-  function draw(loads,a){
+  function draw(loads,a,scale,offset){
     const w=canvas.clientWidth,h=canvas.clientHeight;
     if(!w||!h)return;
     if(width!==w||height!==h){
@@ -47,6 +47,7 @@ window.makeLever3D=function(canvas,fail){
       renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(w,h,false);
       cam.top=25*h/w;cam.bottom=-cam.top;cam.updateProjectionMatrix();
     }
+    cam.zoom=scale;cam.position.y=12-offset;cam.updateProjectionMatrix();
     beam.rotation.z=a;
     for(const {d,holder,disks} of hangers){
       const mass=loads[d];
@@ -54,9 +55,9 @@ window.makeLever3D=function(canvas,fail){
       if(!mass)continue;
       holder.rotation.z=-a;
       disks.forEach((m,k)=>{
-        m.visible=k<mass/50;
-        m.material.color.set(LabWeights.color(mass));
-        m.scale.x=m.scale.z=1.05+mass*.002;
+        m.visible=k<mass.length;if(!m.visible)return;
+        m.material.color.set(LabWeights.color(mass[k]));
+        m.scale.x=m.scale.z=.85+mass[k]*.003;
       });
     }
     renderer.render(scene,cam);

@@ -43,3 +43,9 @@ test('multi-load moments, mirrors and swaps',()=>{
     assert.deepEqual(W.evaluate({...l,...r}).totals,[sum,sum]);
   }
 });
+test('mixed masses, per-hole limit and full loading',()=>{
+  const list=Array(12).fill(10);
+  assert.deepEqual(W.evaluate({'-6':list,3:[200,10,10,10,10]}).totals,[720,720]);
+  assert.throws(()=>W.evaluate({1:[...list,10]}));
+  assert.deepEqual(W.evaluate(Object.fromEntries(W.slots.map(d=>[d,list]))).totals,[2520,2520]);
+});

@@ -1,3 +1,4 @@
+import "./bench3d.src.js";
 import "./spring3d.src.js";
 import "./lever3d.src.js";
 import * as T from 'three';

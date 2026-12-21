@@ -45,7 +45,7 @@ const LabSwing = (() => {
       <b id="sw-size${i}"></b><span id="sw-count${i}"></span></div>`;
     root.innerHTML = `
       ${resume?'<button id="sw-resume">実物実験のつづきから →</button>':''}
-      <div class="sw-pair sw-tabs"><button id="sw-tab" aria-pressed="true">ふりこを振る</button><button id="sw-lever" aria-pressed="false">てこをつり合わせる</button></div>
+      <div class="sw-pair sw-tabs"><button id="sw-tab" aria-pressed="true">ふりこを振る</button><button id="sw-lever" aria-pressed="false">てこをつり合わせる</button><button id="sw-spring" aria-pressed="false">ばねをのばす</button></div><div id="sw-coil" hidden></div>
       <div id="sw-beam" hidden></div>
       <div id="sw-pane">
       <section aria-label="ふりこの仮想実験">
@@ -304,25 +304,28 @@ const LabSwing = (() => {
         show3d(true);
       }
     }catch(e){fallback()}
-    let beam;
-    function switchLab(toLever){
-      if(get('pane').hidden===toLever)return;
-      if(toLever&&running){paused=reduced;update()}
-      get('pane').hidden=toLever;get('beam').hidden=!toLever;
-      get('tab').setAttribute('aria-pressed',String(!toLever));
-      get('lever').setAttribute('aria-pressed',String(toLever));
-      if(toLever){
-        cancelAnimationFrame(frame);
+    let beam,spring;
+    function switchLab(tab){
+      if(get(tab).getAttribute('aria-pressed')==='true')return;
+      if(running){paused=reduced;update()}
+      for(const [button,panel] of [['tab','pane'],['lever','beam'],['spring','coil']]){
+        get(panel).hidden=tab!==button;
+        get(button).setAttribute('aria-pressed',String(tab===button));
+      }
+      cancelAnimationFrame(frame);
+      if(tab==='lever'){
         if(!beam)beam=LeverPlay.mount(get('beam'),core,reduced,leverFormal);
         beam.redraw();
+      }else if(tab==='spring'){
+        if(!spring)spring=SpringPlay.mount(get('coil'),core,reduced);
+        spring.redraw();
       }else{
         if(visible)model.resize();
         if(!paused)restart();
       }
     }
-    get('tab').onclick=()=>switchLab(false);
-    get('lever').onclick=()=>switchLab(true);
-    return () => {cancelAnimationFrame(frame);model?.dispose();beam?.dispose()};
+    for(const tab of ['tab','lever','spring'])get(tab).onclick=()=>switchLab(tab);
+    return () => {cancelAnimationFrame(frame);model?.dispose();beam?.dispose();spring?.dispose()};
   }
   return {mount};
 })();

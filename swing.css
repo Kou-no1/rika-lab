@@ -113,3 +113,16 @@
 #sw-beam .sw-controls{min-width:0;padding:clamp(12px,2vw,24px)}
 @media(max-width:390px){.lv-row{gap:2px}.lv-row small{font-size:11px}}
 @media(min-width:761px) and (max-width:940px){#swing #sw-beam section{grid-template-columns:1fr 1fr}}
+#swing .sw-tabs{grid-template-columns:1fr 1.25fr 1fr;gap:5px}
+#sp-stage{position:relative;height:clamp(390px,40vw,460px);touch-action:none;user-select:none;cursor:ns-resize;container-type:size}
+#sp-stage canvas,#sp-stage svg{display:block;width:100%;height:100%;position:absolute;inset:0}
+#sp-scale{position:absolute;top:46.153846%;left:calc(50% + 6.9cqh);height:38.461538%;width:43px;background:#ffedc5;color:#142e46;font-size:12px}
+#sp-scale span{position:absolute;left:0;transform:translateY(-50%);display:flex;align-items:center;gap:6px}
+#sp-scale span:before{content:'';width:10px;height:1px;background:#142e46}
+#sp-scale b{position:absolute;top:-24px;left:10px;color:white}
+#sp-scale:before{content:'';position:absolute;inset:-7px 0;background:#ffedc5}
+#sp-marker{position:absolute;right:calc(50% - 7cqh);width:48%;border-top:2px dashed #94f4d9;color:#94f4d9;font-weight:bold;text-align:left;font-size:14px}
+#swing #sp-run{background:#00695f;color:white;width:100%;font-size:18px}
+#swing #sw-coil p{margin:15px 0 7px;font-weight:bold}
+#sw-coil .sw-controls{min-width:0}
+@media(max-width:475px){#swing .sw-tabs button{font-size:13px;padding:3px}}

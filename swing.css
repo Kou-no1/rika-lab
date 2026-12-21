@@ -141,3 +141,7 @@
 #swing #bx-run{background:#00695f;color:white;width:100%}
 #bx-result{font-weight:bold;margin-top:10px}
 #swing #sw-bench .sw-controls{min-width:0;padding:clamp(10px,2vw,24px)}
+#swing .bx-tabs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));max-width:780px}
+@media(max-width:560px){#swing .bx-tabs{grid-template-columns:repeat(3,minmax(0,1fr))}}
+#swing .bx-rgb .bx-choices button{font-size:15px}
+#bx-labels{user-select:none}

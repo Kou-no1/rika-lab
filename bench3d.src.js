@@ -11,6 +11,8 @@ window.createBench=(canvas,lost)=>{
   light.position.set(-7,10,15);scene.add(light,new T.HemisphereLight(0xf8ffff,0x9ebad2,1.8));
   const shapes={box:new T.BoxGeometry(),disc:new T.CylinderGeometry(.5,.5,1,48).rotateX(Math.PI/2),
     rod:new T.CylinderGeometry(.5,.5,1,12).rotateZ(Math.PI/2),ball:new T.SphereGeometry(.5,32,20)};
+  shapes.lens=shapes.ball;
+  shapes.spot=new T.CircleGeometry(.5,96);
   const pool=[],materials=new Map();
   let w,h;
   function draw(items){
@@ -20,7 +22,10 @@ window.createBench=(canvas,lost)=>{
       renderer.setPixelRatio(Math.min(2,devicePixelRatio));renderer.setSize(w,h,false);
     }
     items.forEach(({kind,x,y,z,a,width,height,depth,color,glow},i)=>{
-      const key=color+glow;
+      const key=color+glow+(kind==='spot'?'light':'');
+      if(kind==='spot'&&!materials.has(key)){
+        materials.set(key,new T.MeshBasicMaterial({color,transparent:true,depthWrite:false,blending:T.AdditiveBlending}));
+      }
       if(!materials.has(key))materials.set(key,glow?new T.MeshBasicMaterial({color}):new T.MeshStandardMaterial({color,metalness:.26,roughness:.37}));
       const mat=materials.get(key);
       if(!pool[i]){
@@ -35,7 +40,7 @@ window.createBench=(canvas,lost)=>{
   canvas.addEventListener('webglcontextlost',lost);
   return {draw,dispose(){
     canvas.removeEventListener('webglcontextlost',lost);
-    for(const item of [...Object.values(shapes),...materials.values()])item.dispose();
+    for(const item of new Set([...Object.values(shapes),...materials.values()]))item.dispose();
     renderer.dispose();renderer.forceContextLoss();
   }};
 };

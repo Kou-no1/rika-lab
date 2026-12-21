@@ -18,3 +18,20 @@ for(const id of ['pulley','buoyancy','reflection','refraction']){
   }
  });
 }
+test('lens: two principal rays intersect at the inverted image for all 8 cases',()=>{
+  for(const distance of [15,20,25,30])for(const focal of [5,10]){
+    const r=core.calculate('lens',{distance,focal});
+    assert.ok(Math.abs(1/focal-1/distance-1/r.value)<1e-9);
+    assert.ok(Math.abs(1-r.value/focal+r.magnification)<1e-9);
+    assert.ok(r.value>0&&r.value<=30);
+  }
+});
+test('RGB light: all eight channel combinations',()=>{
+  for(let i=0;i<8;i++){
+    const r=core.calculate('rgb',{red:i&1,green:i>>1&1,blue:i>>2});
+    assert.equal(r.colorIndex,i);
+    assert.equal(r.color,['黒（消灯）','赤','緑','黄','青','マゼンタ（赤紫）','シアン（水色）','白'][i]);
+    // Legacy flat swatch uses dark slate for unlit. check-optics.py tests actual light pixels.
+    assert.equal(r.rgb.toLowerCase(),['#101820','#ff0000','#00ff00','#ffff00','#0000ff','#ff00ff','#00ffff','#ffffff'][i]);
+  }
+});

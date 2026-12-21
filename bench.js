@@ -9,7 +9,10 @@ const LabBench={
     rgb:['光の色','重ねると何色？','R・G・Bを中央の丸に重ねよう','中央の色','',7],
     dissolution:['物の溶け方','何 g とける？','黄色い皿をビーカーへ運ぼう。粒の数はイメージだよ','とけた量','g',100],
     sound:['音の振動','同じ時間に何回ふるえる？','波形をドラッグしよう。音はボタンを押したときだけ鳴るよ','約9.09ミリ秒間の振動','回',8],
-    conduction:['熱の伝わり方','この場所は何度？','温度計を左右に動かそう。材料を変えて熱の流れもくらべよう','温度','℃',40]
+    conduction:['熱の伝わり方','この場所は何度？','温度計を左右に動かそう。材料を変えて熱の流れもくらべよう','温度','℃',40],
+    filtration:['ろ過','砂は何 g 残る？','砂と食塩水の容器をろうとの上へ運ぼう。粒と目の大きさは模式図だよ','残った砂','g',20],
+    recrystal:['再結晶','結晶は何 g 出る？','温度を変えて「確かめる」を押そう。粒の数や形はイメージだよ','結晶の量','g',93],
+    density:['密度','浮くかな？ 沈むかな？','黄色のブロックを水へ運ぼう。密度は質量を体積で割った値だよ','密度','g/cm³',16]
   };
   const get=id=>root.querySelector('#bx-'+id);
   root.innerHTML=`<div class="bx-tabs">${Object.entries(labs).map(([id,l])=>`<button data-lab3="${id}">${l[0]}</button>`).join('')}</div>
@@ -256,15 +259,91 @@ const LabBench={
     label(0,-9,'左から '+fmt(probe*c.length/100)+' cm ／ 全長 '+c.length+' cm');
     label(0,-12,'両端の温度を保ち、十分に待ったよ',cyan);
   }
+  function vessel(x,y,w,h,fill){
+    if(fill>0){
+      box(x,y+fill/2,w,fill,'#217fb3',0);
+      line(x-w/2,y+fill,x+w/2,y+fill,cyan,.16,1);
+    }
+    for(const side of [-1,1])line(x+side*w/2,y,x+side*w/2,y+h,silver,.3,2);
+    line(x-w/2,y,x+w/2,y,silver,.35,2);
+  }
+  function filterLab(){
+    const t=progress;
+    vessel(3,-10,13,8,6*t);
+    for(const s of [-1,1])line(3+8*s,5,3+s,-.4,silver,.35);
+    box(3,-.9,1.7,1.4,silver);
+    const gap=c.filter===1?1.7:c.filter===.5?.85:.35;
+    for(let x=-2;x<=8;x+=gap)box(x,3,.26,.8,gold,3);
+    line(-2,3,8,3,gold,.13);
+    label(3,-12.5,shown?'下に出た砂 '+result.passed+' g':'下のビーカー',cyan);
+    if(!shown){
+      const x=drag?.x??-11,y=drag?.sy??7;
+      if(!drag)label(4,12,'食塩水と砂を注ごう');
+      vessel(x,y-3,6,6,4);
+      for(let i=0;i<c.sand;i++)disc(x+(i%5-2),y-2.5+Math.floor(i/5)*.59,.26,gold,4);
+      label(x,y+4.6,c.sand+' g の砂',gold);
+      if(!drag)label(4,7,'↓ ここへ');
+    }else{
+      if(t<1)line(3,11,3,-9+t*6,cyan,.55,2);
+      for(let i=0;i<c.sand;i++){
+        const u=clip(1.6*t-i*.027,0,1),r=.17+.21*c.grain;
+        const end=result.passed?-9.4:3.65;
+        const spread=result.passed?1.6:1.25;
+        disc(3+(i%5-2)*spread*(result.passed?clip((u-.6)*2.5,0,1):u),10+(end+Math.floor(i/5)*r*2-10)*u,r,gold,4);
+      }
+      label(3,12,'残った砂 '+result.value+' g',gold);
+      label(3,9,'食塩 10 g は水と通る');
+    }
+  }
+  function crystals(){
+    const level=3+c.water*.053;
+    vessel(-4,-10,16,16,level);
+    line(10,-7,10,7,silver,.55);
+    for(const n of [20,40,60]){
+      const y=(n-40)*.35;
+      line(9,y,11,y,silver);
+      label(14,y,n+'℃');
+    }
+    disc(10,(c.finalTemp-40)*.35,1.3,gold,4);
+    label(-4,12,'60℃で限度までとかしたよ');
+    label(-4,9,'はじめに '+fmt(result.initial)+' g',cyan);
+    label(0,-12.4,shown?'出てきた結晶 '+fmt(result.value)+' g':'黄色のつまみで温度を選ぼう',gold);
+    if(shown&&progress>0){
+      const count=Math.ceil(result.value*1.4);
+      for(let i=0;i<count;i++){
+        const a=clip(progress*1.7-(i%8)*.095,0,1);
+        if(!a)continue;
+        const x=-11+(i*7%17)*.88,y=-9.45+Math.floor(i/17)*.8;
+        shape('box',x,y+(-10+level-y)*(1-a),3,.62*a,.62*a,.62*a,'#fffada',c.solute==='salt'?0:.785);
+      }
+    }
+  }
+  const size=()=>5*Math.cbrt(c.volume/100);
+  function density(){
+    const d=size(),ratio=result.value,t=progress;
+    const end=ratio>1?-10+d/2:ratio===1?-4:2+d*(.5-ratio);
+    const x=shown?5:drag?.x??-10,y=shown?7+(end-7)*t:drag?.sy??5;
+    vessel(5,-10,16,15,12);
+    shape('box',x,y,5,d,d,d,gold,.0);
+    line(-3,2,13,2,cyan,.16,9,true);
+    label(x,y,c.mass+' g',dark);
+    label(0,12,c.volume+' cm³ のブロック');
+    label(0,-12.4,'水の密度を 1 g/cm³ とする',cyan);
+    if(!shown&&!drag)label(5,7,'水へ ↓');
+    if(shown&&t===1)label(4,8,ratio<1?'浮く':ratio>1?'沈む':'水中で止まる',gold);
+  }
   function draw(){
     if(!stage.clientWidth)return;
     items=[];labels=[];
-    if(id==='pulley')pulley();else if(id==='buoyancy')water();else if(id==='lens')lens();else if(id==='rgb')rgb();else if(id==='sound')sound();else if(id==='dissolution')dissolve();else if(id==='conduction')heat();else optics();
+    const scenes={pulley,buoyancy:water,lens,rgb,sound,dissolution:dissolve,conduction:heat,filtration:filterLab,recrystal:crystals,density};
+    (scenes[id]||optics)();
     get('labels').innerHTML=labels.join('');
     if(model)model.draw(items);else plan();
   }
   function reset(){
     cancelAnimationFrame(frame);shown=false;progress=0;
+    if(id==='filtration')pin.max=c.sand;
+    if(id==='recrystal')pin.max=Math.ceil(core.calculate(id,c).initial);
     if(id==='dissolution')pin.max=c.added;
     if(id==='conduction'){
       pin.max=20+c.delta;
@@ -302,6 +381,9 @@ const LabBench={
     });
     root.querySelectorAll('[data-lab3]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.lab3===id)));
     pin.max=lab[5];pin.min=id==='lens'?1:0;pin.step=lab[4]==='°'?1:.1;pin.value=id==='lens'?12:lab[4]==='°'?30:1;
+    if(id==='density'){pin.step=.125;pin.value=1}
+    if(id==='filtration'){pin.step=1;pin.value=5}
+    if(id==='recrystal'){pin.step=.05;pin.value=10}
     if(id==='sound'){pin.step=1;pin.value=4}
     if(id==='conduction'){pin.min=20;pin.value=25}
     logs[id]??=[];history();reset();
@@ -313,13 +395,18 @@ const LabBench={
   get('run').onclick=()=>{
     shown=true;get('run').disabled=true;
     const answer=id==='sound'?c.frequency/110+' 回':id==='conduction'?fmt(temperature())+' ℃':id==='rgb'?result.color:fmt(result.value)+' '+lab[4];
-    const extra=id==='dissolution'?'　とけ残り '+fmt(result.residue)+' g':id==='sound'?'　1回に約 '+fmt(result.periodMs)+' ミリ秒':id==='conduction'?'　熱の流れ '+Number(result.value.toFixed(6))+' W（1秒あたりの熱量）':id==='lens'?'　上下が逆・大きさは約'+fmt(result.magnification)+'倍':id==='buoyancy'?'　→ '+result.freeState:id==='pulley'?'　引く距離 '+result.distance+' cm':'';
+    const detail={
+      filtration:'　通った砂 '+result.passed+' g ・ 食塩 10 g は水にとけたまま通る',
+      recrystal:'　水にとけている量 '+(id==='recrystal'?fmt(result.remaining):0)+' g',
+      density:'　密度は'+result.waterRelation
+    };
+    const extra=detail[id]|| (id==='dissolution'?'　とけ残り '+fmt(result.residue)+' g':id==='sound'?'　1回に約 '+fmt(result.periodMs)+' ミリ秒':id==='conduction'?'　熱の流れ '+Number(result.value.toFixed(6))+' W（1秒あたりの熱量）':id==='lens'?'　上下が逆・大きさは約'+fmt(result.magnification)+'倍':id==='buoyancy'?'　→ '+result.freeState:id==='pulley'?'　引く距離 '+result.distance+' cm':'');
     get('result').textContent=(id==='buoyancy'?'はなす前の':'')+lab[3]+' '+answer+extra;
     const row=id==='rgb'?channels.map((ch,i)=>c[ch]?letters[i]:'').join('')||'なし':core.experiments[id].variables.map(v=>v.labels?.[v.values.indexOf(c[v.id])]||c[v.id]+v.unit).join('・');
     logs[id].unshift(row+(id==='conduction'?' 左から'+fmt(probe*c.length/100)+'cm':'')+' → '+answer+(isMore(id)?extra:''));logs[id].length=Math.min(6,logs[id].length);history();
     const start=performance.now();
     function animate(now){
-      progress=reduced||!['buoyancy','sound','dissolution'].includes(id)?1:clip((now-start)/(id==='sound'?3200:700),0,1);
+      progress=reduced||!['buoyancy','sound','dissolution','density','filtration','recrystal'].includes(id)?1:clip((now-start)/(id==='sound'?3200:700),0,1);
       draw();if(progress<1)frame=requestAnimationFrame(animate);
     }
     animate(start);
@@ -331,8 +418,13 @@ const LabBench={
     if(drag||e.button!==0)return;
     const [x,y]=point(e);
     if(id==='dissolution'&&(shown||Math.hypot(x+10,y-8)>4))return;
+    if(id==='filtration'&&(shown||Math.hypot(x+11,y-7)>5))return;
+    if(id==='density'&&(shown||Math.hypot(x+10,y-5)>5))return;
+    if(id==='recrystal'&&Math.abs(x-10)>4)return;
     drag={id:e.pointerId,y,original:c.immersed,x0:x,...c};
     if(id==='dissolution'){drag.x=-10;drag.sy=8}
+    if(id==='filtration'){drag.x=-11;drag.sy=7}
+    if(id==='density'){drag.x=-10;drag.sy=5}
     if(id==='lens')drag.pin=x>0;
     if(id==='rgb'){
       drag.i=spots.map(([a,b],i)=>[i,Math.hypot(x-a,y-b)]).sort((a,b)=>a[1]-b[1])[0][0];
@@ -343,6 +435,14 @@ const LabBench={
   stage.onpointermove=e=>{
     if(e.pointerId!==drag?.id)return;
     const [x,y]=point(e);
+    if(id==='recrystal'){
+      const n=y>3.5?60:y< -3.5?20:40;
+      if(c.finalTemp!==n){c.finalTemp=n;reset()}
+      return;
+    }
+    if(id==='density'||id==='filtration'){
+      drag.x=clip(x,-14,14);drag.sy=clip(y,-9,9);draw();return;
+    }
     if(id==='dissolution'){
       drag.x=clip(x,-13,13);drag.sy=clip(y,-7,9);draw();return;
     }
@@ -377,6 +477,9 @@ const LabBench={
     }
   };
   stage.onpointerup=e=>{
+    if(drag?.id!==e.pointerId)return;
+    if(id==='filtration'&&Math.abs(drag.x-3)<=8&&drag.sy>=2)get('run').click();
+    if(id==='density'&&Math.abs(drag.x-5)<=8&&drag.sy<=6)get('run').click();
     if(id==='dissolution'&&drag?.id===e.pointerId&&Math.abs(drag.x)<7.8&&drag.sy<=5)get('run').click();
   };
   stage.onlostpointercapture=()=>{
@@ -386,7 +489,7 @@ const LabBench={
       draw();
     }
     drag=null;
-    if(id==='dissolution')draw();
+    if(['dissolution','filtration','density'].includes(id))draw();
   };
   function moveProbe(){
     probe=Number(get('probe').value);
@@ -399,11 +502,17 @@ const LabBench={
   get('probe').oninput=moveProbe;
   get('hear').onclick=()=>playTone({...c});
   function stop(){cancelAnimationFrame(frame);stopTone();drag=null;if(shown)progress=1}
-  const isMore=k=>['dissolution','sound','conduction'].includes(k);
-  function group(more){
-    root.querySelector('.bx-tabs').classList.toggle('more',more);
-    root.querySelectorAll('[data-lab3]').forEach(b=>b.hidden=isMore(b.dataset.lab3)!==more);
-    if(!id||isMore(id)!==more)select(more?'dissolution':'pulley');
+  const groups={
+    labs:['pulley','buoyancy','reflection','refraction','lens','rgb'],
+    morelab:['dissolution','sound','conduction'],
+    matter:['filtration','recrystal','density']
+  };
+  const isMore=k=>!groups.labs.includes(k);
+  function group(tab){
+    const keys=groups[tab];
+    root.querySelector('.bx-tabs').classList.toggle('more',keys.length===3);
+    root.querySelectorAll('[data-lab3]').forEach(b=>b.hidden=!keys.includes(b.dataset.lab3));
+    if(!keys.includes(id))select(keys[0]);
   }
   function fallback(){
     canvas.hidden=true;get('plan').hidden=false;get('kind').textContent='2D';
@@ -413,7 +522,7 @@ const LabBench={
   if(!model)fallback();
   pin.oninput=reset;
   root.querySelectorAll('[data-lab3]').forEach(b=>b.onclick=()=>select(b.dataset.lab3));
-  group(false);
+  group('labs');
   const observer=new ResizeObserver(draw);observer.observe(stage);
   return {group,stop,redraw:draw,dispose(){stop();observer.disconnect();cancelAnimationFrame(frame);model?.dispose()}};
  }

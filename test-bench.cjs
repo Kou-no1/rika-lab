@@ -58,3 +58,25 @@ for(const id of ['dissolution','sound','conduction']){
   }
  });
 }
+for(const id of ['filtration','recrystal','density']){
+ test(id+' mass balance and comparisons over all settings',()=>{
+  let all=[{}];
+  for(const v of core.experiments[id].variables)all=all.flatMap(c=>v.values.map(n=>({...c,[v.id]:n})));
+  const near=(a,b)=>assert.ok(Math.abs(a-b)<1e-8,a+' vs '+b);
+  for(const c of all){
+   const r=core.calculate(id,c);
+   if(id==='filtration'){
+    near(r.value,c.grain>c.filter?c.sand:0);
+    near(r.value+r.passed,c.sand);
+    near(r.saltPassed,10);near(r.waterPassed,100);
+   }else if(id==='recrystal'){
+    const loss={salt:[1.3,.7,0],alum:[46,33.6,0]}[c.solute][c.finalTemp/20-1];
+    near(r.value,c.water*loss/100);
+    near(r.value+r.remaining,r.initial);
+   }else{
+    near(r.value*c.volume,c.mass);
+    assert.equal(r.waterRelation,c.mass===c.volume?'水とほぼ同じ':c.mass<c.volume?'水より小さい':'水より大きい');
+   }
+  }
+ });
+}

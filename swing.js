@@ -45,7 +45,7 @@ const LabSwing = (() => {
       <b id="sw-size${i}"></b><span id="sw-count${i}"></span></div>`;
     root.innerHTML = `
       ${resume?'<button id="sw-resume">実物実験のつづきから →</button>':''}
-      <div class="sw-pair sw-tabs"><button id="sw-tab" aria-pressed="true">ふりこを振る</button><button id="sw-lever" aria-pressed="false">てこをつり合わせる</button><button id="sw-spring" aria-pressed="false">ばねをのばす</button><button id="sw-labs" aria-pressed="false">滑車・浮力・光</button><button id="sw-morelab" aria-pressed="false">水・音・熱</button></div><div id="sw-bench" hidden></div><div id="sw-coil" hidden></div>
+      <div class="sw-pair sw-tabs"><button id="sw-tab" aria-pressed="true">ふりこを振る</button><button id="sw-lever" aria-pressed="false">てこをつり合わせる</button><button id="sw-spring" aria-pressed="false">ばねをのばす</button><button id="sw-labs" aria-pressed="false">滑車・浮力・光</button><button id="sw-morelab" aria-pressed="false">水・音・熱</button><button id="sw-matter" aria-pressed="false">物質を調べる</button></div><div id="sw-bench" hidden></div><div id="sw-coil" hidden></div>
       <div id="sw-beam" hidden></div>
       <div id="sw-pane">
       <section aria-label="ふりこの仮想実験">
@@ -314,11 +314,12 @@ const LabSwing = (() => {
       }
       cancelAnimationFrame(frame);
       get("morelab").setAttribute("aria-pressed",String(tab==="morelab"));
+      get("matter").setAttribute("aria-pressed",String(tab==="matter"));
       bench?.stop();
-      if(tab==="labs"||tab==="morelab"){
+      if(["labs","morelab","matter"].includes(tab)){
         get("bench").hidden=false;
         if(!bench)bench=LabBench.mount(get("bench"),core,reduced,playTone,stopTone);
-        bench.group(tab==="morelab");
+        bench.group(tab);
         bench.redraw();
       }else if(tab==='lever'){
         if(!beam)beam=LeverPlay.mount(get('beam'),core,reduced,leverFormal);
@@ -331,7 +332,7 @@ const LabSwing = (() => {
         if(!paused)restart();
       }
     }
-    for(const tab of ['tab','lever','spring','labs','morelab'])get(tab).onclick=()=>switchLab(tab);
+    for(const tab of ['tab','lever','spring','labs','morelab','matter'])get(tab).onclick=()=>switchLab(tab);
     return () => {cancelAnimationFrame(frame);model?.dispose();beam?.dispose();spring?.dispose();bench?.dispose()};
   }
   return {mount};

@@ -152,3 +152,7 @@
 #swing #bx-probe{width:100%}
 #swing #bx-fields .bx-choices{flex-wrap:wrap}
 #swing #bx-fields .bx-choices button{flex-basis:46px}
+#swing .sw-tabs{grid-template-columns:1fr 1.35fr 1fr 1fr .9fr 1fr;max-width:1160px}
+@media(max-width:980px){#swing .sw-tabs{grid-template-columns:repeat(3,1fr)}#swing .sw-tabs button:nth-child(n){grid-column:auto;padding:4px}}
+@media(max-width:480px){#swing .sw-tabs{grid-template-columns:repeat(2,1fr)}}
+#swing #bx-fields [data-bx=filter]{flex-basis:76px;overflow-wrap:anywhere}

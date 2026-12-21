@@ -145,3 +145,10 @@
 @media(max-width:560px){#swing .bx-tabs{grid-template-columns:repeat(3,minmax(0,1fr))}}
 #swing .bx-rgb .bx-choices button{font-size:15px}
 #bx-labels{user-select:none}
+#swing .sw-tabs{grid-template-columns:1fr 1.4fr 1fr 1fr 1fr;max-width:980px}
+@media(max-width:820px){#swing .sw-tabs{grid-template-columns:repeat(6,1fr)}#swing .sw-tabs button{grid-column:span 2;padding:4px}#swing .sw-tabs button:nth-child(n+4){grid-column:span 3}}
+#swing .bx-tabs.more{grid-template-columns:repeat(3,minmax(0,1fr))}
+#swing #bx-hear{width:100%;margin-bottom:12px;background:#e0f7fb}
+#swing #bx-probe{width:100%}
+#swing #bx-fields .bx-choices{flex-wrap:wrap}
+#swing #bx-fields .bx-choices button{flex-basis:46px}

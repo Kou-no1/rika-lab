@@ -35,3 +35,26 @@ test('RGB light: all eight channel combinations',()=>{
     assert.equal(r.rgb.toLowerCase(),['#101820','#ff0000','#00ff00','#ffff00','#0000ff','#ff00ff','#00ffff','#ffffff'][i]);
   }
 });
+for(const id of ['dissolution','sound','conduction']){
+ test(id+' model across selectable conditions',()=>{
+  let all=[{}];
+  for(const v of core.experiments[id].variables)all=all.flatMap(c=>v.values.map(n=>({...c,[v.id]:n})));
+  const near=(a,b)=>assert.ok(Math.abs(a-b)<1e-8,a+' vs '+b);
+  for(const c of all){
+   const r=core.calculate(id,c);
+   if(id==='dissolution'){
+    const sol={salt:[35.9,36.5,37.2],alum:[11.4,23.8,57.4]}[c.solute][c.temperature/20-1];
+    near(r.value,Math.min(c.added,c.water*sol/100));
+    near(r.value+r.residue,c.added);
+    near(r.solutionMass+r.residue,c.water+c.added);
+   }else if(id==='sound'){
+    near(r.periodMs*c.frequency,1000);
+    near(r.amplitude,c.amplitude);
+    assert.ok(Number.isInteger(c.frequency/110));
+   }else{
+    const k={wood:.12,steel:14,aluminum:220,copper:390}[c.material];
+    near(r.value,k*c.delta*c.area/(100*c.length));
+   }
+  }
+ });
+}

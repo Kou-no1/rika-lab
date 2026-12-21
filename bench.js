@@ -1,12 +1,15 @@
 const LabBench={
- mount(root,core,reduced){
+ mount(root,core,reduced,playTone,stopTone){
   const labs={
     pulley:['滑車','ひもを引くと？','赤い取っ手を上下に引こう','引く力','N',4],
     buoyancy:['浮力','手をはなすと？','箱を水にしずめよう','浮力','N',3.1],
     reflection:['反射','光はどこへ進む？','黄色い光源を動かそう','反射角','°',90],
     refraction:['屈折','光はどう曲がる？','黄色い光源を動かそう','屈折角','°',90],
     lens:['凸レンズ','像はどこにできる？','黄色い矢印とピンクの予想線を動かそう','レンズから像まで','cm',30],
-    rgb:['光の色','重ねると何色？','R・G・Bを中央の丸に重ねよう','中央の色','',7]
+    rgb:['光の色','重ねると何色？','R・G・Bを中央の丸に重ねよう','中央の色','',7],
+    dissolution:['物の溶け方','何 g とける？','黄色い皿をビーカーへ運ぼう。粒の数はイメージだよ','とけた量','g',100],
+    sound:['音の振動','同じ時間に何回ふるえる？','波形をドラッグしよう。音はボタンを押したときだけ鳴るよ','約9.09ミリ秒間の振動','回',8],
+    conduction:['熱の伝わり方','この場所は何度？','温度計を左右に動かそう。材料を変えて熱の流れもくらべよう','温度','℃',40]
   };
   const get=id=>root.querySelector('#bx-'+id);
   root.innerHTML=`<div class="bx-tabs">${Object.entries(labs).map(([id,l])=>`<button data-lab3="${id}">${l[0]}</button>`).join('')}</div>
@@ -18,6 +21,8 @@ const LabBench={
     </div>
     <div class="sw-controls">
       <h1 id="bx-title"></h1><div id="bx-fields"></div>
+      <button hidden id="bx-hear">音を聞く</button>
+      <label hidden id="bx-distance">温度計の位置<input type="range" id="bx-probe" min="0" max="100"></label>
       <label for="bx-pin" id="bx-guess"></label>
       <input type="range" id="bx-pin" min="0">
       <button id="bx-run">確かめる</button>
@@ -187,15 +192,85 @@ const LabBench={
     for(let i=0;i<8;i++)arc(0,0,1.3,i*Math.PI/4,i*Math.PI/4+.42,'#888888',3);
     label(0,12.5,'中央の丸で色を調べよう');
   }
+  let probe=50;
+  const clip=(n,min,max)=>Math.min(max,Math.max(min,n));
+  const hotWidth=()=>c.length*1.3;
+  const temperature=()=>20+c.delta*(1-probe/100);
+  function dissolve(){
+    const level=c.water*.065;
+    box(0,-10+level/2,15,level,'#2185ba');
+    line(-7.5,-10+level,7.5,-10+level,cyan);
+    for(const x of [-7.8,7.8])line(x,-10,x,5,silver,.42);
+    line(-7.9,-10,7.9,-10,silver,.42);
+    for(let n=1;n<=4;n++)line(-7.7,-10+n*3.25,-6.2,-10+n*3.25,silver);
+    label(0,-12.4,'水 '+c.water+' g ・ '+c.temperature+' ℃',cyan);
+    const x=drag?.x??-10,y=drag?.sy??8;
+    if(!shown){
+      box(x,y,5,1.1,gold,4);
+      shape('ball',x,y+.7,3,4.4,1+c.added*.02,2,'#ffffff');
+      label(x,y+3,c.added+' g',gold);
+      label(5,10,'皿を水へ ↓');
+    }else{
+      const count=Math.ceil(result.residue*.8);
+      for(let i=0;i<count;i++){
+        const t=clip(progress*1.5-(i%6)*.1,0,1);
+        shape('ball',(i%20-9.5)*.66*t,4-(13.45-Math.floor(i/20)*.52)*t,4,.58,.58,.58,'#ffffff');
+      }
+      if(progress<1)for(let i=0;i<16;i++){
+        const t=(progress+.04*i)%1;
+        disc(4*Math.sin(i*13)*t,4-12*t,.24*(1-progress),'#ffffff',4);
+      }
+      label(0,10,'とけた量　'+fmt(result.value)+' g',cyan);
+      label(0,6.9,'とけ残り　'+fmt(result.residue)+' g',gold);
+    }
+  }
+  function sound(){
+    const waves=c.frequency/110,A=2.1*c.amplitude;
+    label(0,12,'横に動かすと音の高さが変わる');
+    label(0,9,'上下で音の大きさを変えよう',gold);
+    for(let i=0;i<=8;i++)line(-14+i*3.5,-7,-14+i*3.5,7,'#35617b',.09,0);
+    line(-14,0,14,0,silver,.1,1);
+    const wave=t=>A*Math.sin(2*Math.PI*t*waves);
+    for(let i=0;i<160;i++)line(-14+i*.175,wave(i/160),-14+(i+1)*.175,wave((i+1)/160),cyan,.18,2,true);
+    const t=shown?progress:.25/waves;
+    line(-14+28*t,-7,-14+28*t,7,gold,.13,3);
+    shape('ball',-14+28*t,wave(t),4,1.5,1.5,1.5,gold);
+    label(0,-9,'時間 →　約 9.09 ミリ秒分');
+    label(0,-12,shown?'振動 '+waves+' 回 ・ スロー表示':'波の山を数えてみよう',gold);
+  }
+  function heat(){
+    const w=hotWidth(),h=2*Math.sqrt(c.area),x=w*(probe/100-.5);
+    const colors={wood:'#d9a574',steel:'#8da6b2',aluminum:'#dceaf7',copper:'#ee9259'};
+    line(-w/2,0,w/2,0,colors[c.material],h,0);
+    for(const s of [-1,1]){
+      box(s*(w/2+1),0,2,7,s<0?red:cyan,2);
+      label(s*12,-6,(s<0?20+c.delta:20)+' ℃',s<0?'#ffa58b':cyan);
+    }
+    if(shown)for(let i=0;i<48;i++){
+      const f=c.delta/20*(1-i/47);
+      box(w*((i+.5)/48-.5),0,w/48+.02,h*.36,'rgb('+Math.round(55+200*f)+','+Math.round(206-111*f)+','+Math.round(255-182*f)+')',3);
+    }
+    line(x,0,x,6,silver,.45,4);
+    disc(x,0,.6,gold,5);disc(x,6,1.15,gold,5);
+    label(0,11,shown?'温度計　'+fmt(temperature())+' ℃':'黄色の温度計を動かそう',gold);
+    label(0,-9,'左から '+fmt(probe*c.length/100)+' cm ／ 全長 '+c.length+' cm');
+    label(0,-12,'両端の温度を保ち、十分に待ったよ',cyan);
+  }
   function draw(){
     if(!stage.clientWidth)return;
     items=[];labels=[];
-    if(id==='pulley')pulley();else if(id==='buoyancy')water();else if(id==='lens')lens();else if(id==='rgb')rgb();else optics();
+    if(id==='pulley')pulley();else if(id==='buoyancy')water();else if(id==='lens')lens();else if(id==='rgb')rgb();else if(id==='sound')sound();else if(id==='dissolution')dissolve();else if(id==='conduction')heat();else optics();
     get('labels').innerHTML=labels.join('');
     if(model)model.draw(items);else plan();
   }
   function reset(){
     cancelAnimationFrame(frame);shown=false;progress=0;
+    if(id==='dissolution')pin.max=c.added;
+    if(id==='conduction'){
+      pin.max=20+c.delta;
+      get('probe').setAttribute('aria-valuetext',fmt(probe*c.length/100)+' cm');
+    }
+    if(id==='sound')stopTone();
     result=core.calculate(id,c);get('run').disabled=false;
     get('result').textContent='';
     get('guess').textContent=lab[3]+'の予想　'+pin.value+' '+lab[4];
@@ -203,6 +278,9 @@ const LabBench={
     draw();
   }
   function select(key){
+    stop();
+    probe=50;get('probe').value=probe;
+    get('hear').hidden=key!=='sound';get('distance').hidden=key!=='conduction';
     id=key;lab=labs[id];c=core.defaults(id);drag=null;
     const ex=core.experiments[id];
     if(id==='rgb'){
@@ -212,7 +290,7 @@ const LabBench={
     get('fields').classList.toggle('bx-rgb',id==='rgb');
     get('name').textContent=lab[0];get('title').textContent=lab[1];get('tip').textContent=lab[2];
     get('run').textContent=id==='buoyancy'?'手をはなす':'確かめる';
-    get('note').textContent=ex.advanced+' '+ex.assumption+(id==='pulley'?' 動滑車では引く向きを変える定滑車も使います。':id==='buoyancy'?' 水位は一定。動きは静止位置までの模式表示です。浮力の数値は手をはなす前のものです。':id==='rgb'?' 赤・緑・青の光を中央の丸に入れたときの色を調べます。':id==='lens'?' Fは焦点です。黄色い矢印の先から出た光が集まる位置に、上下が逆の像ができます。':' 角度は法線から測ります。ピンクの点線は予想です。');
+    get('note').textContent=ex.advanced+' '+ex.assumption+(id==='pulley'?' 動滑車では引く向きを変える定滑車も使います。':id==='buoyancy'?' 水位は一定。動きは静止位置までの模式表示です。浮力の数値は手をはなす前のものです。':id==='rgb'?' 赤・緑・青の光を中央の丸に入れたときの色を調べます。':id==='lens'?' Fは焦点です。黄色い矢印の先から出た光が集まる位置に、上下が逆の像ができます。':isMore(id)?'':' 角度は法線から測ります。ピンクの点線は予想です。');
     get('fields').innerHTML=ex.variables.map(v=>`<b>${v.name}</b><div class="bx-choices">${v.values.map((x,n)=>`<button data-bx="${v.id}" data-val="${x}">${id==='rgb'?(x?'中央に重ねる':'外に戻す'):v.labels?.[n]||x+v.unit}</button>`).join('')}</div>`).join('');
     root.querySelectorAll('[data-bx]').forEach(b=>b.onclick=()=>{
       c[b.dataset.bx]=typeof c[b.dataset.bx]==='string'?b.dataset.val:Number(b.dataset.val);
@@ -224,6 +302,8 @@ const LabBench={
     });
     root.querySelectorAll('[data-lab3]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.lab3===id)));
     pin.max=lab[5];pin.min=id==='lens'?1:0;pin.step=lab[4]==='°'?1:.1;pin.value=id==='lens'?12:lab[4]==='°'?30:1;
+    if(id==='sound'){pin.step=1;pin.value=4}
+    if(id==='conduction'){pin.min=20;pin.value=25}
     logs[id]??=[];history();reset();
   }
   function history(){
@@ -232,14 +312,14 @@ const LabBench={
   }
   get('run').onclick=()=>{
     shown=true;get('run').disabled=true;
-    const answer=id==='rgb'?result.color:fmt(result.value)+' '+lab[4];
-    const extra=id==='lens'?'　上下が逆・大きさは約'+fmt(result.magnification)+'倍':id==='buoyancy'?'　→ '+result.freeState:id==='pulley'?'　引く距離 '+result.distance+' cm':'';
+    const answer=id==='sound'?c.frequency/110+' 回':id==='conduction'?fmt(temperature())+' ℃':id==='rgb'?result.color:fmt(result.value)+' '+lab[4];
+    const extra=id==='dissolution'?'　とけ残り '+fmt(result.residue)+' g':id==='sound'?'　1回に約 '+fmt(result.periodMs)+' ミリ秒':id==='conduction'?'　熱の流れ '+Number(result.value.toFixed(6))+' W（1秒あたりの熱量）':id==='lens'?'　上下が逆・大きさは約'+fmt(result.magnification)+'倍':id==='buoyancy'?'　→ '+result.freeState:id==='pulley'?'　引く距離 '+result.distance+' cm':'';
     get('result').textContent=(id==='buoyancy'?'はなす前の':'')+lab[3]+' '+answer+extra;
     const row=id==='rgb'?channels.map((ch,i)=>c[ch]?letters[i]:'').join('')||'なし':core.experiments[id].variables.map(v=>v.labels?.[v.values.indexOf(c[v.id])]||c[v.id]+v.unit).join('・');
-    logs[id].unshift(row+' → '+answer);logs[id].length=Math.min(6,logs[id].length);history();
+    logs[id].unshift(row+(id==='conduction'?' 左から'+fmt(probe*c.length/100)+'cm':'')+' → '+answer+(isMore(id)?extra:''));logs[id].length=Math.min(6,logs[id].length);history();
     const start=performance.now();
     function animate(now){
-      progress=reduced||id!=='buoyancy'?1:Math.max(0,Math.min(1,(now-start)/700));
+      progress=reduced||!['buoyancy','sound','dissolution'].includes(id)?1:clip((now-start)/(id==='sound'?3200:700),0,1);
       draw();if(progress<1)frame=requestAnimationFrame(animate);
     }
     animate(start);
@@ -250,7 +330,9 @@ const LabBench={
   stage.onpointerdown=e=>{
     if(drag||e.button!==0)return;
     const [x,y]=point(e);
-    drag={id:e.pointerId,y,original:c.immersed};
+    if(id==='dissolution'&&(shown||Math.hypot(x+10,y-8)>4))return;
+    drag={id:e.pointerId,y,original:c.immersed,x0:x,...c};
+    if(id==='dissolution'){drag.x=-10;drag.sy=8}
     if(id==='lens')drag.pin=x>0;
     if(id==='rgb'){
       drag.i=spots.map(([a,b],i)=>[i,Math.hypot(x-a,y-b)]).sort((a,b)=>a[1]-b[1])[0][0];
@@ -261,6 +343,18 @@ const LabBench={
   stage.onpointermove=e=>{
     if(e.pointerId!==drag?.id)return;
     const [x,y]=point(e);
+    if(id==='dissolution'){
+      drag.x=clip(x,-13,13);drag.sy=clip(y,-7,9);draw();return;
+    }
+    if(id==='conduction'){
+      get('probe').value=Math.round(100*(.5+x/hotWidth()));moveProbe();return;
+    }
+    if(id==='sound'){
+      const freqs=core.experiments.sound.variables[0].values;
+      c.frequency=freqs[clip(freqs.indexOf(drag.frequency)+Math.round((x-drag.x0)/5),0,4)];
+      c.amplitude=clip(drag.amplitude+Math.round((y-drag.y)/4),1,3);
+      reset();return;
+    }
     if(id==='rgb'){
       const i=drag.i;
       const dx=Math.max(-12,Math.min(12,x)),dy=Math.max(-9,Math.min(9,y));
@@ -282,6 +376,9 @@ const LabBench={
       }
     }
   };
+  stage.onpointerup=e=>{
+    if(id==='dissolution'&&drag?.id===e.pointerId&&Math.abs(drag.x)<7.8&&drag.sy<=5)get('run').click();
+  };
   stage.onlostpointercapture=()=>{
     if(drag&&id==='rgb'){
       const i=drag.i;
@@ -289,7 +386,25 @@ const LabBench={
       draw();
     }
     drag=null;
+    if(id==='dissolution')draw();
   };
+  function moveProbe(){
+    probe=Number(get('probe').value);
+    get('probe').setAttribute('aria-valuetext',fmt(probe*c.length/100)+' cm');
+    if(!shown){draw();return}
+    get('run').disabled=false;
+    get('result').textContent='温度 '+fmt(temperature())+' ℃　熱の流れ '+Number(result.value.toFixed(6))+' W';
+    draw();
+  }
+  get('probe').oninput=moveProbe;
+  get('hear').onclick=()=>playTone({...c});
+  function stop(){cancelAnimationFrame(frame);stopTone();drag=null;if(shown)progress=1}
+  const isMore=k=>['dissolution','sound','conduction'].includes(k);
+  function group(more){
+    root.querySelector('.bx-tabs').classList.toggle('more',more);
+    root.querySelectorAll('[data-lab3]').forEach(b=>b.hidden=isMore(b.dataset.lab3)!==more);
+    if(!id||isMore(id)!==more)select(more?'dissolution':'pulley');
+  }
   function fallback(){
     canvas.hidden=true;get('plan').hidden=false;get('kind').textContent='2D';
     model?.dispose();model=null;if(id)draw();
@@ -298,8 +413,8 @@ const LabBench={
   if(!model)fallback();
   pin.oninput=reset;
   root.querySelectorAll('[data-lab3]').forEach(b=>b.onclick=()=>select(b.dataset.lab3));
-  select('pulley');
+  group(false);
   const observer=new ResizeObserver(draw);observer.observe(stage);
-  return {redraw:draw,dispose(){observer.disconnect();cancelAnimationFrame(frame);model?.dispose()}};
+  return {group,stop,redraw:draw,dispose(){stop();observer.disconnect();cancelAnimationFrame(frame);model?.dispose()}};
  }
 };

@@ -131,5 +131,29 @@ const BenchLabs = (() => {
       switchWire,
     };
   }
-  return { define, mount, fmt, clip };
+  function drawPlan(p, items) {
+    p.width = 1080;
+    p.height = 900;
+    const g = p.getContext('2d');
+    g.translate(540, 450);
+    g.scale(30, -30);
+    for (const o of [...items].sort((a, b) => a.z - b.z)) {
+      g.save();
+      g.translate(o.x, o.y);
+      g.rotate(o.a);
+      g.fillStyle = o.color;
+      if (o.kind === 'spot') g.globalCompositeOperation = 'lighter';
+      if (o.kind === 'lens') {
+        g.beginPath();
+        g.ellipse(0, 0, o.width / 2, o.height / 2, 0, 0, 2 * Math.PI);
+        g.fill();
+      } else if (['disc', 'ball', 'spot'].includes(o.kind)) {
+        g.beginPath();
+        g.arc(0, 0, o.width / 2, 0, Math.PI * 2);
+        g.fill();
+      } else g.fillRect(-o.width / 2, -o.height / 2, o.width, o.height);
+      g.restore();
+    }
+  }
+  return { define, mount, fmt, clip, drawPlan };
 })();

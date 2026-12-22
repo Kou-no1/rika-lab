@@ -50,3 +50,11 @@ v0.37.0 を公開。「物質を調べる」に3実験を追加。既存の計�
 ## v0.39.0 開発版
 全29件の操作式実験に対応。従来の15件に、力・音・空気4件、天気と対流3件、熱と変化3件、電気・化学4件を追加。共通のThree.js実験台に既存の条件と計算結果を接続した。ボタンでも条件を選べる。粒子や矢印は模式表示。雲は飽和する高さまで、対流は初期の密度差、電池は電子の移動数を扱う。
 検証は node --test test*.cjs、check-all.py（追加14件）、従来の check-*.py。単体プレビューに外部画像・動画は含めない。
+
+## 実験を1件足す手順（v0.41.0）
+
+1. core.js に実験の id、条件、予想、計算、ミッションを定義する。
+2. labs/<id>.js で BenchLabs.define に同じ id とファクトリを渡す。labs/echo.js を参考に meta、animationMs、draw、grips、drag を実装する。共通の描画部品は kit を使う。実験固有の状態はファクトリ内に置き、shell.c や shell.result は各メソッドの呼び出し時に読む。
+3. bench.js の const groups に id を1件加える。タブ内の順番と同じ順番で index.html に script を加える。kit.js、共通部品、各実験、bench.js の順序を保つ。
+4. sw.js の FILES に同じ版付き URL を加える。公開版の更新時はキャッシュ名、全 URL、フッターの版をそろえる。
+5. node --test test*.cjs と HTTP サーバー上での画面検査を行う。例として python -m http.server 8200 を起動し、別の端末で python check-golden.py http://127.0.0.1:8200/ を実行する。qa/golden-v040.json は公開版26実験の比較専用。新規実験の期待値は別途検査し、集計・件数の検査も確認する。

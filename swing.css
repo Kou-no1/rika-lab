@@ -88,8 +88,9 @@
 #sw-pane,#sw-beam,#sw-log{min-width:0}
 #sw-log{overflow:auto}
 .lv-scene{display:grid;align-content:center;min-width:0;padding:clamp(8px,1.5vw,22px);color:white;background:radial-gradient(ellipse at 45% 42%,#225473,#0b243d 80%)}
-#lv-stage{aspect-ratio:25/14;position:relative;touch-action:none;cursor:grab;user-select:none}
-#lv-stage.held{cursor:grabbing}
+#lv-stage{aspect-ratio:25/14;position:relative;touch-action:pan-y;overflow:hidden;user-select:none}
+.lv-grip{position:absolute;transform:translateX(-50%);touch-action:none;cursor:grab}
+#lv-stage.held,#lv-stage.held .lv-grip{cursor:grabbing}
 #lv-stage canvas,#lv-stage svg{position:absolute;inset:0;width:100%;height:100%;display:block}
 .lv-num{position:absolute;transform:translate(-50%,-50%);font-size:clamp(12px,1.55vw,20px);font-weight:700;pointer-events:none}
 .lv-chosen{color:#ffe799;text-decoration:underline}

@@ -21,13 +21,13 @@ const BenchLog=(()=>{
     }
     return core.validateConditions(id,c);
   }
-  function normalize(core,obj){
+  function normalize(core,obj,{allowRepeatedIds=false}={}){
     check(obj&&Array.isArray(obj.records)&&obj.records.length<=300&&Array.isArray(obj.completed));
     const ids=new Set(),valid=new Set(core.ids.flatMap(k=>core.experiments[k].missions.map(m=>m.id)));
     check(obj.completed.every(m=>valid.has(m)));
     const records=obj.records.map(r=>{
       const {id,date,experimentId,source,modelVersion,prediction,result,changed}=r;
-      check(typeof id==='string'&&/^[a-z0-9-]{1,80}$/i.test(id)&&!ids.has(id));
+      check(typeof id==='string'&&/^[a-z0-9-]{1,80}$/i.test(id)&&(allowRepeatedIds||!ids.has(id)));
       ids.add(id);
       check(core.ids.includes(experimentId)&&source==='bench'&&modelVersion===core.MODEL);
       check(typeof date==='string'&&new Date(date).toISOString()===date);
@@ -61,7 +61,7 @@ const BenchLog=(()=>{
     return {records:[row,...state.records.slice(0,299)],completed:[...completed]};
   }
   function open(core,storage,notify){
-    let state=empty(),error='',raw;
+    let state=empty(),error='',raw,unreadableAtStart=false;
     function stop(){
       error='実験台の記録を保護するため、自動保存を停止しました。新しい記録は画面を閉じる前にJSONで保存してください。';
       notify(error);
@@ -69,7 +69,7 @@ const BenchLog=(()=>{
     try{
       raw=storage.getItem(KEY);
       if(raw!==null)state=normalize(core,JSON.parse(raw));
-    }catch{stop()}
+    }catch{unreadableAtStart=true;stop()}
     function write(next){
       if(error)return false;
       try{
@@ -79,6 +79,23 @@ const BenchLog=(()=>{
       }catch{stop();return false}
     }
     return {get state(){return state},get error(){return error},
+      backup(){
+        if(!unreadableAtStart)return {bench:state};
+        return state.records.length?{benchAdded:state}:{};
+      },
+      prepareRestore(obj){
+        const full=Object.hasOwn(obj,'bench'),partial=Object.hasOwn(obj,'benchAdded');
+        if(!full&&!partial)return null;
+        check(!(full&&partial));
+        if(error)throw Error(error);
+        if(full)return normalize(core,obj.bench);
+        const added=normalize(core,obj.benchAdded,{allowRepeatedIds:true});
+        // Keep the local copy of any record already imported.
+        const byId=new Map(state.records.map(r=>[r.id,r]));
+        for(const r of added.records)if(!byId.has(r.id))byId.set(r.id,r);
+        const records=[...byId.values()].sort((a,b)=>Date.parse(b.date)-Date.parse(a.date)).slice(0,300);
+        return {records,completed:[...new Set([...state.completed,...added.completed])]};
+      },
       save(...args){
         state=add(core,state,...args);
         if(!write(state))notify(error);

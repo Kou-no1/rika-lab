@@ -1,5 +1,5 @@
 const SpringPlay={
- mount(root,core,reduced){
+ mount(root,core,reduced,record){
   const get=id=>root.querySelector('#sp-'+id);
   const [m,k]=core.experiments.spring.variables;
   root.innerHTML=`<section aria-label="ばねの実験">
@@ -68,6 +68,7 @@ const SpringPlay={
       if(t<1){frame=requestAnimationFrame(step);return}
       const cm=Number(result.value.toFixed(3));
       get('result').textContent='のび '+cm+' cm　全体の長さ '+Number(result.length.toFixed(3))+' cm';
+      record('spring',{mass,stiffness},pin.value+' cm',get('result').textContent);
       records.unshift(mass+' g ／ '+stiffness+' N/m　→ '+cm+' cm');
       get('history').hidden=false;
       get('log').innerHTML=records.slice(0,8).join('<br>');

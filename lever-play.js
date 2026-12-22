@@ -1,5 +1,5 @@
 const LeverPlay=(()=>{
-  function mount(root,core,reduced,formal){
+  function mount(root,core,reduced,formal,record){
     const get=id=>root.querySelector('#lv-'+id);
     const {slots,leverMasses:masses,color,evaluate,move}=LabWeights;
     const name=d=>(d<0?'左':'右')+Math.abs(d);
@@ -26,6 +26,8 @@ const LeverPlay=(()=>{
           <div class="lv-tools"><button id="lv-remove">はずす</button><button id="lv-undo">1つ戻す</button><button id="lv-clear">全部はずす</button></div>
           <b>② <span id="lv-action"></span></b>
           ${[-1,1].map(s=>`<div class="lv-key">${s===-1?'左　← 外がわ　　　支点 →':'右　← 支点　　　外がわ →'}</div><div class="lv-row">${slots.filter(d=>d*s>0).map(d=>`<button data-hole="${d}"><b>${Math.abs(d)}</b><small></small></button>`).join('')}</div>`).join('')}
+          <div class="bx-choices">${['左が下がる','つり合う','右が下がる'].map(t=>`<button data-lv-guess="${t}">${t}</button>`).join('')}</div>
+          <button id="lv-run" disabled>手をはなす</button>
           <button id="lv-new">次の組み合わせに挑戦</button>
         </div>
       </section>
@@ -144,6 +146,18 @@ const LeverPlay=(()=>{
     stage.onpointerup=stage.onpointercancel=stage.onlostpointercapture=release;
     root.querySelectorAll('[data-hole]').forEach(b=>b.onclick=()=>apply(Number(b.dataset.hole)));
     root.querySelectorAll('[data-mass]').forEach(b=>b.onclick=()=>{selected=Number(b.dataset.mass);toolbar()});
+    let prediction='';
+    root.querySelectorAll('[data-lv-guess]').forEach(b=>b.onclick=()=>{
+      prediction=b.dataset.lvGuess;
+      root.querySelectorAll('[data-lv-guess]').forEach(el=>el.setAttribute('aria-pressed',String(el===b)));
+      get('run').disabled=!Object.keys(loads).length;
+    });
+    get('run').onclick=()=>{
+      if(!prediction||drag||!Object.keys(loads).length)return;
+      render();
+      record('lever',{loads},prediction,get('state').textContent);
+      get('run').disabled=true;
+    };
     get('remove').onclick=()=>{selected=0;toolbar()};
     get('undo').onclick=()=>{if(undo.length){loads=undo.pop();render()}};
     get('clear').onclick=()=>{selected=selected||10;commit({})};

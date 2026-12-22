@@ -1,6 +1,6 @@
 const LabSwing = (() => {
   const goal = 10;
-  function mount(root, core, { playTone, stopTone, reduced, formal, leverFormal, real, resume, more, readBar, bindReading }) {
+  function mount(root, core, { record, playTone, stopTone, reduced, formal, leverFormal, real, resume, more, readBar, bindReading }) {
     const base = { ...core.defaults('pendulum'), length: 40 };
     const [length, mass] = core.experiments.pendulum.variables;
     const get = id => root.querySelector('#sw-' + id);
@@ -209,6 +209,7 @@ const LabSwing = (() => {
         get('sec'+i).textContent = t.toFixed(2)+'秒';
         get('bar'+i).style.width = (t/2*100)+'%';
       });
+      record('pendulum',trial,get('guess').textContent,'A '+a.toFixed(2)+'秒 ／ B '+b.toFixed(2)+'秒（10往復 '+get('total1').textContent+'秒）');
       history.unshift([trial.length+' cm',trial.mass+' g',trial.angle+'°',get('guess').textContent,get('total1').textContent+'秒',b.toFixed(2)+'秒']);
       history.length = Math.min(history.length,10);
       get('log').querySelector('tbody').innerHTML = history.map(row=>'<tr>'+row.map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('');
@@ -318,14 +319,14 @@ const LabSwing = (() => {
       bench?.stop();
       if(benchTabs.includes(tab)){
         get("bench").hidden=false;
-        if(!bench)bench=LabBench.mount(get("bench"),core,reduced,playTone,stopTone);
+        if(!bench)bench=LabBench.mount(get("bench"),core,reduced,playTone,stopTone,record);
         bench.group(tab);
         bench.redraw();
       }else if(tab==='lever'){
-        if(!beam)beam=LeverPlay.mount(get('beam'),core,reduced,leverFormal);
+        if(!beam)beam=LeverPlay.mount(get('beam'),core,reduced,leverFormal,record);
         beam.redraw();
       }else if(tab==='spring'){
-        if(!spring)spring=SpringPlay.mount(get('coil'),core,reduced);
+        if(!spring)spring=SpringPlay.mount(get('coil'),core,reduced,record);
         spring.redraw();
       }else{
         if(visible)model.resize();

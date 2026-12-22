@@ -1,5 +1,5 @@
 const LabBench={
- mount(root,core,reduced,playTone,stopTone){
+ mount(root,core,reduced,playTone,stopTone,record){
   const labs={
     pulley:['滑車','ひもを引くと？','赤い取っ手を上下に引こう','引く力','N',4],
     buoyancy:['浮力','手をはなすと？','箱を水にしずめよう','浮力','N',3.1],
@@ -687,6 +687,8 @@ const LabBench={
     const extra=detail39()||detail[id]|| (id==='dissolution'?'　とけ残り '+fmt(result.residue)+' g':id==='sound'?'　1回に約 '+fmt(result.periodMs)+' ミリ秒':id==='conduction'?'　熱の流れ '+Number(result.value.toFixed(6))+' W（1秒あたりの熱量）':id==='lens'?'　上下が逆・大きさは約'+fmt(result.magnification)+'倍':id==='buoyancy'?'　→ '+result.freeState:id==='pulley'?'　引く距離 '+result.distance+' cm':'');
     get('result').textContent=(id==='buoyancy'?'はなす前の':'')+lab[3]+' '+answer+extra;
     const row=id==='rgb'?channels.map((ch,i)=>c[ch]?letters[i]:'').join('')||'なし':core.experiments[id].variables.map(v=>v.labels?.[v.values.indexOf(c[v.id])]||c[v.id]+v.unit).join('・');
+    const prediction=id==='rgb'?'未選択':pin.getAttribute('aria-valuetext');
+    record(id,id==='conduction'?{...c,probe}:c,prediction,get('result').textContent);
     logs[id].unshift(row+(scenes39[id]?'（予想 '+pin.getAttribute('aria-valuetext')+'）':'')+(id==='conduction'?' 左から'+fmt(probe*c.length/100)+'cm':'')+' → '+answer+(isMore(id)?extra:''));logs[id].length=Math.min(6,logs[id].length);history();
     const start=performance.now();
     function animate(now){

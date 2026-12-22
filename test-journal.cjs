@@ -52,3 +52,47 @@ test('v0.39 virtual backup, settings and observations survive bench saves',()=>{
  assert.deepEqual(A.normalize(JSON.parse(map.get(A.KEY))),actual);
  assert.equal(legacy.history.length,1);assert.equal(actual.records.length,1);
 });
+test('unreadable at startup exports only new records and cannot overwrite the damaged journal',()=>{
+ const store=db('{'),broken=J.open(C,store,()=>{});
+ const backup=()=>JSON.parse(JSON.stringify({...C.empty(),...broken.backup()}));
+ const good=J.open(C,db(),assert.fail);
+ good.save('circuit',C.defaults('circuit'),'1','2');
+ const local=good.state.records[0];
+ assert.deepEqual(backup(),C.empty());
+ assert.equal(good.prepareRestore(backup()),null);
+ broken.save('echo',C.defaults('echo'),'3','4');
+ const addition=backup();
+ assert.ok(!Object.hasOwn(addition,'bench'));
+ assert.deepEqual(addition.benchAdded,broken.state);
+ for(let i=0;i<2;i++)good.replace(good.prepareRestore(addition));
+ assert.deepEqual(new Set(good.state.records.map(r=>r.id)),new Set([local.id,broken.state.records[0].id]));
+ assert.equal(good.state.records.length,2);
+ assert.throws(()=>broken.replace(J.empty()));
+ assert.throws(()=>broken.prepareRestore(good.backup()));
+ assert.equal(store.getItem(J.KEY),'{');
+});
+test('incremental recovery combines completions and keeps 300 newest distinct rows',()=>{
+ const good=J.open(C,db(),assert.fail),sample=J.add(C,J.empty(),'echo',C.defaults('echo'),'1','2').records[0];
+ const row=i=>({...sample,id:'row-'+i,date:new Date(1700000000000+i).toISOString()});
+ good.replace({records:Array.from({length:300},(_,i)=>row(299-i)),completed:['lever-balance']});
+ const patch={benchAdded:{records:[row(300),{...row(100),result:'conflict'},row(301)],completed:['lever-balance','spring-double']}};
+ assert.throws(()=>good.prepareRestore({bench:{records:[row(300),row(300)],completed:[]}}));
+ patch.benchAdded.records.push(row(300));
+ good.replace(good.prepareRestore(patch));
+ assert.deepEqual(good.state.records,Array.from({length:300},(_,i)=>row(301-i)));
+ assert.deepEqual(good.state.completed,['lever-balance','spring-double']);
+ assert.throws(()=>good.prepareRestore({...patch,bench:J.empty()}));
+ assert.throws(()=>good.prepareRestore({benchAdded:{records:[{}],completed:[]}}));
+ assert.deepEqual(good.prepareRestore({bench:J.empty()}),J.empty());
+});
+test('a later save conflict still exports a complete journal',()=>{
+ const store=db(),a=J.open(C,store,()=>{});
+ a.save('spring',C.defaults('spring'),'1','2');
+ const b=J.open(C,store,()=>{});
+ a.save('echo',C.defaults('echo'),'3','4');
+ b.save('circuit',C.defaults('circuit'),'5','6');
+ assert.ok(b.error);
+ assert.equal(b.state.records.length,2);
+ assert.deepEqual(b.backup(),{bench:b.state});
+ assert.deepEqual(JSON.parse(store.getItem(J.KEY)),a.state);
+});

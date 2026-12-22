@@ -15,6 +15,7 @@ const LeverPlay=(()=>{
             <canvas id="lv-canvas" aria-label="おもりを横に動かして掛け替えます。目盛りボタンでも操作できます。"></canvas>
             <svg id="lv-flat" hidden viewBox="-25 -14 50 28" aria-hidden="true"></svg>
             ${Array.from({length:13},(_,n)=>`<span class="lv-num" id="lv-n${n}">${Math.abs(n-6)}</span>`).join('')}
+            ${slots.map(d=>`<span class="lv-grip" data-slot="${d}" aria-hidden="true"></span>`).join('')}
           </div>
           <div class="lv-tip">同じ目盛りを押すと追加（最大12個）</div>
           <div id="lv-state" role="status"></div>
@@ -36,11 +37,13 @@ const LeverPlay=(()=>{
       <div class="sw-bottom"><button id="lv-formal">左右1か所ずつの実験へ</button></div>
       <details><summary>おとなの方へ</summary>小6「てこの規則性」。左右6目盛りずつ、間隔はすべて同じです。各目盛りに10〜200gを最大12個まで追加できます。色と大きさは1個の重さを表します。はずす操作は下から1個ずつ、ドラッグは列ごと動かします。左右で「重さ × 支点からの目盛り」をそれぞれ足して比べます。棒の重心は支点にあり、フックの重さや摩擦は無視します。傾きの大きさや速さは模式的に示しています。ドラッグ先に別のおもりがあると入れ替わります。</details>`;
     const canvas=get('canvas'),stage=get('stage');
+    const grips=stage.querySelectorAll('.lv-grip');
     let wide=false,scale=1,offset=0,model,angle=0,animation,drag=null;
     function fallback(){
-      canvas.hidden=true;get('flat').hidden=false;get('kind').textContent='2D';
+      canvas.hidden=true;get('flat').removeAttribute('hidden');get('kind').textContent='2D';
       model?.dispose();model=null;draw();
     }
+    let inFrame=true;
     function draw(){
       if(!stage.clientWidth)return;
       const auto=Object.values(loads).some(list=>list.length>=8);
@@ -56,6 +59,16 @@ const LeverPlay=(()=>{
         el.style.left=(50+7*d*cos*scale)+'%';
         el.style.top=(50-(6.25+d*3.5*sin+offset)*scale*100/28)+'%';
         el.classList.toggle('lv-chosen',!!loads[d]);
+      }
+      // Align the touch targets with the beam, hooks and hanging columns at every zoom.
+      for(const grip of grips){
+        const d=Number(grip.dataset.slot),count=loads[d]?.length||0;
+        const top=3+3.5*d*sin+offset;
+        const bottom=count?4.7+(count-1)*1.28:1.6;
+        grip.style.left=(50+7*d*cos*scale)+'%';
+        grip.style.width=7*cos*scale+'%';
+        grip.style.top=(50-(top+4.7)*scale*100/28)+'%';
+        grip.style.height=(4.7+bottom)*scale*100/28+'%';
       }
       if(!model){
         get('flat').innerHTML=`<path fill="#bbd4e5" d="M-1 -3 H1 V11 H7 V12 H-7 V11 H-1Z"/>
@@ -87,7 +100,7 @@ const LeverPlay=(()=>{
       const show=!held&&(free||revealed);
       const target=show?sign*.16:0;
       get('why').hidden=!show;
-      if(!show)get('why').open=false;
+      if(!show&&!held)get('why').open=false;
       get('free').setAttribute('aria-pressed',String(free));
       get('choices').hidden=get('run').hidden=free;
       get('run').disabled=!prediction||!Object.keys(loads).length||revealed;
@@ -96,10 +109,10 @@ const LeverPlay=(()=>{
       get('state').classList.toggle('lv-balanced',show&&!sign&&totals[0]>0);
       get('products').innerHTML=!show?'手をはなして確かめよう':terms.map((t,i)=>`<div>${i?'右':'左'}　${t.join(' ＋ ')||'0'} ＝ <b>${totals[i]}</b></div>`).join('');
       toolbar();
-      if(immediate||!show||reduced||target===angle){angle=target;draw();return}
+      if(!inFrame||immediate||!show||reduced||target===angle){angle=target;draw();return}
       const initialAngle=angle,start=performance.now();
       function animate(now){
-        const t=Math.min(1,Math.max(0,(now-start)/420));
+        const t=!inFrame?1:Math.min(1,Math.max(0,(now-start)/420));
         angle=initialAngle+(target-initialAngle)*(.5-.5*Math.cos(t*Math.PI));
         draw();if(t<1)animation=requestAnimationFrame(animate);
       }
@@ -127,10 +140,9 @@ const LeverPlay=(()=>{
     }
     const slot=x=>Math.max(-6,Math.min(6,Math.round(x/3.5)));
     stage.onpointerdown=e=>{
-      if(drag||e.button!==0)return;
-      const [x,y]=point(e),from=slot(x/Math.cos(angle));
+      if(drag||e.button!==0||!e.target.classList.contains('lv-grip'))return;
+      const [,y]=point(e),from=Number(e.target.dataset.slot);
       const top=3+3.5*from*Math.sin(angle);
-      if(!from||Math.abs(x)>23.5||y>top+4.7||y<top-(loads[from]?5+loads[from].length*1.28:1.6))return;
       drag={id:e.pointerId,from,to:from,base:loads,x:e.clientX,moved:false,tap:y>=top-1.6};
       stage.setPointerCapture(e.pointerId);
     };
@@ -186,9 +198,11 @@ const LeverPlay=(()=>{
     get('new').onclick=()=>{get('why').open=false;selected=10;commit(Object.fromEntries(Object.entries(tasks[challenge++%tasks.length]).map(([d,m])=>[d,[m]])))};
     try{model=window.makeLever3D?.(canvas,fallback)}catch{}
     if(!model)fallback();
+    const watch=new IntersectionObserver(entries=>{inFrame=entries.at(-1).isIntersecting});
+    watch.observe(stage);
     const monitor=new ResizeObserver(draw);monitor.observe(stage);
     render(false,true);
-    return {redraw:draw,dispose(){monitor.disconnect();cancelAnimationFrame(animation);model?.dispose()}};
+    return {redraw:draw,dispose(){watch.disconnect();monitor.disconnect();cancelAnimationFrame(animation);model?.dispose()}};
   }
   return {mount};
 })();

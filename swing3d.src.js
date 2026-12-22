@@ -1,13 +1,14 @@
-import "./bench3d.src.js";
+import {acquire} from "./bench3d.src.js";
 import "./spring3d.src.js";
 import "./lever3d.src.js";
 import * as T from 'three';
 
 // World units are centimetres. Each arm turns about its own fixed suspension point.
 window.makeSwing3D = function(canvas, edit, fail, dial) {
-  const gl = canvas.getContext('webgl2',{alpha:true,antialias:true});
-  if(!gl) return null;
-  const renderer = new T.WebGLRenderer({canvas,context:gl,alpha:true,antialias:true});
+  const lease=acquire(canvas);
+  if(!lease)return null;
+  const {renderer}=lease;
+  canvas=lease.canvas;
   const scene = new T.Scene(), camera = new T.OrthographicCamera(-100,100,70,-70,1,1000);
   const up = new T.Vector3(0,1,0);
   const resources = new Set();
@@ -140,6 +141,6 @@ window.makeSwing3D = function(canvas, edit, fail, dial) {
     disposed=true;observer.disconnect();
     canvas.removeEventListener('webglcontextlost',fail);
     for(const r of resources)r.dispose();
-    renderer.dispose();renderer.forceContextLoss();
+    lease.release();
   }};
 };

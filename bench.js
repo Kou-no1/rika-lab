@@ -650,6 +650,7 @@ const LabBench={
     });
     while(handles.children.length>targets.length)handles.lastChild.remove();
   }
+  let inFrame=true;
   function draw(){
     if(!stage.clientWidth)return;
     items=[];labels=[];
@@ -756,7 +757,7 @@ const LabBench={
     logs[id].unshift(row+'（予想 '+prediction+'）'+(id==='conduction'?' 左から'+fmt(probe*c.length/100)+'cm':'')+' → '+answer+(isMore(id)?extra:''));logs[id].length=Math.min(6,logs[id].length);history();
     const start=performance.now();
     function animate(now){
-      progress=reduced||!scenes39[id]&&!['buoyancy','sound','dissolution','density','filtration','recrystal'].includes(id)?1:clip((now-start)/(id==='sound'?3200:scenes39[id]?1250:700),0,1);
+      progress=!inFrame||reduced||!scenes39[id]&&!['buoyancy','sound','dissolution','density','filtration','recrystal'].includes(id)?1:clip((now-start)/(id==='sound'?3200:scenes39[id]?1250:700),0,1);
       draw();if(progress<1)frame=requestAnimationFrame(animate);
     }
     animate(start);
@@ -871,7 +872,13 @@ const LabBench={
   pin.onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();reset(true)}};
   root.querySelectorAll('[data-lab3]').forEach(b=>b.onclick=()=>select(b.dataset.lab3));
   group('labs');
+  const watch=new IntersectionObserver(entries=>{
+    inFrame=entries.at(-1).isIntersecting;
+    if(!inFrame){cancelAnimationFrame(frame);if(shown)progress=1}
+    else draw();
+  });
+  watch.observe(stage);
   const observer=new ResizeObserver(draw);observer.observe(stage);
-  return {group,stop,redraw:draw,dispose(){stop();observer.disconnect();cancelAnimationFrame(frame);model?.dispose()}};
+  return {group,stop,redraw:draw,dispose(){watch.disconnect();stop();observer.disconnect();cancelAnimationFrame(frame);model?.dispose()}};
  }
 };

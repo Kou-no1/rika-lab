@@ -28,6 +28,7 @@ const SpringPlay={
     <details><summary>おとなの方へ</summary>ものさしの0はおもりを外したときのばねの下端です。やわらかい順に20、40、80 N/m。動きは静止位置への移り変わりを表します。${core.experiments.spring.advanced} ${core.experiments.spring.assumption}</details>`;
   let mass=m.values[2],stiffness=k.values[0],value=0,frame,model,attached=false;
   const pin=get('pin'),canvas=get('canvas'),stage=get('stage'),records=[];
+  let inFrame=true;
   function draw(){
     if(model)return model.draw(value,attached?mass:0);
     if(!stage.clientHeight)return;
@@ -37,7 +38,7 @@ const SpringPlay={
     get('flat').innerHTML=`<path d="M-6 12V-11H0" stroke="#bcdeea" stroke-width=".4" fill="none"/><polyline points="${pts.join(' ')}" stroke="white" fill="none" stroke-width=".25"/><path d="M-2 ${value-1}v1.6" stroke="white" stroke-width=".15"/><rect x="-3.2" y="${value-1.08}" width="5" height=".16" fill="#ffcb4a"/>${attached?`<rect x="-3.5" y="${value+.4}" width="3" height="${.7+mass/200}" rx=".25" fill="${LabWeights.color(mass)}"/>`:''}`;
   }
   function fallback(){
-    canvas.hidden=true;get('flat').hidden=false;get('kind').textContent='2D';
+    canvas.hidden=true;get('flat').removeAttribute('hidden');get('kind').textContent='2D';
     model?.dispose();model=null;draw();
   }
   function reset(selected=false){
@@ -66,7 +67,7 @@ const SpringPlay={
     const result=core.calculate('spring',{mass,stiffness});
     const start=performance.now();
     function step(now){
-      const t=reduced?1:Math.min(1,Math.max(0,(now-start)/700));
+      const t=!inFrame||reduced?1:Math.min(1,Math.max(0,(now-start)/700));
       value=result.value*(1-(1-t)**3);draw();
       if(t<1){frame=requestAnimationFrame(step);return}
       const cm=Number(result.value.toFixed(3));
@@ -82,8 +83,10 @@ const SpringPlay={
   };
   try{model=window.makeSpring3D?.(canvas,fallback)}catch{}
   if(!model)fallback();
+  const watch=new IntersectionObserver(entries=>{inFrame=entries.at(-1).isIntersecting});
+  watch.observe(stage);
   const observer=new ResizeObserver(draw);observer.observe(stage);
   reset();
-  return {redraw:draw,dispose(){cancelAnimationFrame(frame);observer.disconnect();model?.dispose()}};
+  return {redraw:draw,dispose(){watch.disconnect();cancelAnimationFrame(frame);observer.disconnect();model?.dispose()}};
  }
 };

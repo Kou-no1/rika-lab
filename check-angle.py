@@ -32,7 +32,7 @@ with sync_playwright() as pw:
  assert not p.is_visible('#sw-result')
  p.fill('#sw-answer1','1.29')
  click('check')
- assert p.is_visible('#sw-result')
+ assert p.is_visible('#sw-result'),(p.inner_text('#sw-math'),p.inner_text('#sw-status'),errors)
  assert p.inner_text('#sw-sec0')=='1.27秒'
  assert p.inner_text('#sw-sec1')=='1.29秒'
  click('mode')

@@ -217,7 +217,9 @@ const LabSwing = (() => {
       const box = get('run').getBoundingClientRect();
       if (box.bottom>0 && box.top<innerHeight) get('result').scrollIntoView({block:'nearest'});
     };
+    let inView=true;
     function tick(now) {
+      if(!inView||get('pane').hidden)return;
       const elapsed = (now-origin)/1000;
       let done = true;
       [base,trial].forEach((c,i)=>{
@@ -279,6 +281,7 @@ const LabSwing = (() => {
     get('run').onclick = () => {
       if (running) {paused=reduced;update();return}
       if(zoomed)zoom(false);
+      if(!inView)scene.scrollIntoView({block:'center',behavior:'instant'});
       update(true);
       lock(true);
       paused = false;
@@ -313,6 +316,21 @@ const LabSwing = (() => {
         show3d(true);
       }
     }catch(e){fallback()}
+    const scene=root.querySelector('.sw-scene');
+    const watch=new IntersectionObserver(entries=>{
+      const current=entries.at(-1).isIntersecting&&!get('pane').hidden;
+      if(current===inView)return;
+      inView=current;
+      cancelAnimationFrame(frame);
+      if(!current&&running){
+        paused=reduced;update();
+        get('status').textContent='計測を止めたよ。はかり直そう';
+      }else if(current){
+        if(visible)model.resize();
+        if(!paused)restart();else tick(origin);
+      }
+    });
+    watch.observe(scene);
     let beam,spring,bench;
     const benchTabs=['labs','morelab','matter','forces','weather','thermal','chemistry'];
     function switchLab(tab){
@@ -342,7 +360,7 @@ const LabSwing = (() => {
       }
     }
     for(const tab of ['tab','lever','spring',...benchTabs])get(tab).onclick=()=>switchLab(tab);
-    return () => {cancelAnimationFrame(frame);model?.dispose();beam?.dispose();spring?.dispose();bench?.dispose()};
+    return () => {watch.disconnect();cancelAnimationFrame(frame);model?.dispose();beam?.dispose();spring?.dispose();bench?.dispose()};
   }
   return {mount};
 })();

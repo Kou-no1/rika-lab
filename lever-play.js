@@ -41,6 +41,7 @@ const LeverPlay=(()=>{
       canvas.hidden=true;get('flat').hidden=false;get('kind').textContent='2D';
       model?.dispose();model=null;draw();
     }
+    let inFrame=true;
     function draw(){
       if(!stage.clientWidth)return;
       const auto=Object.values(loads).some(list=>list.length>=8);
@@ -87,7 +88,7 @@ const LeverPlay=(()=>{
       const show=!held&&(free||revealed);
       const target=show?sign*.16:0;
       get('why').hidden=!show;
-      if(!show)get('why').open=false;
+      if(!show&&!held)get('why').open=false;
       get('free').setAttribute('aria-pressed',String(free));
       get('choices').hidden=get('run').hidden=free;
       get('run').disabled=!prediction||!Object.keys(loads).length||revealed;
@@ -96,10 +97,10 @@ const LeverPlay=(()=>{
       get('state').classList.toggle('lv-balanced',show&&!sign&&totals[0]>0);
       get('products').innerHTML=!show?'手をはなして確かめよう':terms.map((t,i)=>`<div>${i?'右':'左'}　${t.join(' ＋ ')||'0'} ＝ <b>${totals[i]}</b></div>`).join('');
       toolbar();
-      if(immediate||!show||reduced||target===angle){angle=target;draw();return}
+      if(!inFrame||immediate||!show||reduced||target===angle){angle=target;draw();return}
       const initialAngle=angle,start=performance.now();
       function animate(now){
-        const t=Math.min(1,Math.max(0,(now-start)/420));
+        const t=!inFrame?1:Math.min(1,Math.max(0,(now-start)/420));
         angle=initialAngle+(target-initialAngle)*(.5-.5*Math.cos(t*Math.PI));
         draw();if(t<1)animation=requestAnimationFrame(animate);
       }
@@ -186,9 +187,11 @@ const LeverPlay=(()=>{
     get('new').onclick=()=>{get('why').open=false;selected=10;commit(Object.fromEntries(Object.entries(tasks[challenge++%tasks.length]).map(([d,m])=>[d,[m]])))};
     try{model=window.makeLever3D?.(canvas,fallback)}catch{}
     if(!model)fallback();
+    const watch=new IntersectionObserver(entries=>{inFrame=entries.at(-1).isIntersecting});
+    watch.observe(stage);
     const monitor=new ResizeObserver(draw);monitor.observe(stage);
     render(false,true);
-    return {redraw:draw,dispose(){monitor.disconnect();cancelAnimationFrame(animation);model?.dispose()}};
+    return {redraw:draw,dispose(){watch.disconnect();monitor.disconnect();cancelAnimationFrame(animation);model?.dispose()}};
   }
   return {mount};
 })();

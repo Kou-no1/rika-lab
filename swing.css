@@ -81,7 +81,7 @@
 #swing .sw-tabs button{padding:8px 4px;font-size:clamp(14px,2vw,18px)}
 #sw-math{padding:12px;background:#eff8f7;border-radius:14px;margin:10px 0;color:#153f57}
 #swing .sw-division{display:flex;flex-wrap:wrap;align-items:center;gap:4px;font-size:clamp(13px,1.4vw,17px)}
-#swing .sw-division input{width:5em;padding:5px;border:2px solid #21676e;border-radius:10px;font:inherit;text-align:center;height:48px;background:white;color:#143c50}
+#swing .sw-division input{width:5em;padding:5px;border:2px solid #21676e;border-radius:10px;font:inherit;font-family:Arial,sans-serif;text-align:center;height:48px;background:white;color:#143c50}
 #swing .sw-division input[aria-invalid=true]{border-color:#a43e00}
 #sw-feedback{margin:8px 0}
 #swing #sw-check{background:#00695f;color:white;width:100%}

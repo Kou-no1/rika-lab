@@ -40,23 +40,26 @@ const SpringPlay={
     canvas.hidden=true;get('flat').hidden=false;get('kind').textContent='2D';
     model?.dispose();model=null;draw();
   }
-  function reset(){
+  function reset(selected=false){
     cancelAnimationFrame(frame);value=0;attached=false;
-    get('result').textContent='';get('run').disabled=false;
+    get('result').textContent='';get('run').disabled=selected!==true;
     get('marker').style.top=(12+Number(pin.value))*100/26+'%';
-    get('value').textContent=pin.value+' cm';
+    get('value').textContent=selected===true?pin.value+' cm':'予想を動かそう';
+    pin.setAttribute('aria-valuetext',get('value').textContent);
     root.querySelectorAll('[data-sp-m]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.spM===mass)));
     root.querySelectorAll('[data-sp-k]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.spK===stiffness)));
     draw();
   }
-  get('reset').onclick=pin.oninput=reset;
+  get('reset').onclick=()=>reset();
+  pin.oninput=pin.onpointerup=()=>reset(true);
+  pin.onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();reset(true)}};
   root.querySelectorAll('[data-sp-m]').forEach(b=>b.onclick=()=>{mass=+b.dataset.spM;reset()});
   root.querySelectorAll('[data-sp-k]').forEach(b=>b.onclick=()=>{stiffness=+b.dataset.spK;reset()});
   function drag(e){
     const r=stage.getBoundingClientRect();
-    pin.value=Math.max(0,Math.min(10,(e.clientY-r.top)/r.height*26-12)).toFixed(1);reset();
+    pin.value=Math.max(0,Math.min(10,(e.clientY-r.top)/r.height*26-12)).toFixed(1);reset(true);
   }
-  stage.onpointerdown=e=>{stage.setPointerCapture(e.pointerId);drag(e)};
+  stage.onpointerdown=e=>{if(e.target!==get('marker'))return;stage.setPointerCapture(e.pointerId);drag(e)};
   stage.onpointermove=e=>{if(stage.hasPointerCapture(e.pointerId))drag(e)};
   get('run').onclick=()=>{
     attached=true;get('run').disabled=true;
@@ -68,8 +71,9 @@ const SpringPlay={
       if(t<1){frame=requestAnimationFrame(step);return}
       const cm=Number(result.value.toFixed(3));
       get('result').textContent='のび '+cm+' cm　全体の長さ '+Number(result.length.toFixed(3))+' cm';
+      get('result').textContent+='　予想との差 '+Number(Math.abs(cm-pin.value).toFixed(3))+' cm';
       record('spring',{mass,stiffness},pin.value+' cm',get('result').textContent);
-      records.unshift(mass+' g ／ '+stiffness+' N/m　→ '+cm+' cm');
+      records.unshift(mass+' g ／ '+stiffness+' N/m　予想 '+pin.value+' cm → '+cm+' cm');
       get('history').hidden=false;
       get('log').innerHTML=records.slice(0,8).join('<br>');
       records.length=Math.min(records.length,8);

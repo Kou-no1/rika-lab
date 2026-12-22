@@ -3,8 +3,9 @@ const LeverPlay=(()=>{
     const get=id=>root.querySelector('#lv-'+id);
     const {slots,leverMasses:masses,color,evaluate,move}=LabWeights;
     const name=d=>(d<0?'左':'右')+Math.abs(d);
-    const initial=()=>({'-5':[100],'-2':[200],4:[150],6:[50]});
+    const initial=()=>({'-5':[100],'-2':[200],4:[150],6:[50,10]});
     const tasks=[{'-3':100,4:50},{'-5':50,'-1':50,2:100},{'-6':100,'-2':50,3:150,1:50},{'-4':200,'-1':50,6:100,2:150}];
+    let prediction='',free=false,revealed=false;
     let loads=initial(),selected=10,undo=[],challenge=0;
     root.innerHTML=`
       <section aria-label="てこの仮想実験">
@@ -26,9 +27,10 @@ const LeverPlay=(()=>{
           <div class="lv-tools"><button id="lv-remove">はずす</button><button id="lv-undo">1つ戻す</button><button id="lv-clear">全部はずす</button></div>
           <b>② <span id="lv-action"></span></b>
           ${[-1,1].map(s=>`<div class="lv-key">${s===-1?'左　← 外がわ　　　支点 →':'右　← 支点　　　外がわ →'}</div><div class="lv-row">${slots.filter(d=>d*s>0).map(d=>`<button data-hole="${d}"><b>${Math.abs(d)}</b><small></small></button>`).join('')}</div>`).join('')}
-          <div class="bx-choices">${['左が下がる','つり合う','右が下がる'].map(t=>`<button data-lv-guess="${t}">${t}</button>`).join('')}</div>
+          <button id="lv-free" aria-pressed="false">自由に動かす</button>
+          <div id="lv-choices" class="bx-choices">${['左が下がる','つり合う','右が下がる'].map(t=>`<button data-lv-guess="${t}">${t}</button>`).join('')}</div>
           <button id="lv-run" disabled>手をはなす</button>
-          <button id="lv-new">次の組み合わせに挑戦</button>
+          <p id="lv-feedback" role="status"></p><button id="lv-new">次の組み合わせに挑戦</button>
         </div>
       </section>
       <div class="sw-bottom"><button id="lv-formal">左右1か所ずつの実験へ</button></div>
@@ -82,12 +84,19 @@ const LeverPlay=(()=>{
     function render(held=false,immediate=false){
       cancelAnimationFrame(animation);
       const {totals,terms,sign}=evaluate(loads);
-      const target=held?0:sign*.16;
-      get('state').textContent=held?name(drag.to)+' にかける':!Object.keys(loads).length?'おもりをかけよう':!sign?'つり合った！':sign>0?'左が下がる':'右が下がる';
-      get('state').classList.toggle('lv-balanced',!held&&!sign&&totals[0]>0);
-      get('products').innerHTML=held?'手をはなして確かめよう':terms.map((t,i)=>`<div>${i?'右':'左'}　${t.join(' ＋ ')||'0'} ＝ <b>${totals[i]}</b></div>`).join('');
+      const show=!held&&(free||revealed);
+      const target=show?sign*.16:0;
+      get('why').hidden=!show;
+      if(!show)get('why').open=false;
+      get('free').setAttribute('aria-pressed',String(free));
+      get('choices').hidden=get('run').hidden=free;
+      get('run').disabled=!prediction||!Object.keys(loads).length||revealed;
+      root.querySelectorAll('[data-lv-guess]').forEach(b=>b.setAttribute('aria-pressed',String(prediction===b.dataset.lvGuess)));
+      get('state').textContent=held?name(drag.to)+' にかける':!show?(prediction?'予想　'+prediction:'予想を選ぼう'):!Object.keys(loads).length?'おもりをかけよう':!sign?'つり合った！':sign>0?'左が下がる':'右が下がる';
+      get('state').classList.toggle('lv-balanced',show&&!sign&&totals[0]>0);
+      get('products').innerHTML=!show?'手をはなして確かめよう':terms.map((t,i)=>`<div>${i?'右':'左'}　${t.join(' ＋ ')||'0'} ＝ <b>${totals[i]}</b></div>`).join('');
       toolbar();
-      if(immediate||held||reduced||target===angle){angle=target;draw();return}
+      if(immediate||!show||reduced||target===angle){angle=target;draw();return}
       const initialAngle=angle,start=performance.now();
       function animate(now){
         const t=Math.min(1,Math.max(0,(now-start)/420));
@@ -99,7 +108,7 @@ const LeverPlay=(()=>{
     function commit(next){
       if(slots.some(d=>loads[d]!==next[d])){
         undo.push(loads);if(undo.length>40)undo.shift();
-        loads=next;
+        loads=next;clearTrial();
       }
       render();
     }
@@ -146,20 +155,30 @@ const LeverPlay=(()=>{
     stage.onpointerup=stage.onpointercancel=stage.onlostpointercapture=release;
     root.querySelectorAll('[data-hole]').forEach(b=>b.onclick=()=>apply(Number(b.dataset.hole)));
     root.querySelectorAll('[data-mass]').forEach(b=>b.onclick=()=>{selected=Number(b.dataset.mass);toolbar()});
-    let prediction='';
+    function clearTrial(){
+      prediction='';revealed=false;get('feedback').textContent='';
+    }
+    get('free').onclick=()=>{
+      free=!free;clearTrial();
+      get('free').textContent=free?'予想して試す':'自由に動かす';
+      render(false,true);
+    };
     root.querySelectorAll('[data-lv-guess]').forEach(b=>b.onclick=()=>{
-      prediction=b.dataset.lvGuess;
+      clearTrial();prediction=b.dataset.lvGuess;render(false,true);
       root.querySelectorAll('[data-lv-guess]').forEach(el=>el.setAttribute('aria-pressed',String(el===b)));
       get('run').disabled=!Object.keys(loads).length;
     });
     get('run').onclick=()=>{
-      if(!prediction||drag||!Object.keys(loads).length)return;
+      if(free||revealed||!prediction||drag||!Object.keys(loads).length)return;
+      revealed=true;
       render();
+      const right=prediction===get('state').textContent||prediction==='つり合う'&&!evaluate(loads).sign;
+      get('feedback').textContent='予想　'+prediction+'　'+(right?'予想どおり':'予想とちがった');
       record('lever',{loads},prediction,get('state').textContent);
       get('run').disabled=true;
     };
     get('remove').onclick=()=>{selected=0;toolbar()};
-    get('undo').onclick=()=>{if(undo.length){loads=undo.pop();render()}};
+    get('undo').onclick=()=>{if(undo.length){loads=undo.pop();clearTrial();render()}};
     get('clear').onclick=()=>{selected=selected||10;commit({})};
     get('formal').onclick=()=>formal(core.defaults('lever'));
     get('zoom').onclick=()=>{wide=!wide;draw()};

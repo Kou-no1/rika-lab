@@ -161,3 +161,14 @@
 #swing #bx-fields :is([data-bx=surface][data-val^="0."],[data-bx=sample],[data-bx=wire],[data-bx=scope],[data-bx=process]){flex-basis:90px;overflow-wrap:anywhere}
 @media(max-width:720px){#swing .sw-tabs{grid-template-columns:repeat(3,minmax(0,1fr))}#swing .sw-tabs button:last-child{grid-column:span 3}}
 @media(max-width:480px){#swing .sw-tabs,#swing .bx-tabs.four{grid-template-columns:repeat(2,minmax(0,1fr))}#swing .sw-tabs button:last-child{grid-column:auto}}
+#bx-stage,#sp-stage{touch-action:pan-y;cursor:auto;overflow:hidden}
+.bx-grip{position:absolute;touch-action:none;cursor:grab;outline:1px dashed #ffffff91;outline-offset:-2px}
+.bx-grip:active{cursor:grabbing}
+#sp-marker{touch-action:none;cursor:ns-resize;height:48px;transform:translateY(-50%);border:0;line-height:24px;background:linear-gradient(transparent 23px,#94f4d9 23px 25px,transparent 25px)}
+#swing #bx-colors{display:grid;grid-template-columns:repeat(2,1fr)}
+#swing #lv-run{background:#00695f;color:white}
+#swing #lv-choices button{min-width:0}
+#swing #lv-feedback{font-weight:700}
+#swing button:disabled{opacity:.55;cursor:not-allowed}
+#bench-notes{overflow-wrap:anywhere}
+@media(max-width:720px){#sw-model{touch-action:pan-y}}

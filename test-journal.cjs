@@ -39,3 +39,16 @@ test('only newest 300 records kept',()=>{
  for(let i=0;i<303;i++)state=J.add(C,state,'echo',C.defaults('echo'),String(i),'test');
  assert.equal(state.records.length,300);assert.equal(state.records.at(-1).prediction,'3');
 });
+test('v0.39 virtual backup, settings and observations survive bench saves',()=>{
+ const A=require('./actual-core'),m=C.experiments.lever.missions[0],date='2026-12-07T00:00:00Z';
+ const legacy=C.normalizeSave({...C.empty(),settings:{level:'advanced',contrast:true,reduceMotion:true},
+  history:[{id:'r',date,modelVersion:C.MODEL,experimentId:'lever',target:m.target,baseline:m.baseline,
+   conditions:{...m.baseline,rightDistance:20},prediction:2,conclusion:'実験結果',missionId:m.id}]});
+ const actual=A.normalize({...A.empty(),records:[A.snapshot(A.blank('lever'),'obs',date)]});
+ const map=new Map([[C.KEY,JSON.stringify(legacy)],[A.KEY,JSON.stringify(actual)]]);
+ const j=J.open(C,{getItem:k=>map.get(k)??null,setItem:(k,v)=>map.set(k,v)},assert.fail);
+ j.save('pendulum',{length:40,angle:60,mass:100},'1秒','1.4秒');
+ assert.deepEqual(C.normalizeSave(JSON.parse(map.get(C.KEY))),legacy);
+ assert.deepEqual(A.normalize(JSON.parse(map.get(A.KEY))),actual);
+ assert.equal(legacy.history.length,1);assert.equal(actual.records.length,1);
+});

@@ -23,17 +23,19 @@ with sync_playwright() as pw:
   assert p.get_attribute('[data-val="15"]','aria-pressed')=='true'
   drag(6,1,12,0)
   assert abs(float(p.input_value('#bx-pin'))-24)<.3
-  p.click('#bx-run')
+  p.locator('#bx-pin').press('Enter');p.click('#bx-run')
   assert '30 cm' in p.inner_text('#bx-result')
   drag(-7.5,3,-15,3)
+  p.locator('#bx-pin').press('Enter');p.click('#bx-run')
   assert '15 cm' in p.inner_text('#bx-result')
   p.click('[data-lab3=rgb]')
   for x,y in [(-11,4),(11,4),(0,-9)]:drag(x,y,0,0)
-  p.click('#bx-run')
+  p.click('#bx-colors button:last-child');p.click('#bx-run')
   assert '白' in p.inner_text('#bx-result')
   for i in range(8):
    for bit,name in enumerate(['red','green','blue']):
     p.click('[data-bx="%s"][data-val="%s"]'%(name,i>>bit&1))
+   p.click("#bx-colors button:first-child");p.click("#bx-run")
    im=Image.open(BytesIO(p.locator('#bx-stage').screenshot())).convert('RGB')
    pixel=im.getpixel((im.width//2,im.height//2))
    assert all(abs(pixel[j]-255*(i>>j&1))<8 for j in range(3)),(i,pixel)

@@ -13,14 +13,17 @@ with sync_playwright() as pw:
  p.set_default_timeout(24000)
  def click(key):p.locator('#sw-'+key).click()
  click('pause')
+ if not p.is_disabled('#sw-pin'):p.locator('#sw-pin').press('Enter')
  click('run')
  assert p.locator('#sw-value').is_disabled()
+ if not p.is_disabled('#sw-pin'):p.locator('#sw-pin').press('Enter')
  click('run')
  assert p.locator('#sw-value').is_enabled()
  p.locator('#sw-value').press('ArrowLeft')
  assert '60 cm' in p.inner_text('#sw-size1')
  p.locator('#sw-pin').press('ArrowRight')
  assert p.inner_text('#sw-guess')=='1.30秒'
+ if not p.is_disabled('#sw-pin'):p.locator('#sw-pin').press('Enter')
  click('run')
  p.wait_for_selector('#sw-math')
  assert not p.is_visible('#sw-result')
@@ -37,6 +40,7 @@ with sync_playwright() as pw:
  assert p.inner_text('#sw-sec0')=='1.27秒'
  assert p.inner_text('#sw-count1')=='10 / 10往復'
  click('mass')
+ if not p.is_disabled('#sw-pin'):p.locator('#sw-pin').press('Enter')
  click('run')
  p.wait_for_selector('#sw-math')
  assert not p.is_visible('#sw-result')
@@ -59,6 +63,7 @@ with sync_playwright() as pw:
  p.emulate_media(reduced_motion='reduce')
  p.reload()
  assert not p.locator('#sw-pause').is_visible()
+ if not p.is_disabled('#sw-pin'):p.locator('#sw-pin').press('Enter')
  click('run')
  p.click('#notebook')
  assert not p.locator('#swing').count()

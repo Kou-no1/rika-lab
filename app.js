@@ -77,11 +77,15 @@ function benchNotes(){
 function notes(focus){render(`${back()}<div class="section-head"><div><span class="eyebrow">RESEARCH NOTEBOOK</span><h1>研究ノート</h1></div></div>${noteTabs(false)}<div class="panel stack"><p>実験の結果はこの端末に保存されます。個人情報は入力しないでください。</p><div class="actions-row no-print">${button('JSONバックアップ','export','secondary')}${button('JSONから復元','import')}${button('印刷 / PDF','print')}</div><input id="file" type="file" accept="application/json,.json" hidden>${storageError?`<p role="alert" class="notice">${esc(storageError)}</p>`:''}${benchNotes()}${data.history.length?data.history.map(r=>{let e=C.experiments[r.experimentId],a=C.calculate(e.id,r.baseline),b=C.calculate(e.id,r.conditions),t=e.variables.find(v=>v.id===r.target);return `<article class="record"><div class="label-row"><span class="tag">${e.name}</span><span class="muted">${esc(new Date(r.date).toLocaleString('ja-JP'))}</span></div><h3>${t.name}の比較</h3><p>予想：${e.predictions[r.prediction]} ／ 結果：${e.predictions[C.comparison(e.id,r.target,r.baseline,r.conditions).trend]}</p><p class="muted">基準：${esc(condText(e.id,r.baseline))}<br>変更後：${esc(condText(e.id,r.conditions))}</p><p>モデル結果：${esc(resultText(e.id,a))} → ${esc(resultText(e.id,b))}</p><p>考察：${r.conclusion?esc(r.conclusion):'未入力'}</p></article>`}).join(''):'<div class="callout">条件を比べる実験の記録はまだありません。</div>'}</div>`,focus);on('back',()=>nav('home'));on('actual-tab',()=>nav('actual-notes'));bind('[data-delete-bench]',el=>{
  if(!confirm('この実験台の記録を消しますか？'))return;
  try{journal.remove(el.dataset.deleteBench);show(false)}catch(e){toast(e.message)}
-});on('export',()=>{let url=URL.createObjectURL(new Blob([JSON.stringify({...data,bench:journal.state},null,2)],{type:'application/json'}));let a=document.createElement('a');a.href=url;a.download='manabitane-science-lab-backup.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)});on('import',()=>$('file').click());$('file').onchange=async()=>{let f=$('file').files?.[0];if(!f)return;try{if(f.size>5e6)throw Error('ファイルが大きすぎます');
+});on('export',()=>{let url=URL.createObjectURL(new Blob([JSON.stringify({...data,...journal.backup()},null,2)],{type:'application/json'}));let a=document.createElement('a');a.href=url;a.download='manabitane-science-lab-backup.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)});on('import',()=>$('file').click());$('file').onchange=async()=>{let f=$('file').files?.[0];if(!f)return;try{if(f.size>5e6)throw Error('ファイルが大きすぎます');
 const obj=JSON.parse(await f.text()),restored=C.normalizeSave(obj);
-const next=Object.hasOwn(obj,'bench')?BenchLog.normalize(C,obj.bench):null;
-if(storageError||next&&journal.error)throw Error(storageError||journal.error);
-if(!confirm(`条件を比べる記録を${data.history.length}件から${restored.history.length}件に置き換えますか？${next?"実験台の記録も"+next.records.length+"件に置き換えます。":"実験台の記録はそのままです。"}先に必要なバックアップを保存してください。`))return;const previous=journal.state;
+if(storageError)throw Error(storageError);
+const next=journal.prepareRestore(obj);
+const notice=!next?'実験台の記録はそのままです。':Object.hasOwn(obj,'benchAdded')
+  ?'実験台の記録は重複を除いて追加し、新しい順に最大300件を残します。復元後は'+next.records.length+'件です。'
+  :'実験台の記録も'+next.records.length+'件に置き換えます。';
+if(!confirm(`条件を比べる記録を${data.history.length}件から${restored.history.length}件に置き換えますか？${notice}先に必要なバックアップを保存してください。`))return;
+const previous=journal.state;
 if(next)journal.replace(next);
 try{localStorage.setItem(C.KEY,JSON.stringify(restored))}catch(err){if(next)journal.replace(previous);throw err}
 data=restored;const ok=true;show(false);toast(ok?'バックアップを復元しました。':'読み込みましたが自動保存は停止中です。')}catch(e){toast('復元できません：'+e.message)}finally{if($('file'))$('file').value=''}};on('print',()=>window.print())}

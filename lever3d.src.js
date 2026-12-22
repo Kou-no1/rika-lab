@@ -1,8 +1,10 @@
+import {acquire} from "./bench3d.src.js";
 import * as T from 'three';
 window.makeLever3D=function(canvas,fail){
-  const gl=canvas.getContext('webgl2',{alpha:true,antialias:true});
-  if(!gl)return null;
-  const renderer=new T.WebGLRenderer({canvas,context:gl,alpha:true,antialias:true});
+  const lease=acquire(canvas);
+  if(!lease)return null;
+  const {renderer}=lease;
+  canvas=lease.canvas;
   const scene=new T.Scene(),cam=new T.OrthographicCamera(-25,25,14,-14,1,300);
   cam.position.set(0,12,100);cam.lookAt(0,0,0);
   const steel=0xb6cbd8,navy=0x203249,cream=0xfff4cd;
@@ -66,6 +68,6 @@ window.makeLever3D=function(canvas,fail){
   return {draw,dispose(){
     canvas.removeEventListener('webglcontextlost',fail);
     scene.traverse(o=>{if(o.isMesh){o.geometry.dispose();o.material.dispose()}});
-    renderer.dispose();renderer.forceContextLoss();
+    lease.release();
   }};
 };

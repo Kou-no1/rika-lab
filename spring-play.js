@@ -28,6 +28,7 @@ const SpringPlay={
     <details><summary>おとなの方へ</summary>ものさしの0はおもりを外したときのばねの下端です。やわらかい順に20、40、80 N/m。動きは静止位置への移り変わりを表します。${core.experiments.spring.advanced} ${core.experiments.spring.assumption}</details>`;
   let mass=m.values[2],stiffness=k.values[0],value=0,frame,model,attached=false;
   const pin=get('pin'),canvas=get('canvas'),stage=get('stage'),records=[];
+  let inFrame=true;
   function draw(){
     if(model)return model.draw(value,attached?mass:0);
     if(!stage.clientHeight)return;
@@ -37,39 +38,43 @@ const SpringPlay={
     get('flat').innerHTML=`<path d="M-6 12V-11H0" stroke="#bcdeea" stroke-width=".4" fill="none"/><polyline points="${pts.join(' ')}" stroke="white" fill="none" stroke-width=".25"/><path d="M-2 ${value-1}v1.6" stroke="white" stroke-width=".15"/><rect x="-3.2" y="${value-1.08}" width="5" height=".16" fill="#ffcb4a"/>${attached?`<rect x="-3.5" y="${value+.4}" width="3" height="${.7+mass/200}" rx=".25" fill="${LabWeights.color(mass)}"/>`:''}`;
   }
   function fallback(){
-    canvas.hidden=true;get('flat').hidden=false;get('kind').textContent='2D';
+    canvas.hidden=true;get('flat').removeAttribute('hidden');get('kind').textContent='2D';
     model?.dispose();model=null;draw();
   }
-  function reset(){
+  function reset(selected=false){
     cancelAnimationFrame(frame);value=0;attached=false;
-    get('result').textContent='';get('run').disabled=false;
+    get('result').textContent='';get('run').disabled=selected!==true;
     get('marker').style.top=(12+Number(pin.value))*100/26+'%';
-    get('value').textContent=pin.value+' cm';
+    get('value').textContent=selected===true?pin.value+' cm':'予想を動かそう';
+    pin.setAttribute('aria-valuetext',get('value').textContent);
     root.querySelectorAll('[data-sp-m]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.spM===mass)));
     root.querySelectorAll('[data-sp-k]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.spK===stiffness)));
     draw();
   }
-  get('reset').onclick=pin.oninput=reset;
+  get('reset').onclick=()=>reset();
+  pin.oninput=pin.onpointerup=()=>reset(true);
+  pin.onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();reset(true)}};
   root.querySelectorAll('[data-sp-m]').forEach(b=>b.onclick=()=>{mass=+b.dataset.spM;reset()});
   root.querySelectorAll('[data-sp-k]').forEach(b=>b.onclick=()=>{stiffness=+b.dataset.spK;reset()});
   function drag(e){
     const r=stage.getBoundingClientRect();
-    pin.value=Math.max(0,Math.min(10,(e.clientY-r.top)/r.height*26-12)).toFixed(1);reset();
+    pin.value=Math.max(0,Math.min(10,(e.clientY-r.top)/r.height*26-12)).toFixed(1);reset(true);
   }
-  stage.onpointerdown=e=>{stage.setPointerCapture(e.pointerId);drag(e)};
+  stage.onpointerdown=e=>{if(e.target!==get('marker'))return;stage.setPointerCapture(e.pointerId);drag(e)};
   stage.onpointermove=e=>{if(stage.hasPointerCapture(e.pointerId))drag(e)};
   get('run').onclick=()=>{
     attached=true;get('run').disabled=true;
     const result=core.calculate('spring',{mass,stiffness});
     const start=performance.now();
     function step(now){
-      const t=reduced?1:Math.min(1,Math.max(0,(now-start)/700));
+      const t=!inFrame||reduced?1:Math.min(1,Math.max(0,(now-start)/700));
       value=result.value*(1-(1-t)**3);draw();
       if(t<1){frame=requestAnimationFrame(step);return}
       const cm=Number(result.value.toFixed(3));
       get('result').textContent='のび '+cm+' cm　全体の長さ '+Number(result.length.toFixed(3))+' cm';
+      get('result').textContent+='　予想との差 '+Number(Math.abs(cm-pin.value).toFixed(3))+' cm';
       record('spring',{mass,stiffness},pin.value+' cm',get('result').textContent);
-      records.unshift(mass+' g ／ '+stiffness+' N/m　→ '+cm+' cm');
+      records.unshift(mass+' g ／ '+stiffness+' N/m　予想 '+pin.value+' cm → '+cm+' cm');
       get('history').hidden=false;
       get('log').innerHTML=records.slice(0,8).join('<br>');
       records.length=Math.min(records.length,8);
@@ -78,8 +83,10 @@ const SpringPlay={
   };
   try{model=window.makeSpring3D?.(canvas,fallback)}catch{}
   if(!model)fallback();
+  const watch=new IntersectionObserver(entries=>{inFrame=entries.at(-1).isIntersecting});
+  watch.observe(stage);
   const observer=new ResizeObserver(draw);observer.observe(stage);
   reset();
-  return {redraw:draw,dispose(){cancelAnimationFrame(frame);observer.disconnect();model?.dispose()}};
+  return {redraw:draw,dispose(){watch.disconnect();cancelAnimationFrame(frame);observer.disconnect();model?.dispose()}};
  }
 };

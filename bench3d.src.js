@@ -2,9 +2,10 @@ import * as T from 'three';
 
 // The camera looks straight at the measurement plane to avoid parallax.
 window.createBench=(canvas,lost)=>{
-  const context=canvas.getContext('webgl2',{antialias:true,alpha:true});
-  if(!context)return null;
-  const renderer=new T.WebGLRenderer({canvas,context,alpha:true,antialias:true});
+  const lease=acquire(canvas);
+  if(!lease)return null;
+  const {renderer}=lease;
+  canvas=lease.canvas;
   const scene=new T.Scene(),camera=new T.OrthographicCamera(-18,18,15,-15,1,150);
   camera.position.z=70;
   const light=new T.DirectionalLight(0xffffff,2.35);
@@ -41,6 +42,29 @@ window.createBench=(canvas,lost)=>{
   return {draw,dispose(){
     canvas.removeEventListener('webglcontextlost',lost);
     for(const item of new Set([...Object.values(shapes),...materials.values()]))item.dispose();
-    renderer.dispose();renderer.forceContextLoss();
+    lease.release();
   }};
 };
+
+// Share only the renderer and its canvas. Scenes and interaction closures are per mount.
+const pool=new Map();
+export function acquire(placeholder){
+  const key=placeholder.id;
+  if(!pool.has(key)){
+    const context=placeholder.getContext('webgl2',{alpha:true,antialias:true});
+    if(!context)return null;
+    const renderer=new T.WebGLRenderer({canvas:placeholder,context,alpha:true,antialias:true});
+    pool.set(key,renderer);
+    placeholder.addEventListener('webglcontextlost',()=>pool.set(key,null),{once:true});
+  }
+  const renderer=pool.get(key);
+  if(!renderer)return null;
+  const canvas=renderer.domElement;
+  if(canvas!==placeholder)placeholder.replaceWith(canvas);
+  return {renderer,canvas,release(){
+    canvas.onpointerdown=canvas.onpointermove=canvas.onlostpointercapture=null;
+    canvas.style.cursor='';
+    renderer.renderLists.dispose();
+    canvas.remove();
+  }};
+}

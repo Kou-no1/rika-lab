@@ -24,6 +24,11 @@ with sync_playwright() as pw:
    p.mouse.move(*point(x,y));p.mouse.down()
    p.mouse.move(*point(dest,0),steps=6);p.mouse.up()
    p.wait_for_timeout(550)
+  assert p.is_hidden('#lv-why') and p.is_disabled('#lv-run')
+  p.click('#lv-free')
+  assert p.inner_text('#lv-state')=='右が下がる'
+  p.click('#lv-remove');p.click('[data-hole="6"]');p.click('[data-mass="10"]')
+  p.wait_for_timeout(550)
   assert p.inner_text('#lv-state')=='つり合った！'
   p.click('#lv-why summary')
   assert p.inner_text('#lv-products').count('900')==2

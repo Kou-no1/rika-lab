@@ -10,7 +10,7 @@ with sync_playwright() as pw:
   p.goto(sys.argv[1])
   p.set_default_timeout(5000)
   p.click('#sw-lever')
-  p.click('#lv-clear')
+  p.click('#lv-free');p.click('#lv-clear')
   p.click('[data-mass="10"]')
   for i in range(12):p.click('[data-hole="-6"]')
   assert '120g' in p.inner_text('[data-hole="-6"]')
@@ -34,7 +34,7 @@ with sync_playwright() as pw:
    r=p.locator('#bx-stage').bounding_box()
    def point(a,b):return r['x']+r['width']*(.5+a/36),r['y']+r['height']*(.5-b/30)
    p.mouse.move(*point(x,y));p.mouse.down();p.mouse.move(*point(tx,ty),steps=4);p.mouse.up()
-   p.click('#bx-run')
+   p.locator('#bx-pin').press('Enter');p.click('#bx-run')
    assert expected in p.inner_text('#bx-result'),p.inner_text('#bx-result')
    for w in [320,390,768,1024,1280,390]:
     p.set_viewport_size({'width':w,'height':844})

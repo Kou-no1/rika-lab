@@ -22,7 +22,7 @@ with sync_playwright() as pw:
    p.click('[data-sp-k="%d"]'%k)
    for m in [50,100,150,200]:
     p.click('[data-sp-m="%d"]'%m)
-    p.click('#sp-run')
+    p.locator('#sp-pin').press('Enter');p.click('#sp-run')
     s=p.inner_text('#sp-result').split()
     assert abs(float(s[1])-m*.98/k)<.00051,s
     assert abs(float(s[4])-10-m*.98/k)<.00051,s

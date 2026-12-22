@@ -1,6 +1,6 @@
 const LabSwing = (() => {
   const goal = 10;
-  function mount(root, core, { playTone, stopTone, reduced, formal, leverFormal, real, resume, more, readBar, bindReading }) {
+  function mount(root, core, { record, playTone, stopTone, reduced, formal, leverFormal, real, resume, more, readBar, bindReading }) {
     const base = { ...core.defaults('pendulum'), length: 40 };
     const [length, mass] = core.experiments.pendulum.variables;
     const get = id => root.querySelector('#sw-' + id);
@@ -89,7 +89,7 @@ const LabSwing = (() => {
       <table><thead><tr><th>Bの長さ</th><th>重さ</th><th>片側</th><th>予想</th><th>10往復</th><th>1往復</th></tr></thead><tbody></tbody></table>
       <button id="sw-formal">今のBでくわしく試す</button></details>
       <div class="sw-bottom"><button id="sw-more">ほかの実験をさがす ↓</button><button id="sw-real">大人と実物で試す</button></div>
-      <details><summary>おとなの方へ</summary>小5「振り子の運動」。3Dは仮想実験です。支点からおもりの中心までの長さを支柱の目盛り（10 cmごと）で確認できます。球の色と大きさは重さを見分けるための表示です。計算では球の中心に質量が集まったものとし、空気抵抗や球の大きさの影響は含めません。長さは支点からおもりの中心まで。真下が0°。片側の角度を振れ幅と表示します。小さく振ると周期はほぼ一定で、大きく振ると長くなります。この画面では重力加速度9.8 m/s²、抵抗なしの単振り子のエネルギー積分から計算します。従来のくわしい実験は小角近似のため、丸めた結果が異なることがあります。 実物では摩擦や計時によるずれがあります。大人が糸の結び目を確認し、周りを空け、顔を離して小さく振ってください。10往復の時間を10で割って比べます。計測は10往復の時間を0.1秒単位に丸め、その表示値を10で割ります。</details></div>`;
+      <details><summary>おとなの方へ</summary>小5「振り子の運動」。授業では振れ幅を大きくしすぎず、実物は小さく振ってください。3Dは仮想実験です。支点からおもりの中心までの長さを支柱の目盛り（10 cmごと）で確認できます。球の色と大きさは重さを見分けるための表示です。計算では球の中心に質量が集まったものとし、空気抵抗や球の大きさの影響は含めません。長さは支点からおもりの中心まで。真下が0°。片側の角度を振れ幅と表示します。小さく振ると周期はほぼ一定で、大きく振ると長くなります。この画面では重力加速度9.8 m/s²、抵抗なしの単振り子のエネルギー積分から計算します。従来のくわしい実験は小角近似のため、丸めた結果が異なることがあります。 実物では摩擦や計時によるずれがあります。大人が糸の結び目を確認し、周りを空け、顔を離して小さく振ってください。10往復の時間を10で割って比べます。計測は10往復の時間を0.1秒単位に丸め、その表示値を10で割ります。</details></div>`;
 
     let model, visible=false;
     const angles=[10,10];
@@ -198,7 +198,7 @@ const LabSwing = (() => {
       get('feedback').textContent='どちらも正解！';
       get('check').hidden=true;
       const [a,b]=measured.map(t=>t/100);
-      const message = variable===amplitude?'大きく振ると少し長い！':b===a?'重さを変えても同じ！':b>a?'Bのほうがゆっくり！':'Bのほうがはやい！';
+      const message = variable===amplitude?(Math.abs(measured[1]-measured[0])<2?'ほとんど同じ！':'大きく振ると、少しだけ長い'):b===a?'重さを変えても同じ！':b>a?'Bのほうがゆっくり！':'Bのほうがはやい！';
       get('marker').style.left=(Number(pin.value)/2)+'%';
       get('diff').textContent='予想との差 '+Math.abs(b-pin.value/100).toFixed(2)+'秒';
       get('status').textContent = message+'　予想 '+get('guess').textContent;
@@ -209,6 +209,7 @@ const LabSwing = (() => {
         get('sec'+i).textContent = t.toFixed(2)+'秒';
         get('bar'+i).style.width = (t/2*100)+'%';
       });
+      record('pendulum',trial,get('guess').textContent,'A '+a.toFixed(2)+'秒 ／ B '+b.toFixed(2)+'秒（10往復 '+get('total1').textContent+'秒）');
       history.unshift([trial.length+' cm',trial.mass+' g',trial.angle+'°',get('guess').textContent,get('total1').textContent+'秒',b.toFixed(2)+'秒']);
       history.length = Math.min(history.length,10);
       get('log').querySelector('tbody').innerHTML = history.map(row=>'<tr>'+row.map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('');
@@ -216,7 +217,9 @@ const LabSwing = (() => {
       const box = get('run').getBoundingClientRect();
       if (box.bottom>0 && box.top<innerHeight) get('result').scrollIntoView({block:'nearest'});
     };
+    let inView=true;
     function tick(now) {
+      if(!inView||get('pane').hidden)return;
       const elapsed = (now-origin)/1000;
       let done = true;
       [base,trial].forEach((c,i)=>{
@@ -238,7 +241,11 @@ const LabSwing = (() => {
       get('pause').textContent = paused?'動かす':'止める';
       tick(origin);
     }
-    function update() {
+    function update(keep=false) {
+      if(!keep){
+        get('guess').textContent='予想を動かそう';
+        pin.setAttribute('aria-valuetext','未選択');
+      }
       lock(false);
       trial = {...base,[variable.id]:variable.values[slider.value]};
       get('weights').hidden=variable!==mass;
@@ -250,7 +257,7 @@ const LabSwing = (() => {
       math.hidden = get('result').hidden = get('formal').hidden = true;
       for(const i of [0,1])get('sec'+i).textContent='';
       get('status').textContent = trial[variable.id]===base[variable.id]?'Bを変えてみよう':'';
-      get('run').disabled = trial[variable.id]===base[variable.id];
+      get('run').disabled = !keep||trial[variable.id]===base[variable.id];
       speech.swing = 'Aは'+get('size0').textContent+'。Bは'+get('size1').textContent;
       restart();
     }
@@ -274,7 +281,8 @@ const LabSwing = (() => {
     get('run').onclick = () => {
       if (running) {paused=reduced;update();return}
       if(zoomed)zoom(false);
-      update();
+      if(!inView)scene.scrollIntoView({block:'center',behavior:'instant'});
+      update(true);
       lock(true);
       paused = false;
       get('status').textContent = '計測中…';
@@ -285,7 +293,11 @@ const LabSwing = (() => {
     get('mass').onclick = () => select(mass);
     slider.oninput = () => {slider.classList.remove('sw-hint');paused=reduced;update()};
     root.querySelectorAll('[data-grams]').forEach((b,i)=>b.onclick=()=>{slider.value=i;slider.oninput()});
-    pin.oninput = () => {guess();if(!math.hidden) update()};
+    pin.oninput=pin.onpointerup=()=>{
+      if(running)return;
+      guess();update(true);
+    };
+    pin.onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();pin.oninput()}};
     get('more').onclick = more;
     get('real').onclick = real;
     get('formal').onclick = () => formal({...trial});
@@ -304,6 +316,21 @@ const LabSwing = (() => {
         show3d(true);
       }
     }catch(e){fallback()}
+    const scene=root.querySelector('.sw-scene');
+    const watch=new IntersectionObserver(entries=>{
+      const current=entries.at(-1).isIntersecting&&!get('pane').hidden;
+      if(current===inView)return;
+      inView=current;
+      cancelAnimationFrame(frame);
+      if(!current&&running){
+        paused=reduced;update();
+        get('status').textContent='計測を止めたよ。はかり直そう';
+      }else if(current){
+        if(visible)model.resize();
+        if(!paused)restart();else tick(origin);
+      }
+    });
+    watch.observe(scene);
     let beam,spring,bench;
     const benchTabs=['labs','morelab','matter','forces','weather','thermal','chemistry'];
     function switchLab(tab){
@@ -318,14 +345,14 @@ const LabSwing = (() => {
       bench?.stop();
       if(benchTabs.includes(tab)){
         get("bench").hidden=false;
-        if(!bench)bench=LabBench.mount(get("bench"),core,reduced,playTone,stopTone);
+        if(!bench)bench=LabBench.mount(get("bench"),core,reduced,playTone,stopTone,record);
         bench.group(tab);
         bench.redraw();
       }else if(tab==='lever'){
-        if(!beam)beam=LeverPlay.mount(get('beam'),core,reduced,leverFormal);
+        if(!beam)beam=LeverPlay.mount(get('beam'),core,reduced,leverFormal,record);
         beam.redraw();
       }else if(tab==='spring'){
-        if(!spring)spring=SpringPlay.mount(get('coil'),core,reduced);
+        if(!spring)spring=SpringPlay.mount(get('coil'),core,reduced,record);
         spring.redraw();
       }else{
         if(visible)model.resize();
@@ -333,7 +360,7 @@ const LabSwing = (() => {
       }
     }
     for(const tab of ['tab','lever','spring',...benchTabs])get(tab).onclick=()=>switchLab(tab);
-    return () => {cancelAnimationFrame(frame);model?.dispose();beam?.dispose();spring?.dispose();bench?.dispose()};
+    return () => {watch.disconnect();cancelAnimationFrame(frame);model?.dispose();beam?.dispose();spring?.dispose();bench?.dispose()};
   }
   return {mount};
 })();

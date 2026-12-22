@@ -1,8 +1,10 @@
+import {acquire} from "./bench3d.src.js";
 import * as T from 'three';
 window.makeSpring3D=function(canvas,fail){
-  const context=canvas.getContext('webgl2',{alpha:true,antialias:true});
-  if(!context)return null;
-  const renderer=new T.WebGLRenderer({canvas,context,alpha:true,antialias:true});
+  const lease=acquire(canvas);
+  if(!lease)return null;
+  const {renderer}=lease;
+  canvas=lease.canvas;
   const scene=new T.Scene(),camera=new T.OrthographicCamera(-12,12,13,-13,1,100);
   camera.position.z=40;
   scene.add(new T.HemisphereLight(0xffffff,0xa2c9ee,1.6));
@@ -48,6 +50,6 @@ window.makeSpring3D=function(canvas,fail){
   return {draw,dispose(){
     canvas.removeEventListener('webglcontextlost',fail);
     scene.traverse(o=>{if(o.isMesh){o.geometry.dispose();o.material.dispose()}});
-    renderer.dispose();renderer.forceContextLoss();
+    lease.release();
   }};
 };

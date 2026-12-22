@@ -27,11 +27,11 @@ with sync_playwright() as pw:
    'weather':[
     ('condensation',(12,5,12,-8),'結露の条件'),
     ('cloud',(0,-9,0,10),'でき始める'),
-    ('convection',(0,-4,10,-4),'起きやすい')],
+    ('convection',(-3.33,-4.5,10,-4.5),'起きやすい')],
    'thermal':[
     ('heatmix',(-9,2,-9,6),'300 g'),
     ('melting',(-7,-8,12,-8),'40 g'),
-    ('reactionheat',(11,0,3,0),'17.61')],
+    ('reactionheat',(8,0,3,0),'17.61')],
    'chemistry':[
     ('circuit',(3,6,1,10),'0 A'),
     ('chemicalcell',(1,10,3,6),'亜鉛から銅'),
@@ -42,14 +42,14 @@ with sync_playwright() as pw:
    for lab,coords,expected in rows:
     p.click('[data-lab3='+lab+']')
     drag(*coords)
-    if p.is_enabled('#bx-run'):p.click('#bx-run')
+    p.locator('#bx-pin').press('Enter');p.click('#bx-run')
     out=p.inner_text('#bx-result')
     assert expected in out and 'undefined' not in out and 'NaN' not in out,(lab,out,errors)
     assert '予想' in p.locator('#bx-log').text_content()
     if lab=='circuit':
      p.click('[data-val=true]')
      p.click('[data-val=parallel]')
-     p.click('#bx-run')
+     p.locator('#bx-pin').press('Enter');p.click('#bx-run')
      assert '0.3 A' in p.inner_text('#bx-result')
     if not fallback:p.locator('#bx-stage').screenshot(path='/tmp/scene39-'+lab+'.png')
     print(lab,out,flush=True)
@@ -58,7 +58,7 @@ with sync_playwright() as pw:
    for tab in cases:
     p.locator('#sw-'+tab).evaluate('b=>b.click()')
     assert p.evaluate("""()=>[...document.querySelectorAll('[data-lab3]:not([hidden])')].every(b=>{
-     b.click();document.getElementById('bx-run').click();
+     b.click();document.getElementById('bx-pin').dispatchEvent(new Event('input'));document.getElementById('bx-run').click();
      return document.documentElement.scrollWidth<=innerWidth && document.querySelector('#bx-result').textContent.length>0})"""),(w,tab)
   assert not errors,errors
   p.close()

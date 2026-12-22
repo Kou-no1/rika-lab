@@ -20,6 +20,7 @@ with sync_playwright() as pw:
   return (r['x']+r['width']/2+40*math.sin(t)/unit,r['y']+r['height']/2+(40*math.cos(t)-22)/unit)
  p.mouse.move(*point(60));p.mouse.down();p.mouse.move(*point(30),steps=6);p.mouse.up()
  assert '30°' in p.inner_text('#sw-size1'),p.inner_text('#sw-size1')
+ if not p.is_disabled('#sw-pin'):p.locator('#sw-pin').press('Enter')
  click('run')
  assert p.is_disabled('#sw-angle')
  p.wait_for_selector('#sw-math')
@@ -31,7 +32,7 @@ with sync_playwright() as pw:
  assert not p.is_visible('#sw-result')
  p.fill('#sw-answer1','1.29')
  click('check')
- assert p.is_visible('#sw-result')
+ assert p.is_visible('#sw-result'),(p.inner_text('#sw-math'),p.inner_text('#sw-status'),errors)
  assert p.inner_text('#sw-sec0')=='1.27秒'
  assert p.inner_text('#sw-sec1')=='1.29秒'
  click('mode')

@@ -40,7 +40,7 @@ const LeverPlay=(()=>{
     const grips=stage.querySelectorAll('.lv-grip');
     let wide=false,scale=1,offset=0,model,angle=0,animation,drag=null;
     function fallback(){
-      canvas.hidden=true;get('flat').hidden=false;get('kind').textContent='2D';
+      canvas.hidden=true;get('flat').removeAttribute('hidden');get('kind').textContent='2D';
       model?.dispose();model=null;draw();
     }
     let inFrame=true;

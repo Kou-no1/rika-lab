@@ -38,7 +38,7 @@ const SpringPlay={
     get('flat').innerHTML=`<path d="M-6 12V-11H0" stroke="#bcdeea" stroke-width=".4" fill="none"/><polyline points="${pts.join(' ')}" stroke="white" fill="none" stroke-width=".25"/><path d="M-2 ${value-1}v1.6" stroke="white" stroke-width=".15"/><rect x="-3.2" y="${value-1.08}" width="5" height=".16" fill="#ffcb4a"/>${attached?`<rect x="-3.5" y="${value+.4}" width="3" height="${.7+mass/200}" rx=".25" fill="${LabWeights.color(mass)}"/>`:''}`;
   }
   function fallback(){
-    canvas.hidden=true;get('flat').hidden=false;get('kind').textContent='2D';
+    canvas.hidden=true;get('flat').removeAttribute('hidden');get('kind').textContent='2D';
     model?.dispose();model=null;draw();
   }
   function reset(selected=false){

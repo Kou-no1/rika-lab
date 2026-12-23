@@ -1,15 +1,15 @@
 BenchLabs.define('heatmix', (kit, shell) => {
   const { gold, fmt, box, line, label, vessel, nearest, bead, waterColor } = kit;
   return {
-    meta: [
-      '水を混ぜる',
-      '混ぜたら何度？',
-      '左右の容器の水面を上下に動かし、水の量を変えよう',
-      '混ぜた温度',
-      '℃',
-      40,
-      0.1,
-    ],
+    meta: {
+      tab: '水を混ぜる',
+      title: '混ぜたら何度？',
+      tip: '左右の容器の水面を上下に動かし、水の量を変えよう',
+      metric: '混ぜた温度',
+      unit: '℃',
+      pinMax: 40,
+      pinStep: 0.1,
+    },
     animationMs: 1250,
     draw() {
       const { c, result, shown, progress } = shell;

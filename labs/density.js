@@ -2,14 +2,14 @@ BenchLabs.define('density', (kit, shell) => {
   const { gold, cyan, dark, shape, box, line, label, clip, vessel } = kit;
   const size = () => 5 * Math.cbrt(shell.c.volume / 100);
   return {
-    meta: [
-      '密度',
-      '浮くかな？ 沈むかな？',
-      '黄色のブロックを水へ運ぼう。密度は質量を体積で割った値だよ',
-      '密度',
-      'g/cm³',
-      16,
-    ],
+    meta: {
+      tab: '密度',
+      title: '浮くかな？ 沈むかな？',
+      tip: '黄色のブロックを水へ運ぼう。密度は質量を体積で割った値だよ',
+      metric: '密度',
+      unit: 'g/cm³',
+      pinMax: 16,
+    },
     animationMs: 700,
     draw() {
       const { c, result, shown, progress, drag } = shell;

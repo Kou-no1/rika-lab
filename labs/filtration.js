@@ -1,14 +1,14 @@
 BenchLabs.define('filtration', (kit, shell) => {
   const { silver, gold, cyan, box, disc, line, label, clip, vessel } = kit;
   return {
-    meta: [
-      'ろ過',
-      '砂は何 g 残る？',
-      '砂と食塩水の容器をろうとの上へ運ぼう。粒と目の大きさは模式図だよ',
-      '残った砂',
-      'g',
-      20,
-    ],
+    meta: {
+      tab: 'ろ過',
+      title: '砂は何 g 残る？',
+      tip: '砂と食塩水の容器をろうとの上へ運ぼう。粒と目の大きさは模式図だよ',
+      metric: '残った砂',
+      unit: 'g',
+      pinMax: 20,
+    },
     animationMs: 700,
     draw() {
       const { c, result, shown, progress, drag } = shell;

@@ -2,15 +2,15 @@ BenchLabs.define('friction', (kit, shell) => {
   const { silver, gold, cyan, red, dark, fmt, box, line, arrow, label, clip } = kit;
   let slide = -10;
   return {
-    meta: [
-      '摩擦',
-      '引く力はどれくらい？',
-      '黄色の箱を右に引こう。一定の速さで動かすときの力を調べるよ',
-      '引く力',
-      'N',
-      2,
-      0.01,
-    ],
+    meta: {
+      tab: '摩擦',
+      title: '引く力はどれくらい？',
+      tip: '黄色の箱を右に引こう。一定の速さで動かすときの力を調べるよ',
+      metric: '引く力',
+      unit: 'N',
+      pinMax: 2,
+      pinStep: 0.01,
+    },
     animationMs: 1250,
     draw() {
       const { c, result, shown, progress } = shell;

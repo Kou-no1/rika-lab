@@ -1,14 +1,14 @@
 BenchLabs.define('lens', (kit, shell) => {
   const { silver, gold, cyan, fmt, shape, disc, line, arrow, label, nearest } = kit;
   return {
-    meta: [
-      '凸レンズ',
-      '像はどこにできる？',
-      '黄色い矢印とピンクの予想線を動かそう',
-      'レンズから像まで',
-      'cm',
-      30,
-    ],
+    meta: {
+      tab: '凸レンズ',
+      title: '像はどこにできる？',
+      tip: '黄色い矢印とピンクの予想線を動かそう',
+      metric: 'レンズから像まで',
+      unit: 'cm',
+      pinMax: 30,
+    },
     animationMs: 0,
     note: ' Fは焦点です。黄色い矢印の先から出た光が集まる位置に、上下が逆の像ができます。',
     draw() {

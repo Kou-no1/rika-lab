@@ -1,15 +1,15 @@
 BenchLabs.define('melting', (kit, shell) => {
   const { silver, gold, fmt, shape, box, line, label, clip, vessel, values, bead } = kit;
   return {
-    meta: [
-      '氷がとける',
-      '氷は何 g とける？',
-      '下のつまみで0℃の氷に与える熱量を変えよう',
-      'とける量',
-      'g',
-      100,
-      1,
-    ],
+    meta: {
+      tab: '氷がとける',
+      title: '氷は何 g とける？',
+      tip: '下のつまみで0℃の氷に与える熱量を変えよう',
+      metric: 'とける量',
+      unit: 'g',
+      pinMax: 100,
+      pinStep: 1,
+    },
     animationMs: 1250,
     draw() {
       const { c, result, shown, progress } = shell;

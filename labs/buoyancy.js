@@ -1,7 +1,14 @@
 BenchLabs.define('buoyancy', (kit, shell) => {
   const { silver, gold, cyan, red, dark, shape, box, line, arrow, label, nearest } = kit;
   return {
-    meta: ['浮力', '手をはなすと？', '箱を水にしずめよう', '浮力', 'N', 3.1],
+    meta: {
+      tab: '浮力',
+      title: '手をはなすと？',
+      tip: '箱を水にしずめよう',
+      metric: '浮力',
+      unit: 'N',
+      pinMax: 3.1,
+    },
     animationMs: 700,
     note: ' 水位は一定。動きは静止位置までの模式表示です。浮力の数値は手をはなす前のものです。',
     draw() {

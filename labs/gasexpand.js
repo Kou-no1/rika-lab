@@ -1,15 +1,15 @@
 BenchLabs.define('gasexpand', (kit, shell) => {
   const { fmt, nearest } = kit;
   return {
-    meta: [
-      '空気の体積',
-      '温めるとふくらむ？',
-      '温度計を上下に動かそう。圧力は一定だよ',
-      '空気の体積',
-      'mL',
-      220,
-      1,
-    ],
+    meta: {
+      tab: '空気の体積',
+      title: '温めるとふくらむ？',
+      tip: '温度計を上下に動かそう。圧力は一定だよ',
+      metric: '空気の体積',
+      unit: 'mL',
+      pinMax: 220,
+      pinStep: 1,
+    },
     animationMs: 1250,
     draw() {
       drawPiston(kit, shell, false);

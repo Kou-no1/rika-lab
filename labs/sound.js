@@ -1,14 +1,14 @@
 BenchLabs.define('sound', (kit, shell) => {
   const { silver, gold, cyan, fmt, shape, line, label, clip, values } = kit;
   return {
-    meta: [
-      '音の振動',
-      '同じ時間に何回ふるえる？',
-      '波形をドラッグしよう。音はボタンを押したときだけ鳴るよ',
-      '約9.09ミリ秒間の振動',
-      '回',
-      8,
-    ],
+    meta: {
+      tab: '音の振動',
+      title: '同じ時間に何回ふるえる？',
+      tip: '波形をドラッグしよう。音はボタンを押したときだけ鳴るよ',
+      metric: '約9.09ミリ秒間の振動',
+      unit: '回',
+      pinMax: 8,
+    },
     animationMs: 3200,
     draw() {
       const { c, shown, progress } = shell;

@@ -1,15 +1,15 @@
 BenchLabs.define('compression', (kit, shell) => {
   const { fmt, nearest } = kit;
   return {
-    meta: [
-      '空気の圧縮',
-      '押すと圧力は？',
-      'ピストンを左右に動かそう。温度は一定だよ',
-      '絶対圧',
-      'kPa',
-      210,
-      1,
-    ],
+    meta: {
+      tab: '空気の圧縮',
+      title: '押すと圧力は？',
+      tip: 'ピストンを左右に動かそう。温度は一定だよ',
+      metric: '絶対圧',
+      unit: 'kPa',
+      pinMax: 210,
+      pinStep: 1,
+    },
     animationMs: 1250,
     draw() {
       drawPiston(kit, shell, true);

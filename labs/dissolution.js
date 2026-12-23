@@ -1,14 +1,14 @@
 BenchLabs.define('dissolution', (kit, shell) => {
   const { silver, gold, cyan, fmt, shape, box, disc, line, label, clip } = kit;
   return {
-    meta: [
-      '物の溶け方',
-      '何 g とける？',
-      '黄色い皿をビーカーへ運ぼう。粒の数はイメージだよ',
-      'とけた量',
-      'g',
-      100,
-    ],
+    meta: {
+      tab: '物の溶け方',
+      title: '何 g とける？',
+      tip: '黄色い皿をビーカーへ運ぼう。粒の数はイメージだよ',
+      metric: 'とけた量',
+      unit: 'g',
+      pinMax: 100,
+    },
     animationMs: 700,
     draw() {
       const { c, result, shown, progress, drag } = shell;

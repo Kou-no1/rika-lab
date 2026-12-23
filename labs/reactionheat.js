@@ -1,15 +1,15 @@
 BenchLabs.define('reactionheat', (kit, shell) => {
   const { gold, dark, fmt, box, disc, arrow, label, vessel, bead } = kit;
   return {
-    meta: [
-      '発熱と吸熱',
-      '周りの水は何度？',
-      '熱の矢印を外か内に動かそう。最初の水は20℃だよ',
-      '周りの水温',
-      '℃',
-      30,
-      0.1,
-    ],
+    meta: {
+      tab: '発熱と吸熱',
+      title: '周りの水は何度？',
+      tip: '熱の矢印を外か内に動かそう。最初の水は20℃だよ',
+      metric: '周りの水温',
+      unit: '℃',
+      pinMax: 30,
+      pinStep: 0.1,
+    },
     animationMs: 1250,
     draw() {
       const { c, result, progress } = shell;

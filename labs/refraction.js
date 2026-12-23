@@ -1,7 +1,14 @@
 BenchLabs.define('refraction', (kit, shell) => {
   const { rad, nearest } = kit;
   return {
-    meta: ['屈折', '光はどう曲がる？', '黄色い光源を動かそう', '屈折角', '°', 90],
+    meta: {
+      tab: '屈折',
+      title: '光はどう曲がる？',
+      tip: '黄色い光源を動かそう',
+      metric: '屈折角',
+      unit: '°',
+      pinMax: 90,
+    },
     animationMs: 0,
     note: ' 角度は法線から測ります。ピンクの点線は予想です。',
     draw() {

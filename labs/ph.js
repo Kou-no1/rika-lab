@@ -1,16 +1,16 @@
 BenchLabs.define('ph', (kit, shell) => {
   const { silver, gold, cyan, box, label, clip, vessel, values, bead } = kit;
   return {
-    meta: [
-      '水溶液の性質',
-      'BTB液は何色に？',
-      'スポイトを調べたい試料の上に動かそう。値は一例だよ',
-      'BTB液の色',
-      '',
-      2,
-      1,
-      ['黄', '緑付近', '青'],
-    ],
+    meta: {
+      tab: '水溶液の性質',
+      title: 'BTB液は何色に？',
+      tip: 'スポイトを調べたい試料の上に動かそう。値は一例だよ',
+      metric: 'BTB液の色',
+      unit: '',
+      pinMax: 2,
+      pinStep: 1,
+      predictions: ['黄', '緑付近', '青'],
+    },
     animationMs: 1250,
     draw() {
       const { c, result, shown, progress } = shell;

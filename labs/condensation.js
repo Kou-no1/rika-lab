@@ -1,16 +1,16 @@
 BenchLabs.define('condensation', (kit, shell) => {
   const { cyan, fmt, label, vessel, nearest, bead, thermometer } = kit;
   return {
-    meta: [
-      '結露',
-      'コップに水滴がつく？',
-      '温度計でコップの表面温度を変えよう',
-      '水滴',
-      '',
-      1,
-      1,
-      ['つかない', 'つく'],
-    ],
+    meta: {
+      tab: '結露',
+      title: 'コップに水滴がつく？',
+      tip: '温度計でコップの表面温度を変えよう',
+      metric: '水滴',
+      unit: '',
+      pinMax: 1,
+      pinStep: 1,
+      predictions: ['つかない', 'つく'],
+    },
     animationMs: 1250,
     draw() {
       const { c, result, shown, progress } = shell;
@@ -34,7 +34,7 @@ BenchLabs.define('condensation', (kit, shell) => {
     },
     answer() {
       const { result, lab } = shell;
-      return lab[7][Number(result.margin > 0)];
+      return lab.predictions[Number(result.margin > 0)];
     },
     detail() {
       const { result } = shell;

@@ -1,7 +1,14 @@
 BenchLabs.define('pulley', (kit, shell) => {
   const { silver, gold, cyan, red, box, line, arrow, label, wheel, arc, nearest } = kit;
   return {
-    meta: ['滑車', 'ひもを引くと？', '赤い取っ手を上下に引こう', '引く力', 'N', 4],
+    meta: {
+      tab: '滑車',
+      title: 'ひもを引くと？',
+      tip: '赤い取っ手を上下に引こう',
+      metric: '引く力',
+      unit: 'N',
+      pinMax: 4,
+    },
     animationMs: 0,
     note: ' 動滑車では引く向きを変える定滑車も使います。',
     draw() {

@@ -2,16 +2,16 @@ BenchLabs.define('convection', (kit, shell) => {
   const { silver, gold, cyan, fmt, box, line, arrow, label, vessel, nearest, bead, waterColor } =
     kit;
   return {
-    meta: [
-      '水の対流',
-      '下の水は上がる？',
-      '上下の水をそれぞれ左右になぞって温度を変えよう',
-      '下からの対流',
-      '',
-      1,
-      1,
-      ['起きにくい', '起きやすい'],
-    ],
+    meta: {
+      tab: '水の対流',
+      title: '下の水は上がる？',
+      tip: '上下の水をそれぞれ左右になぞって温度を変えよう',
+      metric: '下からの対流',
+      unit: '',
+      pinMax: 1,
+      pinStep: 1,
+      predictions: ['起きにくい', '起きやすい'],
+    },
     animationMs: 1250,
     draw() {
       const { c, result, shown, progress } = shell;
@@ -56,7 +56,7 @@ BenchLabs.define('convection', (kit, shell) => {
     },
     answer() {
       const { result, lab } = shell;
-      return lab[7][Number(result.unstable)];
+      return lab.predictions[Number(result.unstable)];
     },
     detail() {
       const { result } = shell;

@@ -10,14 +10,14 @@ BenchLabs.define('conduction', (kit, shell) => {
     reset();
   }
   return {
-    meta: [
-      '熱の伝わり方',
-      'この場所は何度？',
-      '温度計を左右に動かそう。材料を変えて熱の流れもくらべよう',
-      '温度',
-      '℃',
-      40,
-    ],
+    meta: {
+      tab: '熱の伝わり方',
+      title: 'この場所は何度？',
+      tip: '温度計を左右に動かそう。材料を変えて熱の流れもくらべよう',
+      metric: '温度',
+      unit: '℃',
+      pinMax: 40,
+    },
     animationMs: 0,
     draw() {
       const { c, shown } = shell;

@@ -1,15 +1,15 @@
 BenchLabs.define('echo', (kit, shell) => {
   const { silver, gold, cyan, dark, fmt, box, label, nearest, bead } = kit;
   return {
-    meta: [
-      '反響',
-      '何秒で音がもどる？',
-      '壁を左右に動かそう。音の往復をゆっくり表示するよ',
-      '往復時間',
-      '秒',
-      0.5,
-      0.001,
-    ],
+    meta: {
+      tab: '反響',
+      title: '何秒で音がもどる？',
+      tip: '壁を左右に動かそう。音の往復をゆっくり表示するよ',
+      metric: '往復時間',
+      unit: '秒',
+      pinMax: 0.5,
+      pinStep: 0.001,
+    },
     animationMs: 1250,
     draw() {
       const { c, result, shown, progress } = shell;

@@ -59,7 +59,7 @@ const LabBench = {
       },
     });
     root.innerHTML = `<div class="bx-tabs">${Object.entries(labs)
-      .map(([id, l]) => `<button data-lab3="${id}">${l.meta[0]}</button>`)
+      .map(([id, l]) => `<button data-lab3="${id}">${l.meta.tab}</button>`)
       .join('')}</div>
   <section>
     <div class="lv-scene">
@@ -134,13 +134,13 @@ const LabBench = {
       get('result').textContent = '';
       const guess = !!active.colorChoices
         ? colorGuess
-        : (lab[7]?.[Number(pin.value)] ?? pin.value + ' ' + lab[4]);
+        : (lab.predictions?.[Number(pin.value)] ?? pin.value + ' ' + lab.unit);
       pin.setAttribute('aria-valuetext', chosen ? guess : '未選択');
       get('guess').textContent = chosen
-        ? lab[3] + 'の予想　' + guess
+        ? lab.metric + 'の予想　' + guess
         : !!active.colorChoices
           ? '色を予想しよう'
-          : '予想を動かそう（' + lab[3] + '）';
+          : '予想を動かそう（' + lab.metric + '）';
       root
         .querySelectorAll('[data-bx]')
         .forEach((el) =>
@@ -174,9 +174,9 @@ const LabBench = {
           get('colors').append(b);
         }
       get('fields').classList.toggle('bx-rgb', !!active.colorChoices);
-      get('name').textContent = lab[0];
-      get('title').textContent = lab[1];
-      get('tip').textContent = lab[2];
+      get('name').textContent = lab.tab;
+      get('title').textContent = lab.title;
+      get('tip').textContent = lab.tip;
 
       get('run').textContent = active.runText || '確かめる';
       get('note').textContent = ex.advanced + ' ' + ex.assumption + (active.note || '');
@@ -200,14 +200,14 @@ const LabBench = {
         .querySelectorAll('[data-lab3]')
         .forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.lab3 === id)));
 
-      pin.max = lab[5];
+      pin.max = lab.pinMax;
       pin.min = 0;
-      pin.step = lab[4] === '°' ? 1 : 0.1;
-      pin.value = lab[4] === '°' ? 30 : 1;
-      if (lab[6]) {
-        pin.step = lab[6];
+      pin.step = lab.unit === '°' ? 1 : 0.1;
+      pin.value = lab.unit === '°' ? 30 : 1;
+      if (lab.pinStep) {
+        pin.step = lab.pinStep;
         pin.min = 0;
-        pin.value = lab[7] ? 0 : lab[5] / 2;
+        pin.value = lab.predictions ? 0 : lab.pinMax / 2;
       }
       active.select?.();
       logs[id] ??= [];
@@ -223,9 +223,9 @@ const LabBench = {
       shown = true;
       get('run').disabled = true;
 
-      const answer = active.answer?.() ?? fmt(result.value) + ' ' + lab[4];
+      const answer = active.answer?.() ?? fmt(result.value) + ' ' + lab.unit;
       const extra = active.detail?.() || '';
-      get('result').textContent = (active.prefix || '') + lab[3] + ' ' + answer + extra;
+      get('result').textContent = (active.prefix || '') + lab.metric + ' ' + answer + extra;
       const row =
         active.row?.() ??
         core.experiments[id].variables
@@ -235,11 +235,11 @@ const LabBench = {
       const delta = Math.abs(parseFloat(answer) - Number(pin.value));
       get('result').textContent +=
         '　' +
-        (!!active.colorChoices || lab[7]
+        (!!active.colorChoices || lab.predictions
           ? prediction === answer
             ? '予想どおり'
             : '予想とちがった'
-          : '予想との差 ' + fmt(delta) + ' ' + lab[4]);
+          : '予想との差 ' + fmt(delta) + ' ' + lab.unit);
 
       record(id, active.conditions?.() ?? c, prediction, get('result').textContent);
       logs[id].unshift(

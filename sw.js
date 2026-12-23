@@ -1,5 +1,5 @@
 importScripts('./clips.js?v=0.41.0');
-const CACHE='manabitane-s04-v0410';const FILES=['./bench-log.js?v=0.41.0','./labs/kit.js?v=0.41.0',
+const CACHE='manabitane-s04-v0410';const FILES=['./class.css?v=0.41.0','./class-mode.js?v=0.41.0','./bench-log.js?v=0.41.0','./labs/kit.js?v=0.41.0',
 './labs/optics-common.js?v=0.41.0',
 './labs/piston-common.js?v=0.41.0',
 './labs/pulley.js?v=0.41.0',

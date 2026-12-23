@@ -6,6 +6,7 @@ on:
       - main
       - 'dev/s04-v040-*'
       - 'dev/s04-v041-*'
+      - 'dev/s04-v042-*'
 permissions:
   contents: read
 jobs:
@@ -17,4 +18,4 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: node --test test.cjs test-motion.cjs test-lever.cjs test-bench.cjs test-journal.cjs test-labs.cjs
+      - run: node --test test.cjs test-motion.cjs test-lever.cjs test-bench.cjs test-journal.cjs test-labs.cjs test-class.cjs

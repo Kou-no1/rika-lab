@@ -1,5 +1,5 @@
 const LabBench = {
-  mount(root, core, reduced, playTone, stopTone, record) {
+  mount(root, core, reduced, playTone, stopTone, record, classroom) {
     const get = (id) => root.querySelector('#bx-' + id);
     let model,
       id,
@@ -20,6 +20,7 @@ const LabBench = {
     const { fmt, clip } = BenchLabs;
     const labs = BenchLabs.mount({
       core,
+      locked: (key) => classroom?.lock.includes(key),
       get,
       reset,
       draw,
@@ -85,6 +86,7 @@ const LabBench = {
       pin = get('pin');
     const handles = document.createElement('div');
     stage.append(handles);
+    const lesson = classroom && ClassMode.controls(root, classroom, () => select(classroom.id));
     function syncHandles() {
       if (drag) return;
       const targets = active.grips();
@@ -120,6 +122,7 @@ const LabBench = {
       else BenchLabs.drawPlan(get('plan'), items);
     }
     function reset(selected = false) {
+      lesson?.reset();
       chosen = selected === true;
       if (!chosen) colorGuess = '';
       get('colors')
@@ -210,6 +213,22 @@ const LabBench = {
         pin.value = lab.predictions ? 0 : lab.pinMax / 2;
       }
       active.select?.();
+      if (classroom) {
+        Object.assign(c, classroom.conditions);
+        for (const key of Object.keys(c)) active.change?.(key);
+        for (const key of classroom.lock) {
+          // Drag handlers and controls share the same condition object.
+          Object.defineProperty(c, key, { get: () => classroom.conditions[key], set() {} });
+          for (const button of root.querySelectorAll('[data-bx="' + key + '"]'))
+            button.disabled = true;
+        }
+      } else if (typeof ClassMode !== 'undefined') {
+        root.querySelector('.class-maker')?.remove();
+        get('note').parentElement.ontoggle = (e) => {
+          if (e.target.open && !root.querySelector('.class-maker'))
+            ClassMode.teacher(e.target, core, id, () => c);
+        };
+      }
       logs[id] ??= [];
       history();
       reset();
@@ -221,6 +240,7 @@ const LabBench = {
     get('run').onclick = () => {
       if (!chosen || shown) return;
       shown = true;
+      lesson?.done();
       get('run').disabled = true;
 
       const answer = active.answer?.() ?? fmt(result.value) + ' ' + lab.unit;
@@ -343,7 +363,8 @@ const LabBench = {
       }
     };
     root.querySelectorAll('[data-lab3]').forEach((b) => (b.onclick = () => select(b.dataset.lab3)));
-    group('labs');
+    if (classroom) select(classroom.id);
+    else group('labs');
     const watch = new IntersectionObserver((entries) => {
       inFrame = entries.at(-1).isIntersecting;
       if (!inFrame) {

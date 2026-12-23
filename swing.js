@@ -220,7 +220,7 @@ const LabSwing = (() => {
     let inView=true;
     function tick(now) {
       if(!inView||get('pane').hidden)return;
-      const elapsed = (now-origin)/1000;
+      const elapsed = Math.max(0, (now-origin)/1000);
       let done = true;
       [base,trial].forEach((c,i)=>{
         const cycles = Math.min(running?goal:Infinity,elapsed/period(c));

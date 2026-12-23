@@ -179,7 +179,7 @@ const LabBench = {
       get('fields').classList.toggle('bx-rgb', !!active.colorChoices);
       get('name').textContent = lab.tab;
       get('title').textContent = lab.title;
-      get('tip').textContent = lab.tip;
+      get('tip').textContent = lab.tip + (classroom && active.safety ? '　' + active.safety : '');
 
       get('run').textContent = active.runText || '確かめる';
       get('note').textContent = ex.advanced + ' ' + ex.assumption + (active.note || '');
@@ -224,10 +224,12 @@ const LabBench = {
         }
       } else if (typeof ClassMode !== 'undefined') {
         root.querySelector('.class-maker')?.remove();
-        get('note').parentElement.ontoggle = (e) => {
-          if (e.target.open && !root.querySelector('.class-maker'))
-            ClassMode.teacher(e.target, core, id, () => c);
+        const adult = get('note').parentElement;
+        adult.ontoggle = () => {
+          if (adult.open && !root.querySelector('.class-maker'))
+            ClassMode.teacher(adult, core, id, () => c);
         };
+        adult.ontoggle();
       }
       logs[id] ??= [];
       history();

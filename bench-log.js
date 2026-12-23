@@ -11,7 +11,7 @@ const BenchLog=(()=>{
       return {loads:structuredClone(c.loads)};
     }
     if(id==='pendulum'){
-      check([10,20,30,40,50,60].includes(c.angle));
+      check([5,10,20,30,40,50,60].includes(c.angle));
       return {...core.validateConditions(id,{...c,angle:10}),angle:c.angle};
     }
     if(id==='conduction'){

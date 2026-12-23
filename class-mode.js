@@ -1,11 +1,9 @@
 const ClassMode = (() => {
-  const supported = (id) => !['lever', 'pendulum', 'spring'].includes(id);
   function parse(core, hash) {
     if (!hash.startsWith('#class=') || hash.includes('&&') || hash.endsWith('&')) return null;
     const params = new URLSearchParams(hash.slice(1)),
       id = params.get('class');
-    if (!core.ids.includes(id) || !supported(id) || new Set(params.keys()).size !== params.size)
-      return null;
+    if (!core.ids.includes(id) || new Set(params.keys()).size !== params.size) return null;
     const conditions = core.defaults(id);
     for (const [k, value] of params) {
       if (['class', 'lock', 'hide'].includes(k)) continue;
@@ -81,6 +79,24 @@ const ClassMode = (() => {
           });
         status.textContent = '';
       }
+      const project = document.createElement('button');
+      project.textContent = 'QRコードを表示';
+      project.type = 'button';
+      panel.append(project);
+      project.onclick = () => {
+        const qr = qrcode(0, 'M');
+        qr.addData(url.value);
+        qr.make();
+        const dialog = document.createElement('dialog');
+        dialog.className = 'class-qr';
+        dialog.setAttribute('aria-label', '授業用QRコード');
+        dialog.innerHTML = '<button>閉じる</button>' + qr.createSvgTag(6, 24) + '<p></p>';
+        dialog.querySelector('p').textContent = url.value;
+        dialog.querySelector('button').onclick = () => dialog.close();
+        dialog.onclose = () => dialog.remove();
+        document.body.append(dialog);
+        dialog.showModal();
+      };
       panel.onchange = refresh;
       panel.querySelector('.copy').onclick = async () => {
         try {

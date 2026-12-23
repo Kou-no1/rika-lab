@@ -9,6 +9,7 @@ BenchLabs.define('lens', (kit, shell) => {
       unit: 'cm',
       pinMax: 30,
     },
+    safety: '太陽をレンズで見ない・光を集めない',
     animationMs: 0,
     note: ' Fは焦点です。黄色い矢印の先から出た光が集まる位置に、上下が逆の像ができます。',
     draw() {

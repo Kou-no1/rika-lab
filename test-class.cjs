@@ -2,7 +2,7 @@ const test = require('node:test'),
   assert = require('node:assert/strict');
 const core = require('./core'),
   mode = require('./class-mode');
-for (const id of core.ids.filter((k) => !['lever', 'spring', 'pendulum'].includes(k))) {
+for (const id of core.ids) {
   test('class URL ' + id, () => {
     const fields = core.experiments[id].variables;
     for (const v of fields)

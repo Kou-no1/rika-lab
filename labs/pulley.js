@@ -1,7 +1,14 @@
 BenchLabs.define('pulley', (kit, shell) => {
   const { silver, gold, cyan, red, box, line, arrow, label, wheel, arc, nearest } = kit;
   return {
-    meta: ['滑車', 'ひもを引くと？', '赤い取っ手を上下に引こう', '引く力', 'N', 4],
+    meta: {
+      tab: '滑車',
+      title: 'ひもを引くと？',
+      tip: '赤い取っ手を上下に引こう',
+      metric: '引く力',
+      unit: 'N',
+      pinMax: 4,
+    },
     animationMs: 0,
     note: ' 動滑車では引く向きを変える定滑車も使います。',
     draw() {
@@ -27,7 +34,7 @@ BenchLabs.define('pulley', (kit, shell) => {
       line(6.5, 10, 6.5, end, gold, 0.24);
       box(6.5, end, 4.6, 1.2, red, 2);
       if (shown) arrow(10, 6, 10, end, red);
-      if (shown) label(12.7, (6 + end) / 2, result.distance + 'cm');
+      if (shown) label(12.7, (6 + end) / 2, result.distance + 'cm', 'white', true);
       label(-9, y - 5, '↑ ' + c.height + 'cm', cyan);
       for (let d = 0; d <= 20; d += 5)
         line(-14, -10 + d * 0.35, -12.7, -10 + d * 0.35, d === c.height ? cyan : silver, 0.12);

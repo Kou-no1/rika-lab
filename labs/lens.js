@@ -1,14 +1,15 @@
 BenchLabs.define('lens', (kit, shell) => {
   const { silver, gold, cyan, fmt, shape, disc, line, arrow, label, nearest } = kit;
   return {
-    meta: [
-      '凸レンズ',
-      '像はどこにできる？',
-      '黄色い矢印とピンクの予想線を動かそう',
-      'レンズから像まで',
-      'cm',
-      30,
-    ],
+    meta: {
+      tab: '凸レンズ',
+      title: '像はどこにできる？',
+      tip: '黄色い矢印とピンクの予想線を動かそう',
+      metric: 'レンズから像まで',
+      unit: 'cm',
+      pinMax: 30,
+    },
+    safety: '太陽をレンズで見ない・光を集めない',
     animationMs: 0,
     note: ' Fは焦点です。黄色い矢印の先から出た光が集まる位置に、上下が逆の像ができます。',
     draw() {
@@ -40,7 +41,7 @@ BenchLabs.define('lens', (kit, shell) => {
         line(0, h, v, H, '#ffb363', 0.15, 2, true);
         line(-u, h, v, H, '#eeffff', 0.14, 2, true);
         arrow(v, 0, v, H, cyan, 0.36);
-        label(Math.min(v, 13), H - 1.8, '像', cyan);
+        label(Math.min(v, 13), H - 1.8, '像', cyan, true);
       }
       label(0, -13, '太陽をレンズで見ない・光を集めない', gold);
     },

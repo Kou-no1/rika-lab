@@ -34,11 +34,11 @@ test('each grouped lab has exactly one factory and a core definition', () => {
 test('versioned scripts are cached under their exact URLs', () => {
   assert.ok(scripts.length);
   for (const url of scripts) {
-    assert.match(url, /\?v=0\.41\.0$/);
+    assert.match(url, /\?v=0\.42\.0$/);
     assert.ok(cache.includes(url), url);
   }
-  assert.match(read('sw.js'), /manabitane-s04-v0410/);
-  assert.match(read('index.html'), /v0\.41\.0/);
+  assert.match(read('sw.js'), /manabitane-s04-v0420/);
+  assert.match(read('index.html'), /v0\.42\.0/);
 });
 
 test('all lab scripts load once between kit and shell in dependency order', () => {

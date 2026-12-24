@@ -1,7 +1,14 @@
 BenchLabs.define('reflection', (kit, shell) => {
   const { rad, nearest } = kit;
   return {
-    meta: ['反射', '光はどこへ進む？', '黄色い光源を動かそう', '反射角', '°', 90],
+    meta: {
+      tab: '反射',
+      title: '光はどこへ進む？',
+      tip: '黄色い光源を動かそう',
+      metric: '反射角',
+      unit: '°',
+      pinMax: 90,
+    },
     animationMs: 0,
     note: ' 角度は法線から測ります。ピンクの点線は予想です。',
     draw() {

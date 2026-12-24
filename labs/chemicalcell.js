@@ -1,15 +1,15 @@
 BenchLabs.define('chemicalcell', (kit, shell) => {
   const { silver, cyan, box, line, label, clip, vessel, bead, switchWire } = kit;
   return {
-    meta: [
-      '化学電池',
-      '電子は何個移動する？',
-      '上の導線を上下に動かし、イオンの通り道も変えてみよう',
-      '移動する電子',
-      '個',
-      8,
-      1,
-    ],
+    meta: {
+      tab: '化学電池',
+      title: '電子は何個移動する？',
+      tip: '上の導線を上下に動かし、イオンの通り道も変えてみよう',
+      metric: '移動する電子',
+      unit: '個',
+      pinMax: 8,
+      pinStep: 1,
+    },
     animationMs: 1250,
     draw() {
       const { c, result, shown, progress } = shell;
@@ -38,7 +38,7 @@ BenchLabs.define('chemicalcell', (kit, shell) => {
         shown
           ? '電子 ' + result.value + ' 個' + (result.active ? '　亜鉛 → 銅' : '')
           : '導線をつなごう',
-        cyan,
+        cyan, shown,
       );
     },
     grips() {

@@ -15,7 +15,14 @@ BenchLabs.define('rgb', (kit, shell) => {
     ];
   let spots = [];
   return {
-    meta: ['光の色', '重ねると何色？', 'R・G・Bを中央の丸に重ねよう', '中央の色', '', 7],
+    meta: {
+      tab: '光の色',
+      title: '重ねると何色？',
+      tip: 'R・G・Bを中央の丸に重ねよう',
+      metric: '中央の色',
+      unit: '',
+      pinMax: 7,
+    },
     animationMs: 0,
     note: ' 赤・緑・青の光を中央の丸に入れたときの色を調べます。',
     draw() {
@@ -52,6 +59,7 @@ BenchLabs.define('rgb', (kit, shell) => {
     drag(x, y) {
       const { c, drag, reset } = shell;
       const i = drag.i;
+      if (shell.locked(channels[i])) return;
       const dx = Math.max(-12, Math.min(12, x)),
         dy = Math.max(-9, Math.min(9, y));
       spots[i] = [dx, dy];

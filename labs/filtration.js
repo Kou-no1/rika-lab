@@ -1,14 +1,14 @@
 BenchLabs.define('filtration', (kit, shell) => {
   const { silver, gold, cyan, box, disc, line, label, clip, vessel } = kit;
   return {
-    meta: [
-      'ろ過',
-      '砂は何 g 残る？',
-      '砂と食塩水の容器をろうとの上へ運ぼう。粒と目の大きさは模式図だよ',
-      '残った砂',
-      'g',
-      20,
-    ],
+    meta: {
+      tab: 'ろ過',
+      title: '砂は何 g 残る？',
+      tip: '砂と食塩水の容器をろうとの上へ運ぼう。粒と目の大きさは模式図だよ',
+      metric: '残った砂',
+      unit: 'g',
+      pinMax: 20,
+    },
     animationMs: 700,
     draw() {
       const { c, result, shown, progress, drag } = shell;
@@ -19,7 +19,7 @@ BenchLabs.define('filtration', (kit, shell) => {
       const gap = c.filter === 1 ? 1.7 : c.filter === 0.5 ? 0.85 : 0.35;
       for (let x = -2; x <= 8; x += gap) box(x, 3, 0.26, 0.8, gold, 3);
       line(-2, 3, 8, 3, gold, 0.13);
-      label(3, -12.5, shown ? '下に出た砂 ' + result.passed + ' g' : '下のビーカー', cyan);
+      label(3, -12.5, shown ? '下に出た砂 ' + result.passed + ' g' : '下のビーカー', cyan, shown);
       if (!shown) {
         const x = drag?.x ?? -11,
           y = drag?.sy ?? 7;
@@ -44,8 +44,8 @@ BenchLabs.define('filtration', (kit, shell) => {
             4,
           );
         }
-        label(3, 12, '残った砂 ' + result.value + ' g', gold);
-        label(3, 9, '食塩 10 g は水と通る');
+        label(3, 12, '残った砂 ' + result.value + ' g', gold, true);
+        label(3, 9, '食塩 10 g は水と通る', 'white', true);
       }
     },
     grips() {

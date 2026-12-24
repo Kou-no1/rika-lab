@@ -15,11 +15,11 @@ function drawPiston(kit, shell, compressed) {
   if (compressed) {
     label(0, 10, '空気 ' + c.volume + ' mL');
     for (const n of values('volume')) line(-14 + n * 0.75, -4, -14 + n * 0.75, -5, silver);
-    label(0, -9, shown ? '圧力 ' + fmt(result.value) + ' kPa' : '← 押す　引く →', gold);
+    label(0, -9, shown ? '圧力 ' + fmt(result.value) + ' kPa' : '← 押す　引く →', gold, shown);
   } else {
     thermometer(14, (c.temperature - 25) / 2, c.temperature);
     line(-14 + 0.107 * c.initialVolume, -6, -14 + 0.107 * c.initialVolume, 6, '#ffb8d4', 0.15, 5);
     label(-3, 10, '20℃で ' + c.initialVolume + ' mL');
-    label(-3, -10, shown ? '体積 ' + fmt(result.value) + ' mL' : 'ピンクは最初の位置', '#ffb8d4');
+    label(-3, -10, shown ? '体積 ' + fmt(result.value) + ' mL' : 'ピンクは最初の位置', '#ffb8d4', shown);
   }
 }

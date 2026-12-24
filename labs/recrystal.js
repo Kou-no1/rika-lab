@@ -1,14 +1,14 @@
 BenchLabs.define('recrystal', (kit, shell) => {
   const { silver, gold, cyan, fmt, shape, box, disc, line, label, clip, vessel } = kit;
   return {
-    meta: [
-      '再結晶',
-      '結晶は何 g 出る？',
-      '温度を変えて「確かめる」を押そう。粒の数や形はイメージだよ',
-      '結晶の量',
-      'g',
-      93,
-    ],
+    meta: {
+      tab: '再結晶',
+      title: '結晶は何 g 出る？',
+      tip: '温度を変えて「確かめる」を押そう。粒の数や形はイメージだよ',
+      metric: '結晶の量',
+      unit: 'g',
+      pinMax: 93,
+    },
     animationMs: 700,
     draw() {
       const { c, result, shown, progress } = shell;
@@ -27,7 +27,7 @@ BenchLabs.define('recrystal', (kit, shell) => {
         0,
         -12.4,
         shown ? '出てきた結晶 ' + fmt(result.value) + ' g' : '黄色のつまみで温度を選ぼう',
-        gold,
+        gold, shown,
       );
       if (shown && progress > 0) {
         const count = Math.ceil(result.value * 1.4);

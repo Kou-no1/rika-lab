@@ -1,15 +1,15 @@
 BenchLabs.define('circuit', (kit, shell) => {
   const { silver, gold, cyan, red, dark, fmt, box, line, arrow, label, bead, switchWire } = kit;
   return {
-    meta: [
-      '電気回路',
-      'どれだけ電流が流れる？',
-      '黄色のスイッチを上下に動かそう。矢印は電流の向きだよ',
-      '回路全体の電流',
-      'A',
-      0.6,
-      0.005,
-    ],
+    meta: {
+      tab: '電気回路',
+      title: 'どれだけ電流が流れる？',
+      tip: '黄色のスイッチを上下に動かそう。矢印は電流の向きだよ',
+      metric: '回路全体の電流',
+      unit: 'A',
+      pinMax: 0.6,
+      pinStep: 0.005,
+    },
     animationMs: 1250,
     draw() {
       const { c, result, shown, progress } = shell;
@@ -37,7 +37,7 @@ BenchLabs.define('circuit', (kit, shell) => {
         bead(-10 + 20 * progress, 6, cyan, 0.95);
       }
       label(0, 13, c.closed ? 'スイッチを閉じたよ' : 'スイッチを開いたよ', gold);
-      label(0, -11, shown ? '電流 ' + fmt(result.value) + ' A' : 'スイッチを上下に動かそう', cyan);
+      label(0, -11, shown ? '電流 ' + fmt(result.value) + ' A' : 'スイッチを上下に動かそう', cyan, shown);
     },
     grips() {
       const { c } = shell;

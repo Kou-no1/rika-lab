@@ -10,14 +10,14 @@ BenchLabs.define('conduction', (kit, shell) => {
     reset();
   }
   return {
-    meta: [
-      '熱の伝わり方',
-      'この場所は何度？',
-      '温度計を左右に動かそう。材料を変えて熱の流れもくらべよう',
-      '温度',
-      '℃',
-      40,
-    ],
+    meta: {
+      tab: '熱の伝わり方',
+      title: 'この場所は何度？',
+      tip: '温度計を左右に動かそう。材料を変えて熱の流れもくらべよう',
+      metric: '温度',
+      unit: '℃',
+      pinMax: 40,
+    },
     animationMs: 0,
     draw() {
       const { c, shown } = shell;
@@ -51,7 +51,7 @@ BenchLabs.define('conduction', (kit, shell) => {
       line(x, 0, x, 6, silver, 0.45, 4);
       disc(x, 0, 0.6, gold, 5);
       disc(x, 6, 1.15, gold, 5);
-      label(0, 11, shown ? '温度計　' + fmt(temperature()) + ' ℃' : '黄色の温度計を動かそう', gold);
+      label(0, 11, shown ? '温度計　' + fmt(temperature()) + ' ℃' : '黄色の温度計を動かそう', gold, shown);
       label(0, -9, '左から ' + fmt((probe * c.length) / 100) + ' cm ／ 全長 ' + c.length + ' cm');
       label(0, -12, '両端の温度を保ち、十分に待ったよ', cyan);
     },

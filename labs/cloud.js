@@ -1,16 +1,16 @@
 BenchLabs.define('cloud', (kit, shell) => {
   const { silver, gold, cyan, fmt, box, line, label, values, nearest, bead } = kit;
   return {
-    meta: [
-      '雲のでき方',
-      '雲ができ始める？',
-      '空気のかたまりを上へ。雲ができ始めた高さで止まるよ',
-      '雲',
-      '',
-      1,
-      1,
-      ['できない', 'でき始める'],
-    ],
+    meta: {
+      tab: '雲のでき方',
+      title: '雲ができ始める？',
+      tip: '空気のかたまりを上へ。雲ができ始めた高さで止まるよ',
+      metric: '雲',
+      unit: '',
+      pinMax: 1,
+      pinStep: 1,
+      predictions: ['できない', 'でき始める'],
+    },
     animationMs: 1250,
     draw() {
       const { c, result, shown, progress } = shell;
@@ -32,7 +32,7 @@ BenchLabs.define('cloud', (kit, shell) => {
           : shown
             ? '上昇中 ' + Math.round(z) + ' m'
             : '空気を上に動かそう ↑',
-        cyan,
+        cyan, shown,
       );
     },
     grips() {
@@ -46,7 +46,7 @@ BenchLabs.define('cloud', (kit, shell) => {
     },
     answer() {
       const { result, lab } = shell;
-      return lab[7][Number(result.saturated)];
+      return lab.predictions[Number(result.saturated)];
     },
     detail() {
       const { result } = shell;

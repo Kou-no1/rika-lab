@@ -1,15 +1,15 @@
 BenchLabs.define('masschange', (kit, shell) => {
   const { gold, cyan, line, label, clip, vessel, bead } = kit;
   return {
-    meta: [
-      '質量保存',
-      '気体が出ると軽くなる？',
-      '黄色の枠の右端を動かし、質量を数える範囲を変えよう',
-      '範囲内の質量',
-      'g',
-      100,
-      1,
-    ],
+    meta: {
+      tab: '質量保存',
+      title: '気体が出ると軽くなる？',
+      tip: '黄色の枠の右端を動かし、質量を数える範囲を変えよう',
+      metric: '範囲内の質量',
+      unit: 'g',
+      pinMax: 100,
+      pinStep: 1,
+    },
     animationMs: 1250,
     draw() {
       const { c, result, shown, progress } = shell;
@@ -24,7 +24,7 @@ BenchLabs.define('masschange', (kit, shell) => {
       }
       label(0, 12, 'はじめの質量 100 g');
       label(7, -4, '気体 ' + c.gas + ' g');
-      label(0, -12, shown ? '枠の中 ' + result.value + ' g' : '黄色の枠を広げよう', gold);
+      label(0, -12, shown ? '枠の中 ' + result.value + ' g' : '黄色の枠を広げよう', gold, shown);
     },
     grips() {
       const { c } = shell;

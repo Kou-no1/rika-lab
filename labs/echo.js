@@ -32,7 +32,7 @@ BenchLabs.define('echo', (kit, shell) => {
             : progress < 1
               ? '← はね返る'
               : 'もどった！ ' + fmt(result.value) + ' 秒',
-          cyan,
+          cyan, progress === 1,
         );
       } else label(0, -10, '← 壁を動かそう →', gold);
     },

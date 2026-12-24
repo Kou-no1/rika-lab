@@ -1,0 +1,127 @@
+body.class-mode > :is(header, footer, .skip, #toast),
+.class-mode :is(.bx-tabs, #sw-bench > details),
+.class-mode .conceal :is(#bx-labels [data-result], #bx-result, #bx-record) {
+  display: none !important;
+}
+.class-mode #main {
+  max-width: 1180px;
+  margin: auto;
+  padding: 10px;
+}
+.class-top,
+.class-actions,
+.class-maker fieldset div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 8px 0;
+}
+.class-top strong {
+  margin-right: auto;
+  font-size: 1.25rem;
+}
+.class-maker fieldset {
+  min-width: 0;
+  margin: 8px 0;
+  border: 1px solid #8da9b5;
+  border-radius: 12px;
+}
+#swing .class-maker textarea {
+  display: block;
+  width: 100%;
+  min-height: 6em;
+  font: inherit;
+  overflow-wrap: anywhere;
+  margin: 10px 0;
+}
+#swing .class-maker input[type='checkbox'] {
+  width: 22px;
+  height: 22px;
+  vertical-align: middle;
+}
+#swing .class-maker button[aria-pressed='true'],
+#swing #class-show {
+  background: #065e60;
+  color: white;
+  box-shadow: inset 0 0 0 2px #24b7aa;
+}
+.class-mode #swing button:disabled[aria-pressed='true'] {
+  opacity: 1;
+  outline: 2px solid currentColor;
+}
+.class-mode #swing .sw-controls {
+  min-width: 0;
+}
+.class-mode
+  :is(
+    .sw-tabs,
+    .sw-bottom,
+    #sw-formal,
+    #lv-new,
+    #lv-reset,
+    #sp-reset,
+    #sw-pane > details:not(#sw-log),
+    #sw-coil > details,
+    #sw-beam > details
+  ),
+.class-mode
+  #sw-beam
+  .sw-controls
+  > :not(h1, .class-lever, #lv-choices, #lv-run, #lv-feedback, .class-actions),
+.class-mode
+  .conceal
+  :is(
+    #sp-result,
+    #sp-history,
+    #lv-state,
+    #lv-feedback,
+    #lv-why,
+    #sw-status,
+    #sw-math,
+    #sw-log,
+    #sw-result,
+    #sw-count0,
+    #sw-count1
+  ) {
+  display: none !important;
+}
+.class-qr {
+  max-width: 96vw;
+  max-height: 98dvh;
+  width: min(94vw, 78vmin);
+  padding: 12px;
+  border: 0;
+  border-radius: 16px;
+  color: #123747;
+  background: white;
+  overflow-wrap: anywhere;
+  text-align: center;
+}
+.class-qr::backdrop {
+  background: #061d31db;
+}
+.class-qr svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  shape-rendering: crispEdges;
+}
+.class-qr p {
+  margin: 0;
+  font-size: 1rem;
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .class-qr[open] {
+    display: grid;
+    grid-template-columns: 66vmin 1fr;
+    align-items: center;
+    width: 92vw;
+  }
+  .class-qr svg {
+    grid-area: 1/1/3/2;
+  }
+}
+
+#bx-labels .bx-condition-fallback { display: none; }
+.class-mode .conceal #bx-labels .bx-condition-fallback { display: block; }

@@ -38,7 +38,7 @@ BenchLabs.define('chemicalcell', (kit, shell) => {
         shown
           ? '電子 ' + result.value + ' 個' + (result.active ? '　亜鉛 → 銅' : '')
           : '導線をつなごう',
-        cyan,
+        cyan, shown,
       );
     },
     grips() {

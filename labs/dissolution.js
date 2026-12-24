@@ -46,8 +46,8 @@ BenchLabs.define('dissolution', (kit, shell) => {
             const t = (progress + 0.04 * i) % 1;
             disc(4 * Math.sin(i * 13) * t, 4 - 12 * t, 0.24 * (1 - progress), '#ffffff', 4);
           }
-        label(0, 10, 'とけた量　' + fmt(result.value) + ' g', cyan);
-        label(0, 6.9, 'とけ残り　' + fmt(result.residue) + ' g', gold);
+        label(0, 10, 'とけた量　' + fmt(result.value) + ' g', cyan, true);
+        label(0, 6.9, 'とけ残り　' + fmt(result.residue) + ' g', gold, true);
       }
     },
     grips() {

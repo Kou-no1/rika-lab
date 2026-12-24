@@ -51,7 +51,7 @@ BenchLabs.define('conduction', (kit, shell) => {
       line(x, 0, x, 6, silver, 0.45, 4);
       disc(x, 0, 0.6, gold, 5);
       disc(x, 6, 1.15, gold, 5);
-      label(0, 11, shown ? '温度計　' + fmt(temperature()) + ' ℃' : '黄色の温度計を動かそう', gold);
+      label(0, 11, shown ? '温度計　' + fmt(temperature()) + ' ℃' : '黄色の温度計を動かそう', gold, shown);
       label(0, -9, '左から ' + fmt((probe * c.length) / 100) + ' cm ／ 全長 ' + c.length + ' cm');
       label(0, -12, '両端の温度を保ち、十分に待ったよ', cyan);
     },

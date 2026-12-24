@@ -46,7 +46,7 @@ BenchLabs.define('buoyancy', (kit, shell) => {
             : result.objectDensity > c.density
               ? '沈む'
               : '水中でつり合う',
-          gold,
+          gold, true,
         );
     },
     grips() {

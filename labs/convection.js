@@ -39,6 +39,7 @@ BenchLabs.define('convection', (kit, shell) => {
             ? '下の軽い水が上がる'
             : '上下の入れ替わりは起きにくい'
           : '上と下の温度を変えよう',
+        'white', shown,
       );
     },
     grips() {

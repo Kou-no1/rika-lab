@@ -59,6 +59,7 @@ BenchLabs.define('rgb', (kit, shell) => {
     drag(x, y) {
       const { c, drag, reset } = shell;
       const i = drag.i;
+      if (shell.locked(channels[i])) return;
       const dx = Math.max(-12, Math.min(12, x)),
         dy = Math.max(-9, Math.min(9, y));
       spots[i] = [dx, dy];

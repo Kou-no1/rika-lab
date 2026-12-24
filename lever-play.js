@@ -1,5 +1,5 @@
 const LeverPlay=(()=>{
-  function mount(root,core,reduced,formal,record){
+  function mount(root,core,reduced,formal,record,classroom){
     const get=id=>root.querySelector('#lv-'+id);
     const {slots,leverMasses:masses,color,evaluate,move}=LabWeights;
     const name=d=>(d<0?'左':'右')+Math.abs(d);
@@ -36,6 +36,51 @@ const LeverPlay=(()=>{
       </section>
       <div class="sw-bottom"><button id="lv-formal">左右1か所ずつの実験へ</button></div>
       <details><summary>おとなの方へ</summary>小6「てこの規則性」。左右6目盛りずつ、間隔はすべて同じです。各目盛りに10〜200gを最大12個まで追加できます。色と大きさは1個の重さを表します。はずす操作は下から1個ずつ、ドラッグは列ごと動かします。左右で「重さ × 支点からの目盛り」をそれぞれ足して比べます。棒の重心は支点にあり、フックの重さや摩擦は無視します。傾きの大きさや速さは模式的に示しています。ドラッグ先に別のおもりがあると入れ替わります。</details>`;
+    // In class each side has one mass, with 5 cm between notches.
+    let settings;
+    const side=d=>d<0?'leftDistance':'rightDistance';
+    const lesson=classroom&&ClassMode.controls(root,classroom,()=>start(classroom.conditions));
+    function start(values){
+      settings={...values};
+      loads={[-settings.leftDistance/5]:[settings.leftMass],[settings.rightDistance/5]:[settings.rightMass]};
+      clearTrial();
+      render(false,true);
+    }
+    if(classroom){
+      root.querySelector('.lv-tip').textContent='1目盛りは5 cm。左右に1個ずつかけます。';
+      const fields=document.createElement('div');
+      fields.className='class-lever';
+      get('choices').before(fields);
+      for(const v of core.experiments.lever.variables){
+        const label=document.createElement('b');
+        label.textContent=v.name;
+        const row=document.createElement('div');
+        row.className='bx-choices';
+        fields.append(label,row);
+        for(const value of v.values){
+          const button=document.createElement('button');
+          button.textContent=value+v.unit;
+          button.dataset.condition=v.id;
+          button.value=value;
+          button.disabled=classroom.lock.includes(v.id);
+          button.onclick=()=>start({...settings,[v.id]:value});
+          row.append(button);
+        }
+      }
+    }else ClassMode.teacher(root.lastElementChild,core,'lever',()=>{
+      const c={};
+      const fields=core.experiments.lever.variables;
+      for(const [sign,prefix] of [[-1,'left'],[1,'right']]){
+        const occupied=Object.keys(loads).map(Number).filter(d=>d*sign>0);
+        if(occupied.length!==1)continue;
+        const d=occupied[0],mass=loads[d].reduce((a,b)=>a+b,0),distance=Math.abs(d)*5;
+        if(fields.find(v=>v.id===prefix+'Mass').values.includes(mass)&&
+          fields.find(v=>v.id===prefix+'Distance').values.includes(distance)){
+          c[prefix+'Mass']=mass;c[prefix+'Distance']=distance;
+        }
+      }
+      return c;
+    });
     const canvas=get('canvas'),stage=get('stage');
     const grips=stage.querySelectorAll('.lv-grip');
     let wide=false,scale=1,offset=0,model,angle=0,animation,drag=null;
@@ -109,6 +154,7 @@ const LeverPlay=(()=>{
       get('state').classList.toggle('lv-balanced',show&&!sign&&totals[0]>0);
       get('products').innerHTML=!show?'手をはなして確かめよう':terms.map((t,i)=>`<div>${i?'右':'左'}　${t.join(' ＋ ')||'0'} ＝ <b>${totals[i]}</b></div>`).join('');
       toolbar();
+      if(classroom)root.querySelectorAll('[data-condition]').forEach(b=>b.setAttribute('aria-pressed',String(settings[b.dataset.condition]===+b.value)));
       if(!inFrame||immediate||!show||reduced||target===angle){angle=target;draw();return}
       const initialAngle=angle,start=performance.now();
       function animate(now){
@@ -142,6 +188,7 @@ const LeverPlay=(()=>{
     stage.onpointerdown=e=>{
       if(drag||e.button!==0||!e.target.classList.contains('lv-grip'))return;
       const [,y]=point(e),from=Number(e.target.dataset.slot);
+      if(classroom&&(!loads[from]||classroom.lock.includes(side(from))))return;
       const top=3+3.5*from*Math.sin(angle);
       drag={id:e.pointerId,from,to:from,base:loads,x:e.clientX,moved:false,tap:y>=top-1.6};
       stage.setPointerCapture(e.pointerId);
@@ -150,6 +197,7 @@ const LeverPlay=(()=>{
       if(!drag||drag.id!==e.pointerId||!drag.base[drag.from])return;
       if(!drag.moved&&Math.abs(e.clientX-drag.x)<4)return;
       const to=slot(point(e)[0])||drag.from;
+      if(classroom&&(to*drag.from<=0||Math.abs(to)>4))return;
       if(drag.moved&&drag.to===to)return;
       drag.moved=true;drag.to=to;
       stage.classList.add('held');
@@ -160,6 +208,11 @@ const LeverPlay=(()=>{
       const {from,moved,tap,base}=drag,next=loads;
       loads=base;drag=null;stage.classList.remove('held');
       if(e.type!=='pointerup')return render();
+      if(classroom){
+        if(moved)start({...settings,[side(from)]:Math.abs(+Object.keys(next).find(k=>Number(k)*from>0))*5});
+        else render();
+        return;
+      }
       if(moved)return commit(next);
       if(tap||!selected)apply(from);
       else{selected=loads[from].at(-1);toolbar()}
@@ -168,6 +221,7 @@ const LeverPlay=(()=>{
     root.querySelectorAll('[data-hole]').forEach(b=>b.onclick=()=>apply(Number(b.dataset.hole)));
     root.querySelectorAll('[data-mass]').forEach(b=>b.onclick=()=>{selected=Number(b.dataset.mass);toolbar()});
     function clearTrial(){
+      lesson?.reset();
       prediction='';revealed=false;get('feedback').textContent='';
     }
     get('free').onclick=()=>{
@@ -183,6 +237,7 @@ const LeverPlay=(()=>{
     get('run').onclick=()=>{
       if(free||revealed||!prediction||drag||!Object.keys(loads).length)return;
       revealed=true;
+      lesson?.done();
       render();
       const right=prediction===get('state').textContent||prediction==='つり合う'&&!evaluate(loads).sign;
       get('feedback').textContent='予想　'+prediction+'　'+(right?'予想どおり':'予想とちがった');
@@ -196,6 +251,7 @@ const LeverPlay=(()=>{
     get('zoom').onclick=()=>{wide=!wide;draw()};
     get('reset').onclick=()=>{challenge=0;wide=false;selected=10;commit(initial())};
     get('new').onclick=()=>{get('why').open=false;selected=10;commit(Object.fromEntries(Object.entries(tasks[challenge++%tasks.length]).map(([d,m])=>[d,[m]])))};
+    if(classroom)start(classroom.conditions);
     try{model=window.makeLever3D?.(canvas,fallback)}catch{}
     if(!model)fallback();
     const watch=new IntersectionObserver(entries=>{inFrame=entries.at(-1).isIntersecting});

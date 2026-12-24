@@ -29,7 +29,7 @@ BenchLabs.define('melting', (kit, shell) => {
           0.07,
         );
       }
-      label(0, 11, shown ? '残った氷 ' + fmt(result.remaining) + ' g' : '0℃の氷 ' + c.mass + ' g');
+      label(0, 11, shown ? '残った氷 ' + fmt(result.remaining) + ' g' : '0℃の氷 ' + c.mass + ' g', 'white', shown, '0℃の氷 ' + c.mass + ' g');
       line(-12, -8, 12, -8, silver);
       values('energy').forEach((v, i) =>
         bead(i * 4.8 - 12, -8, v === c.energy ? gold : silver, v === c.energy ? 2 : 0.65),

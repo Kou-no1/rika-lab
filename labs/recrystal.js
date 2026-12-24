@@ -27,7 +27,7 @@ BenchLabs.define('recrystal', (kit, shell) => {
         0,
         -12.4,
         shown ? '出てきた結晶 ' + fmt(result.value) + ' g' : '黄色のつまみで温度を選ぼう',
-        gold,
+        gold, shown,
       );
       if (shown && progress > 0) {
         const count = Math.ceil(result.value * 1.4);

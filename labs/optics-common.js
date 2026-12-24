@@ -48,7 +48,7 @@ function drawOptics(kit, shell, mirror) {
       12,
       side * 10,
       (mirror ? '反射 ' : '屈折 ') + Number(result.value.toFixed(1)) + '°',
-      cyan,
+      cyan, true,
     );
   }
 }

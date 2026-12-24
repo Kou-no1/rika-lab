@@ -1,5 +1,5 @@
 const SpringPlay={
- mount(root,core,reduced,record){
+ mount(root,core,reduced,record,classroom){
   const get=id=>root.querySelector('#sp-'+id);
   const [m,k]=core.experiments.spring.variables;
   root.innerHTML=`<section aria-label="ばねの実験">
@@ -28,6 +28,15 @@ const SpringPlay={
     <details><summary>おとなの方へ</summary>ものさしの0はおもりを外したときのばねの下端です。やわらかい順に20、40、80 N/m。動きは静止位置への移り変わりを表します。${core.experiments.spring.advanced} ${core.experiments.spring.assumption}</details>`;
   let mass=m.values[2],stiffness=k.values[0],value=0,frame,model,attached=false;
   const pin=get('pin'),canvas=get('canvas'),stage=get('stage'),records=[];
+  const lesson=classroom&&ClassMode.controls(root,classroom,()=>{start();reset()});
+  function start(){
+    ({mass,stiffness}=classroom.conditions);
+    for(const [key,attr] of [['mass','m'],['stiffness','k']]){
+      root.querySelectorAll('[data-sp-'+attr+']').forEach(b=>b.disabled=classroom.lock.includes(key));
+    }
+  }
+  if(classroom)start();
+  else ClassMode.teacher(root.querySelector('details:last-child:not(#sp-history)'),core,'spring',()=>({mass,stiffness}));
   let inFrame=true;
   function draw(){
     if(model)return model.draw(value,attached?mass:0);
@@ -42,6 +51,7 @@ const SpringPlay={
     model?.dispose();model=null;draw();
   }
   function reset(selected=false){
+    lesson?.reset();
     cancelAnimationFrame(frame);value=0;attached=false;
     get('result').textContent='';get('run').disabled=selected!==true;
     get('marker').style.top=(12+Number(pin.value))*100/26+'%';
@@ -73,6 +83,7 @@ const SpringPlay={
       const cm=Number(result.value.toFixed(3));
       get('result').textContent='のび '+cm+' cm　全体の長さ '+Number(result.length.toFixed(3))+' cm';
       get('result').textContent+='　予想との差 '+Number(Math.abs(cm-pin.value).toFixed(3))+' cm';
+      lesson?.done();
       record('spring',{mass,stiffness},pin.value+' cm',get('result').textContent);
       records.unshift(mass+' g ／ '+stiffness+' N/m　予想 '+pin.value+' cm → '+cm+' cm');
       get('history').hidden=false;

@@ -27,7 +27,7 @@ BenchLabs.define('density', (kit, shell) => {
       label(0, -12.4, '水の密度を 1 g/cm³ とする', cyan);
       if (!shown && !drag) label(5, 7, '水へ ↓');
       if (shown && t === 1)
-        label(4, 8, ratio < 1 ? '浮く' : ratio > 1 ? '沈む' : '水中で止まる', gold);
+        label(4, 8, ratio < 1 ? '浮く' : ratio > 1 ? '沈む' : '水中で止まる', gold, true);
     },
     grips() {
       const { shown } = shell;

@@ -437,6 +437,20 @@ function openClass(){
  const root=$('swing');
  const reduced=data.settings.reduceMotion||matchMedia('(prefers-reduced-motion: reduce)').matches;
  const record=(...args)=>{journal.save(...args);$('bench-warning').textContent=journal.error};
+ if(classroom.id==='pendulum'){
+   LabSwing.mount(root,C,{record,reduced,readBar:()=>'',bindReading:()=>{},classroom});
+   return;
+ }
+ if(classroom.id==='lever'){
+   root.innerHTML='<div id="sw-beam"></div>';
+   LeverPlay.mount($('sw-beam'),C,reduced,null,record,classroom);
+   return;
+ }
+ if(classroom.id==='spring'){
+   root.innerHTML='<div id="sw-coil"></div>';
+   SpringPlay.mount($('sw-coil'),C,reduced,record,classroom);
+   return;
+ }
  root.innerHTML='<div id="sw-bench"></div>';
  LabBench.mount($('sw-bench'),C,reduced,playTone,stopTone,record,classroom);
 }

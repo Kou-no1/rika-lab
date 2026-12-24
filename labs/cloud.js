@@ -32,7 +32,7 @@ BenchLabs.define('cloud', (kit, shell) => {
           : shown
             ? '上昇中 ' + Math.round(z) + ' m'
             : '空気を上に動かそう ↑',
-        cyan,
+        cyan, shown,
       );
     },
     grips() {

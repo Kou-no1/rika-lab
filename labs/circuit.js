@@ -37,7 +37,7 @@ BenchLabs.define('circuit', (kit, shell) => {
         bead(-10 + 20 * progress, 6, cyan, 0.95);
       }
       label(0, 13, c.closed ? 'スイッチを閉じたよ' : 'スイッチを開いたよ', gold);
-      label(0, -11, shown ? '電流 ' + fmt(result.value) + ' A' : 'スイッチを上下に動かそう', cyan);
+      label(0, -11, shown ? '電流 ' + fmt(result.value) + ' A' : 'スイッチを上下に動かそう', cyan, shown);
     },
     grips() {
       const { c } = shell;

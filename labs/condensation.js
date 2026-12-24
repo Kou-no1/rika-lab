@@ -21,7 +21,7 @@ BenchLabs.define('condensation', (kit, shell) => {
         for (let i = 0; i < 14 * progress; i++) {
           bead(i % 2 ? 4.6 : -10.6, 4 - Math.floor(i / 2) * 1.7, cyan, 0.65 + (i % 3) * 0.21);
         }
-      label(-2, -11, shown ? '露点 ' + fmt(result.dew) + '℃' : 'コップの外側を見よう', cyan);
+      label(-2, -11, shown ? '露点 ' + fmt(result.dew) + '℃' : 'コップの外側を見よう', cyan, shown);
     },
     grips() {
       const { c } = shell;

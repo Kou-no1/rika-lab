@@ -5,7 +5,7 @@ const LabSwing = (() => {
     const [length, mass] = core.experiments.pendulum.variables;
     const get = id => root.querySelector('#sw-' + id);
     const period = SwingMotion.period;
-    const amplitude=classroom?core.experiments.pendulum.variables[2]:{id:'angle',name:'振れ幅（片側）',unit:'°',values:[10,20,30,40,50,60]};
+    const amplitude={id:'angle',name:'振れ幅（片側）',unit:'°',values:[10,20,30,40,50,60]};
     function scaleImage(){
       const disk=document.createElement('canvas');
       disk.width=1024;disk.height=512;
@@ -93,9 +93,13 @@ const LabSwing = (() => {
 
     let settings=classroom&&{...classroom.conditions};
     const locked=()=>classroom?.lock.includes(variable.id);
+    const fixedDifference=classroom&&Object.keys(base).find(k=>classroom.conditions[k]!==base[k]&&classroom.lock.includes(k));
+    const options=[length,mass,amplitude];
+    const startVariable=()=>options.find(v=>settings[v.id]!==base[v.id])||
+      options.find(v=>!classroom.lock.includes(v.id))||length;
     const lesson=classroom&&ClassMode.controls(get('pane'),classroom,()=>{
       settings={...classroom.conditions};
-      select(length);
+      select(startVariable());
     });
     if(!classroom)ClassMode.teacher(get('pane').lastElementChild,core,'pendulum',()=>trial);
     let model, visible=false;
@@ -161,6 +165,7 @@ const LabSwing = (() => {
       get('tip').textContent=value?'背景を動かして見てみよう':variable===amplitude?'Bの球を左右に引いてみよう':variable===length?'Bの球を上下に動かそう':'球を上げると軽く、下げると重くなる';
       for (const el of [slider, pin, get('length'), get('mass'),get('angle')]) el.disabled = value;
       if(locked())slider.disabled=true;
+      if(fixedDifference)for(const v of options)get(v.id).disabled=value||v.id!==fixedDifference;
       get('run').textContent = value?'計測をやめる':'10往復をはかる ▶';
     }
     const math=get('math');
@@ -277,6 +282,10 @@ const LabSwing = (() => {
       restart();
     }
     function select(v) {
+      if(classroom){
+        if(fixedDifference&&v.id!==fixedDifference)return;
+        settings={...base,[v.id]:settings[v.id]};
+      }
       variable = v;
       get('zoom').hidden=v!==amplitude;
       if(zoomed)zoom(false);
@@ -318,7 +327,7 @@ const LabSwing = (() => {
     get('formal').onclick = () => formal({...trial});
     if(resume) get('resume').onclick = resume;
     if(reduced) root.classList.add("sw-reduced");
-    guess(); select(length);bindReading(speech);
+    guess(); select(classroom?startVariable():length);bindReading(speech);
     try{
       model=window.makeSwing3D?.(get('model'),edit,fallback,dial);
       if(model){

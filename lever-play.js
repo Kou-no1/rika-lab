@@ -67,7 +67,20 @@ const LeverPlay=(()=>{
           row.append(button);
         }
       }
-    }else ClassMode.teacher(root.lastElementChild,core,'lever',()=>core.defaults('lever'));
+    }else ClassMode.teacher(root.lastElementChild,core,'lever',()=>{
+      const c={};
+      const fields=core.experiments.lever.variables;
+      for(const [sign,prefix] of [[-1,'left'],[1,'right']]){
+        const occupied=Object.keys(loads).map(Number).filter(d=>d*sign>0);
+        if(occupied.length!==1)continue;
+        const d=occupied[0],mass=loads[d].reduce((a,b)=>a+b,0),distance=Math.abs(d)*5;
+        if(fields.find(v=>v.id===prefix+'Mass').values.includes(mass)&&
+          fields.find(v=>v.id===prefix+'Distance').values.includes(distance)){
+          c[prefix+'Mass']=mass;c[prefix+'Distance']=distance;
+        }
+      }
+      return c;
+    });
     const canvas=get('canvas'),stage=get('stage');
     const grips=stage.querySelectorAll('.lv-grip');
     let wide=false,scale=1,offset=0,model,angle=0,animation,drag=null;

@@ -31,7 +31,7 @@ BenchLabs.define('heatmix', (kit, shell) => {
         0,
         -13,
         shown ? '混ぜると ' + fmt(result.value) + '℃' : '水面の丸を上下に動かそう',
-        gold,
+        gold, shown,
       );
     },
     grips() {

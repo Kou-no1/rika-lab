@@ -59,7 +59,7 @@ with sync_playwright() as w:
     assert p.locator("#bench-notes article").count() == 2
     p.click("#home")
     urls = p.evaluate(
-        "()=>LabCore.ids.map(id=>location.href.split('#')[0]+ClassMode.build(LabCore,{id,conditions:LabCore.defaults(id),lock:Object.keys(LabCore.defaults(id)),hide:true}))"
+        "()=>LabCore.ids.map(id=>location.href.split('#')[0]+ClassMode.build(LabCore,{id,conditions:ClassMode.defaults(LabCore,id),lock:Object.keys(ClassMode.defaults(LabCore,id)),hide:true}))"
     )
     for url in urls:
         q = p.context.new_page()

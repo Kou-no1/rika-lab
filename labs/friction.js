@@ -26,8 +26,8 @@ BenchLabs.define('friction', (kit, shell) => {
         const span = 2 + result.value * 3;
         arrow(x, 4, x + span, 4, cyan);
         arrow(x, -8, x - span, -8, red);
-        label(0, 7, '引く力 → ' + fmt(result.value) + ' N', cyan);
-        label(0, -11, '← 摩擦力 ' + fmt(result.value) + ' N', '#ffaf99');
+        label(0, 7, '引く力 → ' + fmt(result.value) + ' N', cyan, true);
+        label(0, -11, '← 摩擦力 ' + fmt(result.value) + ' N', '#ffaf99', true);
       } else label(0, -10, '箱を右へ →', gold);
       label(0, 11, '動摩擦係数 ' + c.surface);
     },

@@ -42,10 +42,13 @@ const BenchLabs = (() => {
       for (const b of [a - 0.5, a + 0.5])
         line(X, Y, X - Math.cos(b), Y - Math.sin(b), color, width, 4, true);
     }
-    function label(x, y, t, tone = 'white') {
+    // Mark results in class mode only, retaining the normal bench markup.
+    function label(x, y, t, tone = 'white', result = false, conditionText = '') {
       shell.labels.push(
-        `<span style="left:${((x + 18) / 36) * 100}%;top:${((15 - y) / 30) * 100}%;color:${tone}">${t}</span>`,
+        `<span${shell.classroom && result ? ' data-result="true"' : ''} style="left:${((x + 18) / 36) * 100}%;top:${((15 - y) / 30) * 100}%;color:${tone}">${t}</span>`,
       );
+      if (shell.classroom && result && conditionText)
+        shell.labels.push(`<span class="bx-condition-fallback" style="left:${((x + 18) / 36) * 100}%;top:${((15 - y) / 30) * 100}%;color:${tone}">${conditionText}</span>`);
     }
     function wheel(x, y, t) {
       disc(x, y, 2.5, silver);

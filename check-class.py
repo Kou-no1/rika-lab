@@ -6,7 +6,7 @@ from playwright.sync_api import sync_playwright
 CONFIGS = """()=>LabCore.ids.flatMap(id=>{
  const fields=LabCore.experiments[id].variables;
  const conditions=Object.fromEntries(fields.map(v=>[v.id,v.values.at(-1)]));
- if(id==='pendulum')conditions.angle=5;
+ if(id==='pendulum')Object.assign(conditions,ClassMode.defaults(LabCore,id),{angle:60});
  const lock=fields.map(v=>v.id);
  if(!ClassMode.parse(LabCore,'#class='+id))return [];
  return [{id,conditions,hash:ClassMode.build(LabCore,{id,conditions,lock,hide:true})}]
@@ -49,7 +49,11 @@ def special(page, c):
     else:
         buttons = "[data-grams]"
         for key in values:
-            page.locator("#sw-" + key).click()
+            tab=page.locator("#sw-" + key)
+            if key!="angle":
+                assert tab.is_disabled()
+                continue
+            tab.click()
             assert page.locator("#sw-value").is_disabled()
             page.eval_on_selector(
                 "#sw-value", """el=>{el.value=0;el.dispatchEvent(new Event('input'))}"""
@@ -99,14 +103,17 @@ def exercise(page, config):
       else {pin.value=pin.max;pin.dispatchEvent(new Event('input'))}
     }""")
     page.locator("#bx-run").click()
-    hidden(page, "#bx-result,#bx-labels,#bx-record,#toast")
+    hidden(page, "#bx-result,#bx-record,#toast")
+    assert page.locator("#bx-labels").is_visible()
+    assert page.locator("#bx-labels [data-result]").evaluate_all("els=>els.every(el=>!el.getClientRects().length)")
     record = page.evaluate("JSON.parse(localStorage.getItem(BenchLog.KEY)).records[0]")
     assert record["experimentId"] == lab
     assert config["conditions"].items() <= record["conditions"].items(), record
     page.click("#class-show")
     assert page.locator("#bx-result").is_visible()
     page.click("#class-retry")
-    hidden(page, "#bx-result,#bx-labels,#bx-record")
+    hidden(page, "#bx-result,#bx-record")
+    assert page.locator("#bx-labels").is_visible()
 
 
 def hidden(page, selectors):

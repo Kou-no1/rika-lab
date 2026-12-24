@@ -20,6 +20,7 @@ const LabBench = {
     const { fmt, clip } = BenchLabs;
     const labs = BenchLabs.mount({
       core,
+      classroom: !!classroom,
       locked: (key) => classroom?.lock.includes(key),
       get,
       reset,

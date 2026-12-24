@@ -41,6 +41,7 @@ BenchLabs.define('ph', (kit, shell) => {
         shown
           ? result.property + ' ・ ' + result.indicator + ' ・ pH ' + result.value
           : 'スポイトを左右に動かそう',
+        'white', shown,
       );
     },
     grips() {

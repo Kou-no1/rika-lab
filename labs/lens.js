@@ -41,7 +41,7 @@ BenchLabs.define('lens', (kit, shell) => {
         line(0, h, v, H, '#ffb363', 0.15, 2, true);
         line(-u, h, v, H, '#eeffff', 0.14, 2, true);
         arrow(v, 0, v, H, cyan, 0.36);
-        label(Math.min(v, 13), H - 1.8, '像', cyan);
+        label(Math.min(v, 13), H - 1.8, '像', cyan, true);
       }
       label(0, -13, '太陽をレンズで見ない・光を集めない', gold);
     },

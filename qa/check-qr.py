@@ -17,6 +17,7 @@ with sync_playwright() as w:
         p.click("[data-lab3=buoyancy]")
         p.locator("#sw-bench>details>summary").click()
         p.locator("#sw-bench .class-maker>summary").click()
+        p.locator("#sw-bench .class-maker fieldset input").first.wait_for(state="visible")
         for el in p.locator("#sw-bench .class-maker fieldset input").all():
             el.check()
         url = p.locator("#sw-bench textarea").input_value()

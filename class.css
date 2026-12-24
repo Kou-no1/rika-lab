@@ -1,6 +1,6 @@
 body.class-mode > :is(header, footer, .skip, #toast),
 .class-mode :is(.bx-tabs, #sw-bench > details),
-.class-mode .conceal :is(#bx-labels, #bx-result, #bx-record) {
+.class-mode .conceal :is(#bx-labels [data-result], #bx-result, #bx-record) {
   display: none !important;
 }
 .class-mode #main {
@@ -122,3 +122,6 @@ body.class-mode > :is(header, footer, .skip, #toast),
     grid-area: 1/1/3/2;
   }
 }
+
+#bx-labels .bx-condition-fallback { display: none; }
+.class-mode .conceal #bx-labels .bx-condition-fallback { display: block; }

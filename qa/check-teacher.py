@@ -22,6 +22,11 @@ with sync_playwright() as w:
  const panel=parent.querySelector('.class-maker');
  if(!panel)throw Error(id);
  panel.open=true;await tick();
+ if(id==='lever'){
+   // Multiple positions on each side cannot be encoded; choose two valid locations.
+   if(panel.querySelector('textarea').value!==''||!panel.querySelector('.copy').disabled)throw Error('invalid lever URL');
+   for(const field of panel.querySelectorAll('fieldset'))field.querySelector('button').click();
+ }
  const url=panel.querySelector('textarea').value;
  const parsed=ClassMode.parse(LabCore,new URL(url).hash);
  if(!parsed||parsed.id!==id||!parsed.hide)throw Error(url);

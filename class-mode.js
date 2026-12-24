@@ -1,13 +1,28 @@
 const ClassMode = (() => {
+  const pendulumBase = { length: 40, mass: 100, angle: 10 };
+  function defaults(core, id) {
+    return id === 'pendulum' ? { ...pendulumBase } : core.defaults(id);
+  }
+  function fieldsFor(core, id) {
+    return core.experiments[id].variables.map(v => id === 'pendulum' && v.id === 'angle'
+      ? {...v, initial: 10, values: [10, 20, 30, 40, 50, 60]} : v);
+  }
+  function validate(core, id, conditions) {
+    if (id !== 'pendulum') return core.validateConditions(id, conditions);
+    if (!fieldsFor(core,id)[2].values.includes(conditions.angle) ||
+        Object.keys(pendulumBase).filter(k => conditions[k] !== pendulumBase[k]).length > 1)
+      throw Error('ふりこは1つの条件だけ変えます');
+    return {...core.validateConditions(id, {...conditions, angle:10}), angle:conditions.angle};
+  }
   function parse(core, hash) {
     if (!hash.startsWith('#class=') || hash.includes('&&') || hash.endsWith('&')) return null;
     const params = new URLSearchParams(hash.slice(1)),
       id = params.get('class');
     if (!core.ids.includes(id) || new Set(params.keys()).size !== params.size) return null;
-    const conditions = core.defaults(id);
+    const conditions = defaults(core, id);
     for (const [k, value] of params) {
       if (['class', 'lock', 'hide'].includes(k)) continue;
-      const field = core.experiments[id].variables.find((v) => v.id === k);
+      const field = fieldsFor(core,id).find((v) => v.id === k);
       if (!field) return null;
       conditions[k] = field.values.find((x) => String(x) === value);
     }
@@ -18,7 +33,7 @@ const ClassMode = (() => {
     try {
       return {
         id,
-        conditions: core.validateConditions(id, conditions),
+        conditions: validate(core, id, conditions),
         lock,
         hide: params.has('hide'),
       };
@@ -27,7 +42,7 @@ const ClassMode = (() => {
     }
   }
   function build(core, { id, conditions, lock = [], hide = false }) {
-    const fields = core.validateConditions(id, conditions);
+    const fields = validate(core, id, conditions);
     const params = new URLSearchParams({ class: id, ...fields });
     if (lock.length) params.set('lock', lock.join(','));
     if (hide) params.set('hide', '1');
@@ -43,9 +58,12 @@ const ClassMode = (() => {
     panel.ontoggle = () => {
       if (!panel.open) return;
       const c = { ...values() };
-      const fields = core.experiments[id].variables;
+      const fields = fieldsFor(core, id);
+      const incomplete = fields.some(v => !v.values.includes(c[v.id]));
       panel.innerHTML =
         '<summary>授業用URLをつくる</summary><p>最初の条件を選び、全員でそろえる項目にチェックを入れます。</p>' +
+        (id === 'pendulum' ? '<p>もとは40cm・100g・10°。変える条件は1つだけです。</p>' :
+          incomplete && id === 'lever' ? '<p>授業用は左右1か所ずつです。今の配置から設定できない側は、条件を選び直してください。</p>' : '') +
         fields
           .map(
             (v) =>
@@ -58,15 +76,23 @@ const ClassMode = (() => {
       function refresh() {
         const checked = [...panel.querySelectorAll('input:checked')].map((el) => el.value);
         const valid = Object.fromEntries(
-          fields.map((v) => [v.id, v.values.includes(c[v.id]) ? c[v.id] : v.initial]),
+          fields.map((v) => [v.id, v.values.includes(c[v.id]) ? c[v.id] : id === 'lever' ? undefined : v.initial]),
         );
         for (const b of panel.querySelectorAll('[data-field]')) {
           const f = fields.find((v) => v.id === b.dataset.field);
           b.setAttribute('aria-pressed', String(valid[f.id] === f.values[b.dataset.index]));
           b.onclick = () => {
+            if (id === 'pendulum') Object.assign(c, pendulumBase);
             c[f.id] = f.values[b.dataset.index];
             refresh();
           };
+        }
+        const ready = fields.every(v => valid[v.id] !== undefined);
+        panel.querySelector('.copy').disabled = project.disabled = !ready;
+        if (!ready) {
+          url.value = '';
+          status.textContent = '左右の重さと距離を選んでください';
+          return;
         }
         url.value =
           location.origin +
@@ -154,6 +180,6 @@ const ClassMode = (() => {
       },
     };
   }
-  return { parse, build, teacher, screen, controls };
+  return { parse, build, teacher, screen, controls, defaults, fieldsFor };
 })();
 if (typeof module !== 'undefined') module.exports = ClassMode;

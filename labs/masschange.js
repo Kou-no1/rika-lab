@@ -24,7 +24,7 @@ BenchLabs.define('masschange', (kit, shell) => {
       }
       label(0, 12, 'はじめの質量 100 g');
       label(7, -4, '気体 ' + c.gas + ' g');
-      label(0, -12, shown ? '枠の中 ' + result.value + ' g' : '黄色の枠を広げよう', gold);
+      label(0, -12, shown ? '枠の中 ' + result.value + ' g' : '黄色の枠を広げよう', gold, shown);
     },
     grips() {
       const { c } = shell;

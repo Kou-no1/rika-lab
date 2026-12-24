@@ -34,7 +34,7 @@ BenchLabs.define('pulley', (kit, shell) => {
       line(6.5, 10, 6.5, end, gold, 0.24);
       box(6.5, end, 4.6, 1.2, red, 2);
       if (shown) arrow(10, 6, 10, end, red);
-      if (shown) label(12.7, (6 + end) / 2, result.distance + 'cm');
+      if (shown) label(12.7, (6 + end) / 2, result.distance + 'cm', 'white', true);
       label(-9, y - 5, '↑ ' + c.height + 'cm', cyan);
       for (let d = 0; d <= 20; d += 5)
         line(-14, -10 + d * 0.35, -12.7, -10 + d * 0.35, d === c.height ? cyan : silver, 0.12);

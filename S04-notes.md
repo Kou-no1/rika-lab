@@ -92,3 +92,13 @@ v0.37.0 を公開。「物質を調べる」に3実験を追加。既存の計�
 - heat3d.src.js は鉄製スタンド・クランプ・棒・加熱器・温度計3本を描くだけで、温度は heat-play.js から受け取る（heat-model.js の値）。
 - swing3d.src.js から読み込み、swing3d.js に一緒にビルドする（Three.jsを二重に持たない）。three@0.186.1 と esbuild@0.28.2 で `esbuild swing3d.src.js --bundle --minify --outfile=swing3d.js`。
 - 視点は固定。影を落とす光は1灯、影1024、DPRは1.5まで、描画は状態が変わったときだけ。WebGL2が使えない、または途中で失われた場合は2Dの図にする。
+
+## v0.43.0（開発版・未公開）
+
+- 版を v0.43.0、キャッシュ名を manabitane-s04-v0430 にした。
+- 追加した配信ファイル: heat.css、heat-model.js、heat-log.js、heat-play.js（3Dは既存の swing3d.js に含む）。
+
+### 次の版以降（v0.43では実装しない）
+
+- v0.44: 空気の圧縮の小学校向け改修（kPaを問わず、体積と手ごたえで扱う）。
+- v0.44: 氷がとける実験の小学校向け改修（熱量ではなく、水の三態と温度の変化で扱う）。

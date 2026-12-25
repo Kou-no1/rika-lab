@@ -97,6 +97,7 @@ with sync_playwright() as pw:
     p.click('[data-ht-step="10"]')
     assert stored(p, HEAT) is None
     p.click('[data-ht-step="180"]')
+    assert '✓ 温まる順番' in p.text_content('#ht-missions')
     saved = stored(p, HEAT)
     assert len(saved['records']) == 1 and saved['completed'] == ['heatrod-order'], saved
     assert stored(p, 'manabitane.s04.bench.v1') is None
@@ -192,6 +193,20 @@ with sync_playwright() as pw:
         assert not errors, errors
         print('PASS class mode conceal and replay', '2D' if flat else '3D')
         ctx.close()
+
+    ctx = b.new_context(reduced_motion='reduce')
+    p = ctx.new_page()
+    p.goto(URL + '#class=heatrod&material=wood&heat=middle&tilt=tilted')
+    p.locator('.ht-stage').first.wait_for()
+    assert p.is_hidden('#ht-mission-box') and p.is_hidden('#ht-compare-box')
+    p.click('[data-ht-guess="0"]')
+    p.click('#ht-run')
+    assert p.is_visible('#ht-data') and p.is_hidden('#class-show')
+    p.click('[data-ht-step="10"]')
+    p.click('[data-ht-step="60"]')
+    assert p.text_content('#ht-clock') == 'じかん 60びょう' and p.is_hidden('[data-ht-step="10"]')
+    print('PASS class mode without hide')
+    ctx.close()
 
     # 2Dと3Dで同じ入力から同じ記録になる。
     results = []

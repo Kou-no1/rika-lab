@@ -1,5 +1,5 @@
 importScripts('./clips.js?v=0.42.0');
-const CACHE='manabitane-s04-v0420';const FILES=['./qrcode.js?v=0.42.0','./QR-LICENSE.txt','./class.css?v=0.42.0','./class-mode.js?v=0.42.0','./bench-log.js?v=0.42.0','./labs/kit.js?v=0.42.0',
+const CACHE='manabitane-s04-v0420';const FILES=['./qrcode.js?v=0.42.0','./QR-LICENSE.txt','./class.css?v=0.42.0','./class-mode.js?v=0.42.0','./heat.css?v=0.42.0','./heat-model.js?v=0.42.0','./heat-log.js?v=0.42.0','./heat-play.js?v=0.42.0','./bench-log.js?v=0.42.0','./labs/kit.js?v=0.42.0',
 './labs/optics-common.js?v=0.42.0',
 './labs/piston-common.js?v=0.42.0',
 './labs/pulley.js?v=0.42.0',

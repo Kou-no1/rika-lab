@@ -1,0 +1,187 @@
+"""金属の温まり方を実際の操作で調べる。python check-heat.py http://127.0.0.1:8344/ [画像の保存先]"""
+import os, sys, json
+from playwright.sync_api import sync_playwright
+
+URL = sys.argv[1]
+SHOTS = sys.argv[2] if len(sys.argv) > 2 else None
+HEAT = 'manabitane.s04.heatrod.v1'
+
+
+def overflow(p):
+    return p.evaluate('document.documentElement.scrollWidth - document.documentElement.clientWidth')
+
+
+def stored(p, key):
+    return p.evaluate('k => JSON.parse(localStorage.getItem(k) || "null")', key)
+
+
+def open_heat(p):
+    p.click('#sw-heat')
+    p.locator('#sw-heat-pane svg').first.wait_for()
+
+
+with sync_playwright() as pw:
+    b = pw.chromium.launch(executable_path=os.environ.get('CHROMIUM'), args=['--no-sandbox', '--enable-unsafe-swiftshader'])
+
+    # 1. 画面の幅
+    for width, height in [(320, 640), (390, 844), (768, 1024), (1366, 768)]:
+        ctx = b.new_context(viewport={'width': width, 'height': height}, has_touch=width < 800)
+        p = ctx.new_page()
+        errors = []
+        p.on('pageerror', lambda e: errors.append(str(e)))
+        p.on('console', lambda m: errors.append(m.text) if m.type == 'error' else None)
+        p.goto(URL)
+        assert '/ 78' in p.inner_text('#bench-stats')
+        open_heat(p)
+        assert overflow(p) <= 0, (width, 'overflow', overflow(p))
+        if SHOTS:
+            p.locator('#sw-heat-pane > section').screenshot(path=f'{SHOTS}/heat-{width}-idle.png')
+        p.click('[data-ht-guess="0"]')
+        p.click('#ht-run')
+        p.click('#ht-fast')
+        p.wait_for_function("document.querySelector('#ht-result').textContent.includes('40℃に なったのは')", timeout=30000)
+        assert overflow(p) <= 0, (width, 'overflow after')
+        p.click('#ht-again')
+        p.click('[data-ht-guess="0"]')
+        p.locator('#ht-run').scroll_into_view_if_needed()
+        p.click('#ht-run')
+        p.wait_for_timeout(900)
+        seen = p.evaluate("""() => { const r = document.querySelector('.ht-stage').getBoundingClientRect();
+            return (Math.min(r.bottom, innerHeight) - Math.max(r.top, 0)) / r.height }""")
+        assert seen >= 0.6, (width, 'rod visible after run', seen)
+        p.click('#ht-fast') if p.get_attribute('#ht-fast', 'aria-pressed') == 'false' else None
+        p.wait_for_function("document.querySelector('#ht-result').textContent.includes('40℃に なったのは')", timeout=30000)
+        if SHOTS:
+            p.locator('#sw-heat-pane > section').screenshot(path=f'{SHOTS}/heat-{width}-done.png')
+        assert not errors, errors
+        print('PASS width', width)
+        ctx.close()
+
+    # 2. 記録・ミッション・キーボード・ドラッグ・保存の分離（動きを減らす設定）
+    ctx = b.new_context(viewport={'width': 1024, 'height': 768}, reduced_motion='reduce')
+    p = ctx.new_page()
+    errors = []
+    p.on('pageerror', lambda e: errors.append(str(e)))
+    p.on('dialog', lambda d: d.accept())
+    p.goto(URL)
+    open_heat(p)
+    assert p.is_disabled('#ht-run')
+    # キーボード
+    grip = p.locator('[data-ht-grip="2"]')
+    grip.focus()
+    for _ in range(8):
+        p.keyboard.press('ArrowRight')
+    assert p.text_content('#ht-pos2') == '16cm', p.text_content('#ht-pos2')
+    # ドラッグ
+    box = p.locator('[data-ht-grip="1"]').bounding_box()
+    p.mouse.move(box['x'] + box['width'] / 2, box['y'] + box['height'] / 2)
+    p.mouse.down()
+    p.mouse.move(box['x'] + 120, box['y'] + box['height'] / 2, steps=8)
+    p.mouse.up()
+    moved = int(p.text_content('#ht-pos1')[:-2])
+    assert moved > 6, moved
+    p.click('[data-ht-guess="0"]')
+    p.click('#ht-run')
+    assert p.text_content('#ht-clock') == 'じかん 0びょう'
+    p.click('[data-ht-step="10"]')
+    assert stored(p, HEAT) is None
+    p.click('[data-ht-step="180"]')
+    saved = stored(p, HEAT)
+    assert len(saved['records']) == 1 and saved['completed'] == ['heatrod-order'], saved
+    assert stored(p, 'manabitane.s04.bench.v1') is None
+    assert 'heatrod' not in json.dumps(stored(p, 'manabitane.s04.v3'))
+    p.click('#ht-again')
+    assert p.is_hidden('#ht-data') and p.is_disabled('#ht-run')
+    # ななめ＋まん中
+    p.click('[data-ht-tilt="tilted"]')
+    p.click('[data-ht-heat="middle"]')
+    for _ in range(2):
+        p.click('[data-ht-move="1"][data-step="1"]')
+    assert p.text_content('#ht-pos1') == '15cm'
+    p.click('[data-ht-guess="0"]')
+    p.click('#ht-run')
+    p.click('[data-ht-step="180"]')
+    assert 'ななめでも' in p.text_content('#ht-result')
+    assert set(stored(p, HEAT)['completed']) == {'heatrod-order', 'heatrod-tilt'}, stored(p, HEAT)
+    if SHOTS:
+        p.locator('#sw-heat-pane > section').screenshot(path=f'{SHOTS}/heat-tilt-middle.png')
+    # くらべる（銅とアルミ、同じ時間と目盛り）
+    p.click('#ht-again')
+    p.click('#ht-compare-box summary')
+    p.click('[data-ht-compare="aluminum"]')
+    assert p.locator('.ht-stage').count() == 2
+    p.click('[data-ht-guess="1"]')
+    p.click('#ht-run')
+    p.click('[data-ht-step="60"]')
+    assert p.locator('#ht-graphs figure').count() == 2
+    if SHOTS:
+        p.locator('#sw-heat-pane > section').screenshot(path=f'{SHOTS}/heat-compare.png')
+    # 研究記録と再読込
+    p.reload()
+    assert '/ 78' in p.inner_text('#bench-stats')
+    p.click('#notebook')
+    assert p.locator('#heat-notes article').count() == 2
+    p.locator('[data-delete-heat]').first.click()
+    assert p.locator('#heat-notes article').count() == 1
+    with p.expect_download() as dl:
+        p.click('#export')
+    backup = json.load(open(dl.value.path()))
+    assert len(backup['heatrod']['records']) == 1 and 'heatrod' not in json.dumps(backup['bench'])
+    p.evaluate('localStorage.clear()')
+    p.reload()
+    p.click('#notebook')
+    p.set_input_files('input[type=file][accept*=json]', dl.value.path())
+    p.wait_for_function("document.querySelectorAll('#heat-notes article').length === 1")
+    assert not errors, errors
+    print('PASS records, missions, keyboard, drag, backup')
+    ctx.close()
+
+    # 3. 授業モード：開示前は温度に関するものを出さない。開示後は0秒から。
+    ctx = b.new_context(viewport={'width': 1024, 'height': 768}, reduced_motion='reduce')
+    p = ctx.new_page()
+    errors = []
+    p.on('pageerror', lambda e: errors.append(str(e)))
+    p.goto(URL + '#class=heatrod&material=copper&heat=end&tilt=flat&lock=material,heat&hide=1')
+    p.locator('#sw-heat-pane svg').first.wait_for()
+
+    def concealed():
+        assert p.is_hidden('#ht-data') and p.locator('#ht-rows tr').count() == 0 and p.locator('#ht-graphs svg').count() == 0
+        assert p.text_content('#ht-clock') == ''
+        fills = p.eval_on_selector_all('.ht-art rect[y="110"]', 'els => [...new Set(els.map(e => e.getAttribute("fill")))]')
+        assert fills == ['#b9c4ca'], fills
+        assert '℃に' not in p.inner_text('#sw-heat-pane').replace('40℃に なるのは', '').replace('40℃に なった', '')
+
+    concealed()
+    assert p.is_disabled('[data-ht-material="wood"]') and p.is_disabled('[data-ht-heat="middle"]')
+    p.click('[data-ht-guess="2"]')
+    p.click('#ht-run')
+    concealed()
+    assert stored(p, HEAT) is None
+    p.click('#class-show')
+    assert p.text_content('#ht-clock') == 'じかん 0びょう'
+    assert [c.split('℃')[0].split('\t')[-1] for c in p.locator('#ht-rows tr td:first-of-type').all_text_contents()] == ['20', '20', '20']
+    p.click('[data-ht-step="180"]')
+    assert len(stored(p, HEAT)['records']) == 1
+    p.click('#ht-again')
+    assert p.text_content('#ht-clock') == 'じかん 0びょう' and p.is_disabled('[data-ht-guess="0"]')
+    p.click('[data-ht-step="180"]')
+    assert len(stored(p, HEAT)['records']) == 1
+    p.click('#class-retry')
+    concealed()
+    assert p.is_enabled('[data-ht-guess="0"]')
+    assert not errors, errors
+    print('PASS class mode conceal and replay')
+
+    # 4. 授業用URLを作る側とQR
+    p2 = ctx.new_page()
+    p2.goto(URL)
+    open_heat(p2)
+    p2.click('.ht-adult summary')
+    p2.click('.ht-adult .class-maker summary')
+    url = p2.input_value('.ht-adult textarea')
+    assert url.endswith('#class=heatrod&material=copper&heat=end&tilt=flat&hide=1'), url
+    p2.click('.class-maker >> text=QRコードを表示')
+    assert p2.locator('dialog.class-qr svg').count() == 1
+    print('PASS teacher URL and QR')
+    ctx.close()
+    b.close()

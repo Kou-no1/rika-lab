@@ -158,7 +158,7 @@ const ClassMode = (() => {
       location.hash = '';
     };
   }
-  function controls(root, config, again) {
+  function controls(root, config, again, reveal) {
     const bar = document.createElement('div');
     bar.className = 'class-actions';
     bar.innerHTML =
@@ -169,7 +169,10 @@ const ClassMode = (() => {
       root.classList.toggle('conceal', hidden);
       show.hidden = true;
     }
-    show.onclick = () => mask(false);
+    show.onclick = () => {
+      mask(false);
+      reveal?.();
+    };
     bar.lastElementChild.onclick = again;
     mask(true);
     return {

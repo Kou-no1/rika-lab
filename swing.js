@@ -1,6 +1,6 @@
 const LabSwing = (() => {
   const goal = 10;
-  function mount(root, core, { record, playTone, stopTone, reduced, formal, leverFormal, real, resume, more, readBar, bindReading, classroom }) {
+  function mount(root, core, { record, playTone, stopTone, reduced, formal, leverFormal, real, resume, more, readBar, bindReading, classroom, heatRecord }) {
     const base = { ...core.defaults('pendulum'), length: 40 };
     const [length, mass] = core.experiments.pendulum.variables;
     const get = id => root.querySelector('#sw-' + id);
@@ -45,7 +45,7 @@ const LabSwing = (() => {
       <b id="sw-size${i}"></b><span id="sw-count${i}"></span></div>`;
     root.innerHTML = `
       ${resume?'<button id="sw-resume">実物実験のつづきから →</button>':''}
-      <div class="sw-pair sw-tabs"><button id="sw-tab" aria-pressed="true">ふりこを振る</button><button id="sw-lever" aria-pressed="false">てこをつり合わせる</button><button id="sw-spring" aria-pressed="false">ばねをのばす</button><button id="sw-labs" aria-pressed="false">滑車・浮力・光</button><button id="sw-morelab" aria-pressed="false">水・音・熱</button><button id="sw-matter" aria-pressed="false">物質を調べる</button><button id="sw-forces" aria-pressed="false">力・音・空気</button><button id="sw-weather" aria-pressed="false">天気と対流</button><button id="sw-thermal" aria-pressed="false">熱と変化</button><button id="sw-chemistry" aria-pressed="false">電気・化学</button></div><div id="sw-bench" hidden></div><div id="sw-coil" hidden></div>
+      <div class="sw-pair sw-tabs"><button id="sw-tab" aria-pressed="true">ふりこを振る</button><button id="sw-lever" aria-pressed="false">てこをつり合わせる</button><button id="sw-spring" aria-pressed="false">ばねをのばす</button><button id="sw-heat" aria-pressed="false">金属の温まり方</button><button id="sw-labs" aria-pressed="false">滑車・浮力・光</button><button id="sw-morelab" aria-pressed="false">水・音・熱</button><button id="sw-matter" aria-pressed="false">物質を調べる</button><button id="sw-forces" aria-pressed="false">力・音・空気</button><button id="sw-weather" aria-pressed="false">天気と対流</button><button id="sw-thermal" aria-pressed="false">熱と変化</button><button id="sw-chemistry" aria-pressed="false">電気・化学</button></div><div id="sw-bench" hidden></div><div id="sw-coil" hidden></div><div id="sw-heat-pane" hidden></div>
       <div id="sw-beam" hidden></div>
       <div id="sw-pane">
       <section aria-label="ふりこの仮想実験">
@@ -355,18 +355,19 @@ const LabSwing = (() => {
       }
     });
     watch.observe(scene);
-    let beam,spring,bench;
+    let beam,spring,bench,heat;
     const benchTabs=['labs','morelab','matter','forces','weather','thermal','chemistry'];
     function switchLab(tab){
       if(get(tab).getAttribute('aria-pressed')==='true')return;
       if(running){paused=reduced;update()}
-      for(const [button,panel] of [['tab','pane'],['lever','beam'],['spring','coil'],['labs','bench']]){
+      for(const [button,panel] of [['tab','pane'],['lever','beam'],['spring','coil'],['heat','heat-pane'],['labs','bench']]){
         get(panel).hidden=tab!==button;
         get(button).setAttribute('aria-pressed',String(tab===button));
       }
       cancelAnimationFrame(frame);
       for(const key of benchTabs)get(key).setAttribute('aria-pressed',String(tab===key));
       bench?.stop();
+      heat?.stop();
       if(benchTabs.includes(tab)){
         get("bench").hidden=false;
         if(!bench)bench=LabBench.mount(get("bench"),core,reduced,playTone,stopTone,record);
@@ -375,6 +376,9 @@ const LabSwing = (() => {
       }else if(tab==='lever'){
         if(!beam)beam=LeverPlay.mount(get('beam'),core,reduced,leverFormal,record);
         beam.redraw();
+      }else if(tab==='heat'){
+        if(!heat)heat=HeatPlay.mount(get('heat-pane'),core,{reduced,record:heatRecord});
+        heat.redraw();
       }else if(tab==='spring'){
         if(!spring)spring=SpringPlay.mount(get('coil'),core,reduced,record);
         spring.redraw();
@@ -383,8 +387,8 @@ const LabSwing = (() => {
         if(!paused)restart();
       }
     }
-    for(const tab of ['tab','lever','spring',...benchTabs])get(tab).onclick=()=>switchLab(tab);
-    return () => {watch.disconnect();cancelAnimationFrame(frame);model?.dispose();beam?.dispose();spring?.dispose();bench?.dispose()};
+    for(const tab of ['tab','lever','spring','heat',...benchTabs])get(tab).onclick=()=>switchLab(tab);
+    return () => {watch.disconnect();cancelAnimationFrame(frame);model?.dispose();beam?.dispose();spring?.dispose();heat?.dispose();bench?.dispose()};
   }
   return {mount};
 })();

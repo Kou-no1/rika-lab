@@ -58,3 +58,22 @@ v0.37.0 を公開。「物質を調べる」に3実験を追加。既存の計�
 3. bench.js の const groups に id を1件加える。タブ内の順番と同じ順番で index.html に script を加える。kit.js、共通部品、各実験、bench.js の順序を保つ。
 4. sw.js の FILES に同じ版付き URL を加える。公開版の更新時はキャッシュ名、全 URL、フッターの版をそろえる。
 5. node --test test*.cjs と HTTP サーバー上での画面検査を行う。例として python -m http.server 8200 を起動し、別の端末で python check-golden.py http://127.0.0.1:8200/ を実行する。qa/golden-v040.json は公開版26実験の比較専用。新規実験の期待値は別途検査し、集計・件数の検査も確認する。
+
+## v0.43 開発: 金属の温まり方の計算モデル（heat-model.js）
+
+一次元の棒の非定常熱伝導に、側面からの放熱を加えた模型。棒は長さ20 cm、直径8 mm。室温と初期温度は20℃、加熱器は幅1 cmで80℃に固定（炎ではない）。放熱係数は10 W/(m²·K)の仮定値。両端からの放熱と、物性の温度による変化は省略する。
+
+| 材料 | 熱伝導率 W/(m·K) | 密度 kg/m³ | 比熱 J/(kg·K) | 出典の表記 |
+| --- | ---: | ---: | ---: | --- |
+| 銅 | 401 | 8933 | 385 | Pure copper, 300 K |
+| アルミニウム | 237 | 2702 | 903 | Pure aluminum, 300 K |
+| ステンレス | 14.9 | 7900 | 477 | AISI 304, 300 K |
+| 木 | 0.12 | 510 | 1380 | Softwoods (fir, pine), 300 K, 木目に直交 |
+
+出典は Incropera, Fundamentals of Heat and Mass Transfer 付録A。参照した掲載ページ: 金属 https://www.oreilly.com/library/view/thermal-spreading-and/9781394187522/b03.xhtml 、木 https://es.scribd.com/document/398809124/App-AThermophysical-Properties-of-Matter-pdf
+
+計算は幅2.5 mmの有限体積法（陽解法）。検査は test-heat.cjs（半無限体の解、フィンの定常解、熱の収支、40℃到達時間、左右対称、放熱係数を変えた順序）。
+実物の木は炎で温めると燃える。この模型の「木」は80℃の加熱器で温めた場合だけを表す。
+既存の「熱伝導」（定常の熱流量）は発展教材として変更しない。
+
+ミッションの判定: heatrod-order は端を温め、加熱器から2 cm以上・互いに3 cm以上離した3本がすべて40℃に届いたとき。heatrod-tilt はななめにして中央を温め、左右同じ距離（2 cm以上）の2本が40℃に届いたとき。

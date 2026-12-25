@@ -33,6 +33,8 @@ const HeatPlay = (() => {
     let phase = 'idle', time = 0, playing = false, fast = false, recorded = false, hidden = false;
     let rods = [], times = [], samples = [], frame = 0, last = 0, dragging = null;
     const get = (id) => root.querySelector('#ht-' + id);
+    // 3Dが使えるときは heat3d、使えなければ同じ座標の2Dの図を描く。
+    let views = [], flat = typeof window.createHeat3D !== 'function';
     const choice = (name, key, value, label) =>
       `<button type="button" data-ht-${name}="${value}"${locked(key) ? ' disabled' : ''}>${label}</button>`;
     root.innerHTML = `<section aria-label="金属の温まり方の実験">
@@ -165,6 +167,20 @@ const HeatPlay = (() => {
       const d = (cm - 10) * 17;
       return [200 + d * Math.cos(angle) + lift * Math.sin(angle), 118 + d * Math.sin(angle) - lift * Math.cos(angle)];
     }
+    function locate(cm, lift = 0) {
+      return views[0] ? views[0].project(conditions.tilt === 'tilted', cm, lift / 17) : point(cm, lift);
+    }
+    function scene(rod) {
+      const show = !hiding() && !concealed();
+      const [from, to] = HeatModel.HEAT[conditions.heat];
+      const temps = show ? Array.from({ length: 80 }, (_, i) => rod.at((i + 0.5) / 4)) : null;
+      return {
+        tilted: conditions.tilt === 'tilted', from, to, sensors: [...sensors],
+        cells: temps && temps.map(color),
+        hot: temps && temps.map((t) => t >= HeatModel.MARK),
+        levels: show ? sensors.map((x) => (rod.at(x) - 20) / 60) : null,
+      };
+    }
     function rodSvg(rod, k) {
       const show = !hiding() && !concealed();
       const tilt = conditions.tilt === 'tilted' ? -12 : 0;
@@ -199,23 +215,62 @@ const HeatPlay = (() => {
       const name = HeatModel.MATERIALS[rods[k].material].name;
       return `<figure><figcaption>${name}の ぼうの 温度（℃）</figcaption><svg viewBox="0 0 360 172" role="img" aria-label="${name}の ぼうの 時間と 温度の グラフ">${grid}${lines}</svg></figure>`;
     }
+    function disposeViews() {
+      views.forEach((v) => v?.dispose());
+      views = [];
+    }
+    function useFlat() {
+      if (flat) return;
+      flat = true;
+      disposeViews();
+      get('rods').innerHTML = '';
+      render();
+    }
     function drawRods() {
       const box = get('rods');
       if (box.children.length !== rods.length) {
+        disposeViews();
         box.innerHTML = rods.map(() => '<div class="ht-stage"><div class="ht-art"></div></div>').join('');
         box.firstElementChild.insertAdjacentHTML('beforeend',
           NAMES.map((n, i) => `<button type="button" class="ht-grip" data-ht-grip="${i}" role="slider" aria-valuemin="1" aria-valuemax="19">${n}</button>`).join('') +
           '<button type="button" class="ht-grip ht-fire" data-ht-grip="heat" aria-label="加熱器を動かす">↔</button>');
         bindGrips(box.firstElementChild);
+        if (!flat) {
+          rods.forEach((_, k) => {
+            const art = box.children[k].firstElementChild;
+            art.innerHTML = `<canvas id="ht-canvas-${root.id}-${k}" role="img"></canvas><span class="ht-tag"></span><span class="ht-tag ht-tag-heater">80℃の加熱器</span>`;
+            try { views[k] = window.createHeat3D(art.firstElementChild, useFlat); } catch { views[k] = null; }
+          });
+          if (rods.some((_, k) => !views[k])) {
+            flat = true;
+            disposeViews();
+          }
+        }
       }
-      rods.forEach((rod, k) => { box.children[k].firstElementChild.innerHTML = rodSvg(rod, k); });
+      get('kind').textContent = flat ? '2D' : '3D';
+      rods.forEach((rod, k) => {
+        const art = box.children[k].firstElementChild;
+        if (flat) {
+          art.innerHTML = rodSvg(rod, k);
+          return;
+        }
+        views[k].draw(scene(rod));
+        const name = HeatModel.MATERIALS[rod.material].name + 'の ぼう';
+        const [from, to] = HeatModel.HEAT[conditions.heat];
+        art.querySelector('canvas').setAttribute('aria-label', name + '。' + (conditions.heat === 'end' ? 'はし' : 'まん中') + 'を 温めます');
+        art.querySelector('.ht-tag').textContent = name;
+        const [x, y] = views[k].project(conditions.tilt === 'tilted', to, -1.5);
+        const label = art.querySelector('.ht-tag-heater');
+        label.style.left = x / 4 + 1 + '%';
+        label.style.top = y / 2.1 + '%';
+      });
     }
     function placeGrips() {
       const stage = get('rods').firstElementChild;
       stage.querySelectorAll('[data-ht-grip]').forEach((grip) => {
         const key = grip.dataset.htGrip;
         const [from, to] = HeatModel.HEAT[conditions.heat];
-        const [x, y] = key === 'heat' ? point((from + to) / 2, -56) : point(sensors[key], 78 - key * 9);
+        const [x, y] = key === 'heat' ? locate((from + to) / 2, -56) : locate(sensors[key], 78 - key * 9);
         grip.style.left = x / 4 + '%';
         grip.style.top = y / 2.1 + '%';
         grip.disabled = phase !== 'idle' || (key === 'heat' && locked('heat'));
@@ -252,7 +307,7 @@ const HeatPlay = (() => {
       const along = (e) => {
         const r = stage.getBoundingClientRect();
         const x = (e.clientX - r.left) / r.width * 400, y = (e.clientY - r.top) / r.height * 210;
-        const [ax, ay] = point(0), [bx, by] = point(20);
+        const [ax, ay] = locate(0), [bx, by] = locate(20);
         return ((x - ax) * (bx - ax) + (y - ay) * (by - ay)) / ((bx - ax) ** 2 + (by - ay) ** 2) * 20;
       };
       stage.querySelectorAll('[data-ht-grip]').forEach((grip) => {
@@ -395,6 +450,7 @@ const HeatPlay = (() => {
       redraw: render,
       dispose() {
         stop();
+        disposeViews();
         document.removeEventListener('visibilitychange', onHide);
       },
     };

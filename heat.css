@@ -24,3 +24,7 @@
 #sw-heat-pane .ht-scene #ht-data{background:white;color:#16394c;border-radius:14px;padding:8px}
 #sw-heat-pane .ht-scene #ht-result{margin:4px 0}
 #sw-heat-pane .ht-scene .ht-time{margin-top:0}
+.ht-art{position:absolute;inset:0}
+.ht-art canvas{display:block;width:100%;height:100%}
+.ht-tag{position:absolute;left:2%;top:3%;color:#14384c;font-weight:700;font-size:13px;pointer-events:none}
+.ht-tag-heater{color:#5d2213;font-size:11px;white-space:nowrap}

@@ -86,3 +86,9 @@ v0.37.0 を公開。「物質を調べる」に3実験を追加。既存の計�
 - 保存キーは `manabitane.s04.heatrod.v1`（最大100件）。既存の実験台の記録と本体の保存には書かない。バックアップには `heatrod` の項目を足し、復元は追加だけにする。
 - 授業URLは `#class=heatrod&material=copper&heat=end&tilt=flat`。`hide=1` では「結果を見る」まで温度に関する表示を出さず、開示後は0秒から同じ条件を見直す。記録は最初の観察を終えたとき1回だけ。
 - 画面の検査: HTTPサーバーを起動して `python check-heat.py http://127.0.0.1:8200/`。
+
+### 3Dの装置（v0.43 PR-3）
+
+- heat3d.src.js は鉄製スタンド・クランプ・棒・加熱器・温度計3本を描くだけで、温度は heat-play.js から受け取る（heat-model.js の値）。
+- swing3d.src.js から読み込み、swing3d.js に一緒にビルドする（Three.jsを二重に持たない）。three@0.186.1 と esbuild@0.28.2 で `esbuild swing3d.src.js --bundle --minify --outfile=swing3d.js`。
+- 視点は固定。影を落とす光は1灯、影1024、DPRは1.5まで、描画は状態が変わったときだけ。WebGL2が使えない、または途中で失われた場合は2Dの図にする。

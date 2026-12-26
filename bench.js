@@ -87,7 +87,15 @@ const LabBench = {
       pin = get('pin');
     const handles = document.createElement('div');
     stage.append(handles);
-    const lesson = classroom && ClassMode.controls(root, classroom, () => select(classroom.id));
+    // 小さい画面では結果がボタンより上の装置に出るので、見える位置へもどす。
+    function showStage() {
+      if (!matchMedia('(max-width: 720px)').matches) return;
+      const box = stage.getBoundingClientRect();
+      if (Math.min(box.bottom, innerHeight) - Math.max(box.top, 0) < box.height * 0.6) {
+        stage.scrollIntoView({ block: 'nearest', behavior: reduced ? 'auto' : 'smooth' });
+      }
+    }
+    const lesson = classroom && ClassMode.controls(root, classroom, () => select(classroom.id), showStage);
     function syncHandles() {
       if (drag) return;
       const targets = active.grips();
@@ -287,6 +295,8 @@ const LabBench = {
         if (progress < 1) frame = requestAnimationFrame(animate);
       }
       animate(start);
+      // 結果をかくす授業では「結果を見る」を押すまで動かさない。
+      if (!root.classList.contains('conceal')) showStage();
     };
     function point(e) {
       const r = stage.getBoundingClientRect();

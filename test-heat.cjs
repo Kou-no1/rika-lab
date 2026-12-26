@@ -90,6 +90,16 @@ test('the order of materials does not depend on the assumed heat loss', () => {
   }
 });
 
+test('the order of 40 C arrival times does not depend on the assumed heat loss', () => {
+  // とどかない場合は、いちばん遅いものとして数える。
+  for (const h of [5, 10, 25]) {
+    const times = Object.keys(H.MATERIALS).map((material) =>
+      H.reachTimes({ material, heat: 'end', sensors: [5], duration: 900, h })[0] ?? Infinity);
+    assert.ok(times[0] < times[1] && times[1] < times[2] && times[2] <= times[3], `${h} ${times}`);
+    assert.ok(Number.isFinite(times[1]), `${h} ${times}`);
+  }
+});
+
 test('results do not depend on how often the screen asks', () => {
   const a = H.createRod({ material: 'copper' }), b = H.createRod({ material: 'copper' });
   a.advance(60);

@@ -16,12 +16,17 @@ const HeatLog = (() => {
     const conditions = model.validConditions(r.conditions);
     check(sensorsOk(r.sensors));
     check(r.compare === null || (Object.hasOwn(model.MATERIALS, r.compare) && r.compare !== conditions.material));
-    check(Array.isArray(r.times) && r.times.length === 3 &&
-      r.times.every((t) => t === null || (Number.isFinite(t) && t >= 0 && t <= model.DURATION)));
+    const timesOk = (list) => Array.isArray(list) && list.length === 3 &&
+      list.every((t) => t === null || (Number.isFinite(t) && t >= 0 && t <= model.DURATION));
+    check(timesOk(r.times));
+    // くらべた棒の時間。この項目がない記録も読めるようにする。
+    const compareTimes = r.compareTimes ?? null;
+    check(compareTimes === null || (r.compare !== null && timesOk(compareTimes)));
     check(Number.isInteger(r.prediction) && r.prediction >= 0 && r.prediction < 3);
     return {
       id: r.id, date: r.date, modelVersion: MODEL, conditions,
-      sensors: [...r.sensors], compare: r.compare, times: [...r.times], prediction: r.prediction,
+      sensors: [...r.sensors], compare: r.compare, times: [...r.times],
+      compareTimes: compareTimes && [...compareTimes], prediction: r.prediction,
     };
   }
   function normalize(value) {

@@ -53,7 +53,7 @@ test('restoring a backup only adds records', () => {
   assert.equal(b.prepareRestore({}), null);
 });
 
-// v0.42の core.js と bench-log.js はこの版で変更していない。追加の項目があっても読めることを確かめる。
+// bench-log.js はv0.42から変更せず、core.js の変更は学年表示だけ。追加の項目があっても読めることを確かめる。
 test('a v0.43 backup still restores with the unchanged v0.42 readers', () => {
   const log = HeatLog.open(memory());
   log.add(entry('a'));

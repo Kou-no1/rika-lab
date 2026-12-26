@@ -173,11 +173,17 @@ const ClassMode = (() => {
     // 小さい画面：装置を、下に固定したボタンより上の見える位置にする。
     function showApparatus() {
       if (!matchMedia('(max-width: 720px), (max-height: 800px)').matches) return;
-      const target = ['#bx-stage', '.ht-stage', '.lv-scene canvas', '.lv-scene svg', '.sw-scene canvas', '.sw-scene', '.lv-scene']
-        .flatMap((selector) => [...root.querySelectorAll(selector)])
-        .find((el) => el.getBoundingClientRect().height > 0);
-      if (!target) return;
-      const box = target.getBoundingClientRect();
+      const visible = (selector) => [...root.querySelectorAll(selector)]
+        .map((el) => el.getBoundingClientRect()).filter((r) => r.height > 0);
+      // 2Dのふりこは場面全体ではなく、AとBの図をまとめた範囲を基準にする。
+      const rigs = visible('.sw-rig svg');
+      let box = ['#bx-stage', '.ht-stage', '.lv-scene canvas', '.lv-scene svg', '.sw-scene canvas', '.sw-scene', '.lv-scene']
+        .flatMap(visible)[0];
+      if (rigs.length) {
+        const top = Math.min(...rigs.map((r) => r.top)), end = Math.max(...rigs.map((r) => r.bottom));
+        box = { top, bottom: end, height: end - top };
+      }
+      if (!box) return;
       const bottom = bar.classList.contains('waiting') ? bar.getBoundingClientRect().top : innerHeight;
       if (box.top >= 0 && box.bottom <= bottom) return;
       scrollBy({ top: box.top - Math.max(0, (bottom - box.height) / 2), behavior: 'instant' });

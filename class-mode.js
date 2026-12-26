@@ -168,10 +168,24 @@ const ClassMode = (() => {
     function mask(hidden) {
       root.classList.toggle('conceal', hidden);
       show.hidden = true;
+      bar.classList.remove('waiting');
+    }
+    // 小さい画面：装置を、下に固定したボタンより上の見える位置にする。
+    function showApparatus() {
+      if (!matchMedia('(max-width: 720px), (max-height: 800px)').matches) return;
+      const target = ['#bx-stage', '.ht-stage', '.lv-scene canvas', '.lv-scene svg', '.sw-scene canvas', '.sw-scene', '.lv-scene']
+        .flatMap((selector) => [...root.querySelectorAll(selector)])
+        .find((el) => el.getBoundingClientRect().height > 0);
+      if (!target) return;
+      const box = target.getBoundingClientRect();
+      const bottom = bar.classList.contains('waiting') ? bar.getBoundingClientRect().top : innerHeight;
+      if (box.top >= 0 && box.bottom <= bottom) return;
+      scrollBy({ top: box.top - Math.max(0, (bottom - box.height) / 2), behavior: 'instant' });
     }
     show.onclick = () => {
       mask(false);
       reveal?.();
+      requestAnimationFrame(showApparatus);
     };
     bar.lastElementChild.onclick = again;
     mask(true);
@@ -180,6 +194,8 @@ const ClassMode = (() => {
       done() {
         mask(config.hide);
         show.hidden = !config.hide;
+        bar.classList.toggle('waiting', config.hide);
+        if (config.hide) requestAnimationFrame(showApparatus);
       },
     };
   }

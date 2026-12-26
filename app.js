@@ -73,7 +73,7 @@ function heatNotes(){
    return `<article class="panel"><h3>${esc(HeatModel.experiment.name)}</h3><time>${esc(new Date(r.date).toLocaleString('ja-JP'))}</time>
    <p>${esc(name('material',c)+' ／ '+name('heat',c)+'を温める ／ '+name('tilt',c))}${r.compare?' ／ くらべた棒 '+esc(HeatModel.MATERIALS[r.compare].name):''}</p>
    <p>予想　${['A','B','C'][r.prediction]}</p>
-   <p>40℃になった時間　${r.sensors.map((x,i)=>esc(['A','B','C'][i]+'（'+x+'cm） '+(r.times[i]===null?'ならなかった':Math.round(r.times[i])+'秒'))).join('、')}</p>
+   ${[[c.material,r.times],[r.compare,r.compareTimes]].filter(([m,list])=>m&&list).map(([m,list])=>`<p>40℃になった時間${r.compare?'（'+esc(HeatModel.MATERIALS[m].name)+'）':''}　${r.sensors.map((x,i)=>esc(['A','B','C'][i]+'（'+x+'cm） '+(list[i]===null?'ならなかった':Math.round(list[i])+'秒'))).join('、')}</p>`).join('')}
    <button class="no-print" data-delete-heat="${esc(r.id)}">この記録を消す</button></article>`;
  }).join('')}</section>`;
 }

@@ -1,4 +1,5 @@
 """金属の温まり方を実際の操作で調べる。python check-heat.py http://127.0.0.1:8344/ [画像の保存先]"""
+import json
 import os, sys, json
 from playwright.sync_api import sync_playwright
 
@@ -206,6 +207,33 @@ with sync_playwright() as pw:
     p.click('[data-ht-step="60"]')
     assert p.text_content('#ht-clock') == 'じかん 60びょう' and p.is_hidden('[data-ht-step="10"]')
     print('PASS class mode without hide')
+    ctx.close()
+
+    # 2本をくらべると、両方の時間を画面・研究ノート・バックアップに残す。
+    ctx = b.new_context(reduced_motion='reduce', viewport={'width': 320, 'height': 640})
+    p = ctx.new_page()
+    p.goto(URL)
+    p.click('#sw-heat')
+    p.click('[data-ht-material="wood"]')
+    p.click('#ht-compare-box summary')
+    p.click('[data-ht-compare="copper"]')
+    p.click('[data-ht-guess="0"]')
+    p.click('#ht-run')
+    p.click('[data-ht-step="180"]')
+    result, table = p.text_content('#ht-result'), p.text_content('#ht-rows')
+    assert '木の ぼう（A とどかず' in result and '銅の ぼう（A ' in result and 'びょう' in result, result
+    assert '木の ぼう' in table and '銅の ぼう' in table and 'とどかず' in table and 'びょう' in table, table
+    assert p.evaluate('document.documentElement.scrollWidth <= innerWidth')
+    record = stored(p, HEAT)['records'][0]
+    assert record['times'] == [None, None, None] and record['compareTimes'][0] is not None, record
+    p.locator('button', has_text='研究ノート').first.click()
+    notes = p.text_content('#heat-notes')
+    assert '（木）' in notes and '（銅）' in notes, notes
+    with p.expect_download() as download:
+        p.click('[data-action="export"]') if p.locator('[data-action="export"]').count() else p.locator('button', has_text='JSONバックアップ').click()
+    saved = json.load(open(download.value.path()))
+    assert saved['heatrod']['records'][0]['compareTimes'] == record['compareTimes']
+    print('PASS comparison keeps both rods')
     ctx.close()
 
     # 2Dと3Dで同じ入力から同じ記録になる。

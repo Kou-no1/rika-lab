@@ -15,6 +15,7 @@ const HeatPlay = (() => {
     return 'rgb(' + x.map((v, k) => Math.round(v + (y[k] - v) * f)).join(',') + ')';
   }
   const seconds = (t) => (t === null ? '—' : Math.round(t) + 'びょう');
+  const rounded = (list) => list.map((t) => (t === null ? null : Math.round(t * 10) / 10));
   // 予想が当たったかは、最初に40℃になった温度計（同時なら両方）で決める。
   function firsts(times) {
     const reached = times.filter((t) => t !== null);
@@ -23,7 +24,7 @@ const HeatPlay = (() => {
     return times.map((t, i) => (t !== null && t - best < 0.5 ? i : -1)).filter((i) => i >= 0);
   }
 
-  function mount(root, core, { record, reduced, classroom, makeView }) {
+  function mount(root, core, { record, reduced, classroom, completed = () => [] }) {
     const all = HeatModel.extend(core);
     const conditions = classroom ? { ...classroom.conditions } : all.defaults(HeatModel.ID);
     const locked = (key) => !!classroom?.lock.includes(key);
@@ -44,9 +45,9 @@ const HeatPlay = (() => {
         <div id="ht-time" class="ht-time" hidden>
           <button type="button" id="ht-pause">いちど 止める</button>
           <button type="button" id="ht-fast" aria-pressed="false">はやおくり</button>
-          <button type="button" data-ht-step="10">10びょう すすめる</button>
-          <button type="button" data-ht-step="60">1ぷん すすめる</button>
-          <button type="button" data-ht-step="180">3ぷんまで すすめる</button>
+          <button type="button" data-ht-step="10">10びょうまで</button>
+          <button type="button" data-ht-step="60">1ぷんまで</button>
+          <button type="button" data-ht-step="180">3ぷんまで</button>
           <button type="button" id="ht-again">もう一回</button>
         </div>
         <p id="ht-result" role="status"></p>
@@ -70,6 +71,7 @@ const HeatPlay = (() => {
         <p>よそう：さきに 40℃に なるのは？</p>
         <div class="lv-buttons">${NAMES.map((n, i) => `<button type="button" data-ht-guess="${i}">${n}</button>`).join('')}</div>
         <button type="button" id="ht-run" class="ht-primary">あたためる</button>
+        <details id="ht-mission-box"><summary>ミッション</summary><ul id="ht-missions"></ul></details>
         <details id="ht-compare-box"><summary>くらべる（もう1本）</summary>
           <div class="lv-buttons">${[['', 'なし'], ...Object.entries(SHORT)].map(([v, l]) => `<button type="button" data-ht-compare="${v}">${l}</button>`).join('')}</div>
         </details>
@@ -116,7 +118,8 @@ const HeatPlay = (() => {
         id: globalThis.crypto?.randomUUID?.() || Date.now() + '-' + Math.random().toString(36).slice(2),
         date: new Date().toISOString(),
         conditions: { ...conditions }, sensors: [...sensors], compare,
-        times: times[0].map((t) => (t === null ? null : Math.round(t * 10) / 10)),
+        times: rounded(times[0]),
+        compareTimes: compare ? rounded(times[1]) : null,
         prediction,
       });
     }
@@ -348,15 +351,17 @@ const HeatPlay = (() => {
       if (phase !== 'run' || concealed()) return '';
       if (time < HeatModel.DURATION) return 'よそうは ' + NAMES[prediction] + '。色と 数字の かわり方を 見よう。';
       const best = firsts(times[0]);
-      if (!best.length) return '3ぷん たっても、どれも 40℃に ならなかったよ。温度計を 近づけると どうかな？';
+      // くらべたときは、2本とも A・B・C の時間を出す。
+      const both = compare ? ' 40℃に なった時間：' + rodMaterials().map((material, k) =>
+        SHORT[material] + 'の ぼう（' + times[k].map((t, i) => NAMES[i] + ' ' + (t === null ? 'とどかず' : seconds(t))).join('、') + '）').join('、') + '。' : '';
+      if (!best.length) {
+        return (compare ? SHORT[conditions.material] + 'の ぼうは、' : '') +
+          '3ぷん たっても、どれも 40℃に ならなかったよ。' + (compare ? both : '温度計を 近づけると どうかな？');
+      }
       let text = 'さきに 40℃に なったのは ' + best.map((i) => NAMES[i]).join('と ') + '。' +
         (best.includes(prediction) ? 'よそうどおり！' : 'よそうは ' + NAMES[prediction] + '。あれ？ もう一回 ためそう。');
       if (conditions.heat === 'middle' && conditions.tilt === 'tilted') text += ' ななめでも、上と下は 同じように あたたまる。水では どうかな？';
-      if (compare) {
-        const other = times[1].map((t, i) => NAMES[i] + ' ' + seconds(t)).join('、');
-        text += ' ' + SHORT[compare] + 'の ぼうは、' + other + '。';
-      }
-      return text;
+      return text + both;
     }
     function render() {
       const running = phase === 'run';
@@ -375,16 +380,22 @@ const HeatPlay = (() => {
       get('pause').textContent = playing ? 'いちど 止める' : 'うごかす';
       get('fast').hidden = reduced || time >= HeatModel.DURATION;
       get('fast').setAttribute('aria-pressed', String(fast));
-      root.querySelectorAll('[data-ht-step]').forEach((b) => { b.hidden = !reduced || time >= HeatModel.DURATION; });
+      root.querySelectorAll('[data-ht-step]').forEach((b) => { b.hidden = !reduced || time >= Number(b.dataset.htStep); });
       // 授業モードでは「もう一度」（はじめから）と「もう一回見る」（同じ観察）を分ける。
       get('again').textContent = classroom ? 'もう一回 見る' : 'もう一回';
       get('clock').textContent = running && !concealed() ? 'じかん ' + Math.floor(time) + 'びょう' : '';
+      const done = completed();
+      const missions = HeatModel.experiment.missions.map((m) =>
+        `<li><b>${done.includes(m.id) ? '✓ ' : ''}${m.title}</b><br>${m.text}</li>`).join('');
+      if (get('missions').innerHTML !== missions) get('missions').innerHTML = missions;
       drawRods();
       placeGrips();
       const visible = running && !concealed();
       get('data').hidden = !visible;
       if (visible) {
-        get('rows').innerHTML = sensors.map((x, i) => `<tr><th scope="row">${NAMES[i]}</th><td>${Math.round(rods[0].at(x))}℃</td><td>${seconds(times[0][i])}</td></tr>`).join('');
+        get('rows').innerHTML = rods.map((rod, k) =>
+          (compare ? `<tr><th scope="rowgroup" colspan="3">${SHORT[rod.material]}の ぼう</th></tr>` : '') +
+          sensors.map((x, i) => `<tr><th scope="row">${NAMES[i]}</th><td>${Math.round(rod.at(x))}℃</td><td>${times[k][i] === null && time >= HeatModel.DURATION ? 'とどかず' : seconds(times[k][i])}</td></tr>`).join('')).join('');
         get('graphs').innerHTML = rods.map((_, k) => graphSvg(k)).join('');
       } else {
         get('rows').innerHTML = '';
@@ -426,8 +437,7 @@ const HeatPlay = (() => {
     get('pause').onclick = () => { if (playing) stop(); else play(); render(); };
     get('fast').onclick = () => { fast = !fast; render(); };
     root.querySelectorAll('[data-ht-step]').forEach((b) => (b.onclick = () => {
-      const step = Number(b.dataset.htStep);
-      advance(step >= HeatModel.DURATION ? step : time + step);
+      advance(Math.max(time, Number(b.dataset.htStep)));
       render();
     }));
     get('again').onclick = () => {
@@ -439,7 +449,7 @@ const HeatPlay = (() => {
       play();
       render();
     };
-    if (classroom) get('compare-box').hidden = true;
+    if (classroom) get('compare-box').hidden = get('mission-box').hidden = true;
     else if (typeof ClassMode !== 'undefined') ClassMode.teacher(root.querySelector('.ht-adult'), all, HeatModel.ID, () => ({ ...conditions }));
     const onHide = () => { if (document.hidden && playing) stop(); };
     document.addEventListener('visibilitychange', onHide);

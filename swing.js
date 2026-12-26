@@ -1,6 +1,6 @@
 const LabSwing = (() => {
   const goal = 10;
-  function mount(root, core, { record, playTone, stopTone, reduced, formal, leverFormal, real, resume, more, readBar, bindReading, classroom, heatRecord }) {
+  function mount(root, core, { record, playTone, stopTone, reduced, formal, leverFormal, real, resume, more, readBar, bindReading, classroom, heatRecord, heatCompleted }) {
     const base = { ...core.defaults('pendulum'), length: 40 };
     const [length, mass] = core.experiments.pendulum.variables;
     const get = id => root.querySelector('#sw-' + id);
@@ -377,7 +377,7 @@ const LabSwing = (() => {
         if(!beam)beam=LeverPlay.mount(get('beam'),core,reduced,leverFormal,record);
         beam.redraw();
       }else if(tab==='heat'){
-        if(!heat)heat=HeatPlay.mount(get('heat-pane'),core,{reduced,record:heatRecord});
+        if(!heat)heat=HeatPlay.mount(get('heat-pane'),core,{reduced,record:heatRecord,completed:heatCompleted});
         heat.redraw();
       }else if(tab==='spring'){
         if(!spring)spring=SpringPlay.mount(get('coil'),core,reduced,record);

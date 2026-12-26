@@ -1,0 +1,30 @@
+#sw-heat-pane .ht-scene{background:#0b2b42;color:white;min-width:0;align-content:start}
+.ht-stage{position:relative;aspect-ratio:400/210;touch-action:pan-y;background:#f4fafb;border-radius:14px;margin-bottom:8px;overflow:hidden}
+.ht-stage svg{display:block;width:100%;height:100%}
+.ht-name{font:700 14px sans-serif;fill:#14384c}
+.ht-heater{font:700 11px sans-serif;fill:#5d2213}
+#swing .ht-grip{position:absolute;transform:translate(-50%,-50%);width:30px;min-height:34px;height:34px;padding:0;border-radius:10px;touch-action:none;cursor:grab;background:white;color:#103e55}
+#swing .ht-grip.ht-fire{width:44px;background:#fff1ea;border-color:#b4472d}
+#swing .ht-grip:disabled{opacity:.85;cursor:default}
+.ht-key{display:flex;align-items:center;gap:8px;font-size:13px}
+.ht-key i{flex:1;height:10px;border-radius:5px;background:linear-gradient(90deg,#6087be 0,#78beaa 25%,#f0d75a 33.3%,#e88228 66.6%,#be1e1e 100%)}
+.ht-move{display:grid;grid-template-columns:2em 1fr 4em 1fr;gap:6px;align-items:center;margin-bottom:6px;text-align:center}
+#swing .ht-primary{background:#00695f;color:white;width:100%;border:none;font-size:19px;margin-top:10px}
+.ht-time{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.ht-table{width:100%;border-collapse:collapse}
+.ht-table :is(td,th){border-bottom:1px solid #d3e0e5}
+#ht-graphs figure{margin:10px 0 0}
+#ht-graphs figcaption{font-weight:700;font-size:14px}
+#ht-graphs svg{display:block;width:100%;height:auto;font:12px sans-serif;background:white}
+#ht-result{font-weight:700}
+.class-mode #sw-heat-pane > .ht-adult{display:none}
+.class-mode #swing #ht-again{display:inline-block}
+.class-mode .conceal :is(#ht-data,#ht-again,#ht-time){display:none!important}
+.contrast .ht-stage{border:2px solid black}
+#sw-heat-pane .ht-scene #ht-data{background:white;color:#16394c;border-radius:14px;padding:8px}
+#sw-heat-pane .ht-scene #ht-result{margin:4px 0}
+#sw-heat-pane .ht-scene .ht-time{margin-top:0}
+.ht-art{position:absolute;inset:0}
+.ht-art canvas{display:block;width:100%;height:100%}
+.ht-tag{position:absolute;left:2%;top:3%;color:#14384c;font-weight:700;font-size:13px;pointer-events:none}
+.ht-tag-heater{color:#5d2213;font-size:11px;white-space:nowrap}

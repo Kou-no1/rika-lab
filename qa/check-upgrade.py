@@ -2,7 +2,7 @@ from playwright.sync_api import sync_playwright
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 import threading, os, sys
 
-root = sys.argv[1]  # Path to a clean v0.41.0 checkout
+root = sys.argv[1]  # Path to a clean v0.42.0 checkout
 
 
 class Handler(SimpleHTTPRequestHandler):
@@ -11,6 +11,11 @@ class Handler(SimpleHTTPRequestHandler):
 
     def log_message(self, *a):
         pass
+
+    def send_head(self):
+        # チェックアウトの日時が新版より新しいと304になり、更新を調べられない。
+        del self.headers["If-Modified-Since"]
+        return super().send_head()
 
 
 ThreadingHTTPServer.request_queue_size = 64
@@ -28,7 +33,7 @@ with sync_playwright() as w:
     p.set_default_timeout(90000)
     p.goto("http://127.0.0.1:%d/" % server.server_port)
     p.wait_for_function("!!navigator.serviceWorker.controller")
-    assert "v0.41.0" in p.content()
+    assert "v0.42.0" in p.content()
     p.evaluate("""()=>{
  const click=id=>document.getElementById(id).click();click('sw-spring')
  for(const n of [50,100]){
@@ -50,14 +55,29 @@ with sync_playwright() as w:
  const changed=new Promise(resolve=>navigator.serviceWorker.addEventListener('controllerchange',()=>resolve(true),{once:true}));
  await r.update(); return changed}""")
     p.reload()
-    assert "v0.42.0" in p.content() and state() == before
+    assert "v0.43.0" in p.content() and state()[1] == before[1]
     print("updated", state()[0])
     p.context.set_offline(True)
+    # set_offlineだけではService Workerの通信が残ることがあるため、配信も止める。
+    server.shutdown()
+    server.server_close()
     p.reload()
-    assert state() == before and "v0.42.0" in p.content()
+    assert state()[1] == before[1] and "v0.43.0" in p.content()
     p.click("#notebook")
     assert p.locator("#bench-notes article").count() == 2
     p.click("#home")
+    p.click("#sw-heat")
+    p.click('[data-ht-guess="0"]')
+    p.click("#ht-run")
+    p.click('[data-ht-step="180"]')
+    assert p.evaluate("JSON.parse(localStorage.getItem(HeatLog.KEY)).records.length") == 1
+    assert p.evaluate("localStorage.getItem(BenchLog.KEY)") == before[1]
+    home = p.url.split("#")[0]
+    p.goto("about:blank")
+    p.goto(home + "#class=heatrod&material=copper&heat=end&tilt=flat&hide=1")
+    p.locator(".ht-stage").first.wait_for()
+    p.click("#class-exit")
+    p.locator("#home").wait_for()
     urls = p.evaluate(
         "()=>LabCore.ids.map(id=>location.href.split('#')[0]+ClassMode.build(LabCore,{id,conditions:ClassMode.defaults(LabCore,id),lock:Object.keys(ClassMode.defaults(LabCore,id)),hide:true}))"
     )

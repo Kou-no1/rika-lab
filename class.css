@@ -125,3 +125,19 @@ body.class-mode > :is(header, footer, .skip, #toast),
 
 #bx-labels .bx-condition-fallback { display: none; }
 .class-mode .conceal #bx-labels .bx-condition-fallback { display: block; }
+/* 結果をかくしている間、小さい画面では「結果を見る」を下に固定して、装置と同時に見えるようにする。 */
+@media (max-width: 720px), (max-height: 800px) {
+  .class-mode .class-actions.waiting {
+    position: fixed;
+    z-index: 20;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    margin: 0;
+    padding: 8px 10px calc(8px + env(safe-area-inset-bottom));
+    justify-content: center;
+    background: #fff;
+    box-shadow: 0 -2px 8px #0003;
+  }
+  .class-mode #main { padding-bottom: 84px; }
+}

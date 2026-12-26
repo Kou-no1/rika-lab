@@ -17,7 +17,7 @@ with sync_playwright() as pw:
     const btn=id=>document.getElementById(id);
     function check(v,msg){if(!v)throw Error(msg)}
     const log=()=>JSON.parse(localStorage.getItem(BenchLog.KEY)||'{"records":[]}').records;
-    check(btn('bench-stats').innerText.includes('/ 29')&&btn('bench-stats').innerText.includes('/ 76'),'counts');
+    check(btn('bench-stats').innerText.includes('/ 30')&&btn('bench-stats').innerText.includes('/ 78'),'counts');
     const press=id=>btn(id).dispatchEvent(new KeyboardEvent('keydown',{key:'Enter'}));
     check(btn('sw-run').disabled,'pendulum');
     btn('sw-lever').click();
@@ -64,7 +64,7 @@ with sync_playwright() as pw:
      el('check').click()
    }""")
    assert msg in p.inner_text('#sw-status'),p.inner_text('#sw-status')
-  assert '29 / 29' in p.inner_text('#bench-stats')
+  assert '29 / 30' in p.inner_text('#bench-stats')
   p.reload()
   p.evaluate("document.getElementById('notebook').click()")
   assert p.locator('#bench-notes article').count()==30

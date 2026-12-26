@@ -1,6 +1,7 @@
 import {acquire} from "./bench3d.src.js";
 import "./spring3d.src.js";
 import "./lever3d.src.js";
+import "./heat3d.src.js";
 import * as T from 'three';
 
 // World units are centimetres. Each arm turns about its own fixed suspension point.

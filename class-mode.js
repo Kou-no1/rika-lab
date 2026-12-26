@@ -158,7 +158,7 @@ const ClassMode = (() => {
       location.hash = '';
     };
   }
-  function controls(root, config, again) {
+  function controls(root, config, again, reveal) {
     const bar = document.createElement('div');
     bar.className = 'class-actions';
     bar.innerHTML =
@@ -168,8 +168,31 @@ const ClassMode = (() => {
     function mask(hidden) {
       root.classList.toggle('conceal', hidden);
       show.hidden = true;
+      bar.classList.remove('waiting');
     }
-    show.onclick = () => mask(false);
+    // 小さい画面：装置を、下に固定したボタンより上の見える位置にする。
+    function showApparatus() {
+      if (!matchMedia('(max-width: 720px), (max-height: 800px)').matches) return;
+      const visible = (selector) => [...root.querySelectorAll(selector)]
+        .map((el) => el.getBoundingClientRect()).filter((r) => r.height > 0);
+      // 2Dのふりこは場面全体ではなく、AとBの図をまとめた範囲を基準にする。
+      const rigs = visible('.sw-rig svg');
+      let box = ['#bx-stage', '.ht-stage', '.lv-scene canvas', '.lv-scene svg', '.sw-scene canvas', '.sw-scene', '.lv-scene']
+        .flatMap(visible)[0];
+      if (rigs.length) {
+        const top = Math.min(...rigs.map((r) => r.top)), end = Math.max(...rigs.map((r) => r.bottom));
+        box = { top, bottom: end, height: end - top };
+      }
+      if (!box) return;
+      const bottom = bar.classList.contains('waiting') ? bar.getBoundingClientRect().top : innerHeight;
+      if (box.top >= 0 && box.bottom <= bottom) return;
+      scrollBy({ top: box.top - Math.max(0, (bottom - box.height) / 2), behavior: 'instant' });
+    }
+    show.onclick = () => {
+      mask(false);
+      reveal?.();
+      requestAnimationFrame(showApparatus);
+    };
     bar.lastElementChild.onclick = again;
     mask(true);
     return {
@@ -177,6 +200,8 @@ const ClassMode = (() => {
       done() {
         mask(config.hide);
         show.hidden = !config.hide;
+        bar.classList.toggle('waiting', config.hide);
+        if (config.hide) requestAnimationFrame(showApparatus);
       },
     };
   }

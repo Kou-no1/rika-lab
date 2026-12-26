@@ -105,7 +105,7 @@ const HeatModel = (() => {
       { id: 'tilt', name: '棒の向き', unit: '', values: ['flat', 'tilted'], labels: ['まっすぐ', 'ななめ'], initial: 'flat' },
     ],
     missions: [
-      { id: 'heatrod-order', title: '温まる順番をたしかめよう', text: 'はしを温めます。3本の温度計をはなして置き、すべてが40℃になる順番を見よう。' },
+      { id: 'heatrod-order', title: '温まる順番をたしかめよう', text: 'はしを温めます。温度計を3cm以上ずつはなして置き、3本とも40℃になる順番を見よう。' },
       { id: 'heatrod-tilt', title: 'ななめの棒を調べよう', text: 'ななめにして、まん中を温めます。上と下の同じきょりに温度計を置いてくらべよう。' },
     ],
   });

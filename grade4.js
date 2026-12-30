@@ -176,7 +176,7 @@ const Junior = (() => {
       saved.add(key);
       sync();
       missions();
-      activityUI.history?.();
+      activityUI.afterSave?.();
       $('#jr-saved').textContent =
         store.error ||
         '記録しました。' +

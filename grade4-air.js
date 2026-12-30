@@ -147,7 +147,7 @@ Junior.activities.compression = {
         timer = setTimeout(finish, 1350);
       },
       stop,
-      history,
+      afterSave: history,
       snapshot: () => Grade4.press(c),
     };
   },

@@ -130,6 +130,10 @@ with sync_playwright() as pw:
         click('#jr-save')
         click('#jr-save')
         check(p.evaluate('Junior.stores.melting.state.records.length')==1,kind+' duplicate')
+        check(p.is_visible('#jr-fire'),kind+' restart after saving')
+        click('#jr-fire')
+        scrub(188)
+        check(retained(),kind+' saved words after restart')
         choose('ice',1)
         check(cleared(),kind+' mass')
         for width,height in [(390,844),(1366,768)]:

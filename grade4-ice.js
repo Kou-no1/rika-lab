@@ -135,6 +135,7 @@ Junior.activities.melting = {
     function play() {
       stop();
       reflect(false);
+      heat.hidden = true;
       pause.textContent = '一時停止';
       start = performance.now() - t * 10;
       function tick(now) {
@@ -173,11 +174,14 @@ Junior.activities.melting = {
     return {
       reset,
       stop,
-      history,
+      afterSave() {
+        history();
+        // 入力を残したまま同じ条件で最初から温め直せるようにする。
+        heat.hidden = false;
+      },
       run() {
         reset();
         started = true;
-        heat.hidden = true;
         $('#jr-tools').hidden = false;
         extra.innerHTML =
           '<div id="jr-graph"></div><label>記録を重ねる（茶色の破線）<select id="jr-overlay"></select></label>';

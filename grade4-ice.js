@@ -74,11 +74,17 @@ Junior.activities.melting = {
         boil = s.state === '沸騰',
         temp = +s.temp.toFixed(1),
         height = c.ice === 100 ? 64 : 116;
-      const top = 202 - height * s.water;
-      const side = 32 * Math.cbrt(s.ice);
-      const cubes = Array.from({ length: c.ice === 100 ? 8 : 16 }, (_, i) => [
-        99 + (i % 4) * 35,
-        Math.max(69, top) - side * (0.5 + Math.floor(i / 4)),
+      // 水面は液体に加え、浮いた氷が押しのける水の分も含める。
+      const wet = s.water > 0;
+      const top = wet ? 202 - height * (s.water + s.ice) : 202;
+      const rows = c.ice === 100 ? 2 : 4;
+      const side = (height / rows - 2) * Math.cbrt(s.ice);
+      const pitch = side + 2;
+      // 氷だけのときは底から積む。水があれば最上段の約1割だけ水面に出す。
+      const first = wet ? top - side * 0.1 : 202 - rows * pitch + 2;
+      const cubes = Array.from({ length: rows * 4 }, (_, i) => [
+        100 + (i % 4) * 34,
+        first + side / 2 + pitch * Math.floor(i / 4),
       ]);
       const bubbles = Array.from({ length: 12 }, (_, i) => [
         98 + ((i * 17) % 125),

@@ -18,6 +18,7 @@ const Junior = (() => {
  <label>自分の言葉で書こう<textarea maxlength="300" rows="3" placeholder="実験をして気づいたこと"></textarea></label>
  <button id="jr-save" disabled>研究ノートに記録</button><p role="status" id="jr-saved"></p></div>
  </div></section>${lesson ? '' : '<details class="jr-adult"><summary>おとなの方へ</summary></details><details class="jr-missions"><summary>ミッション</summary><ol></ol></details>'}`;
+    const saved = new Set();
     const guesses = [],
       locked = (key) => lesson?.lock.includes(key);
     let rule = null,
@@ -61,20 +62,35 @@ const Junior = (() => {
       }
       ready = activity.guesses.every((_, i) => guesses[i] != null);
       $('#jr-run').disabled = !ready;
-      $('#jr-save').disabled = rule === null || !$('textarea').value.trim();
+      const complete = rule !== null && !!$('textarea').value.trim();
+      const duplicate = complete && saved.has(JSON.stringify(observation()));
+      $('#jr-save').disabled = !complete || duplicate;
+      if (!duplicate) $('#jr-saved').textContent = '';
+    }
+    function observation() {
+      return {
+        conditions: { ...c },
+        prediction: [...guesses],
+        rule,
+        words: $('textarea').value.trim(),
+        ...activityUI.snapshot(),
+      };
     }
     function reflect(on) {
       $('#jr-reflect').hidden = !on;
-      if (!on) {
-        rule = null;
-        $('textarea').value = '';
-        $('#jr-saved').textContent = '';
-        sync();
-      }
+      if (on) sync();
+    }
+    function clearReflection() {
+      rule = null;
+      $('textarea').value = '';
+      $('#jr-saved').textContent = '';
+      saved.clear();
+      sync();
     }
     function reset(clear = false) {
       controls?.reset();
       if (clear) guesses.length = 0;
+      clearReflection();
       reflect(false);
       activityUI.reset();
       sync();
@@ -111,6 +127,7 @@ const Junior = (() => {
       stage,
       render,
       reflect,
+      clearReflection,
       locked,
       sync,
       ready: () => ready,
@@ -131,13 +148,14 @@ const Junior = (() => {
           i = +b.dataset.index,
           f = spec.fields.find((f) => f.id === k);
         if (f) {
-          if (locked(k)) return;
+          if (locked(k) || c[k] === f.values[i]) return;
           c[k] = f.values[i];
           reset(true);
         } else if (k === 'rule') {
           rule = i;
           sync();
         } else {
+          if (guesses[+k.slice(5)] === i) return;
           guesses[+k.slice(5)] = i;
           reset();
         }
@@ -145,21 +163,18 @@ const Junior = (() => {
     $('textarea').oninput = sync;
     $('#jr-run').onclick = run;
     $('#jr-save').onclick = () => {
-      const words = $('textarea').value.trim();
-      if (!words || rule === null || !store) return;
-      const row = {
-        conditions: { ...c },
-        prediction: [...guesses],
-        rule,
-        words,
-        ...activityUI.snapshot(),
-      };
+      if (!store || $('#jr-reflect').hidden) return;
+      const row = observation();
+      const key = JSON.stringify(row);
+      if (!row.words || rule === null || saved.has(key)) return;
       try {
         store.add(row);
       } catch (e) {
         $('#jr-saved').textContent = e.message;
         return;
       }
+      saved.add(key);
+      sync();
       missions();
       activityUI.history?.();
       $('#jr-saved').textContent =

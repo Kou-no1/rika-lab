@@ -79,12 +79,19 @@ window.createGrade4 = (placeholder, id, lost) => {
     body.rotation.x = 0.1;
     const coil = material(0xe9641b);
     cyl(81, 7, coil, 160, 207);
-    const fluid = cyl(77, 1, water, 160, 202);
-    const ice = material(0xa7ebff, 0.93, 0.18);
+    // 奥の水を先に、手前に薄い水色を描き、沈んだ氷の輪郭を残す。
+    const fluid = cyl(77, 1, material(0x168ccc, 0.24), 160, 202);
+    water.side = T.BackSide;
+    const back = new T.Mesh(fluid.geometry, water);
+    back.renderOrder = -1;
+    fluid.add(back);
+    fluid.renderOrder = 2;
+    const ice = material(0xd8f9ff, 0.96, 0.18);
     const cube = new RoundedBoxGeometry(1, 1, 1, 2, 0.12);
     const cubes = Array.from({ length: 16 }, (_, i) => {
       const m = object(cube, ice, 0, 0, i % 2 ? 5 : -9);
-      m.rotation.set(0.16, i % 2 ? 0.2 : -0.14, 0.06);
+      // 上下の端を2Dの座標に合わせ、回転で底や水面から突き出させない。
+      m.rotation.y = i % 2 ? 0.08 : -0.08;
       return m;
     });
     const red = material(0xc22e21);

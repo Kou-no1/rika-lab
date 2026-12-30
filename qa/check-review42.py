@@ -27,7 +27,7 @@ with sync_playwright() as w:
       for(const group of groups){
         document.querySelector('#sw-'+group).click();
         for(const button of document.querySelectorAll('[data-lab3]:not([hidden])')){
-          button.click();
+          button.click();document.querySelector('[data-mode=detail]')?.click();
           result[button.dataset.lab3]={labels:document.querySelector('#bx-labels').innerHTML,params:new URLSearchParams([...document.querySelectorAll('[data-bx][aria-pressed=true]')].map(b=>[b.dataset.bx,b.dataset.val])).toString()};
         }
       }

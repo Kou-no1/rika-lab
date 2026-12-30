@@ -25,6 +25,7 @@ with sync_playwright() as pw:
             p.click('#sw-' + tab)
             for lab in p.eval_on_selector_all('[data-lab3]:not([hidden])', 'els => els.map(e => e.dataset.lab3)'):
                 p.click(f'[data-lab3={lab}]')
+                if lab in ('compression','melting') and p.locator('[data-mode=detail]').count(): p.click('[data-mode=detail]')
                 if p.is_visible('#bx-colors'):
                     p.locator('#bx-colors button').first.click()
                 else:

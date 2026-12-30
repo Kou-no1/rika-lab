@@ -40,7 +40,7 @@ with sync_playwright() as w:
  for(const g of ['labs','morelab','matter','forces','weather','thermal','chemistry']){
  document.querySelector('#sw-'+g).click();
  for(const b of document.querySelectorAll('[data-lab3]:not([hidden])')){
- b.click();await check(document.querySelector('#sw-bench'),b.dataset.lab3);
+ b.click();document.querySelector('[data-mode=detail]')?.click();await check(document.querySelector('#sw-bench'),b.dataset.lab3);
  }
  }
  if(new Set(ids).size!==29)throw Error(ids);return ids.length

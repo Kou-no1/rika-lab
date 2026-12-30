@@ -370,7 +370,13 @@ const LabSwing = (() => {
       heat?.stop();
       if(benchTabs.includes(tab)){
         get("bench").hidden=false;
-        if(!bench)bench=LabBench.mount(get("bench"),core,reduced,playTone,stopTone,record);
+        if(!bench){
+          bench=LabBench.mount(get("bench"),core,reduced,playTone,stopTone,record);
+          for(const b of get('bench').querySelectorAll('[data-lab3]')){
+            const spec=Grade4.specs[b.dataset.lab3];
+            if(spec)b.textContent=spec.name;
+          }
+        }
         bench.group(tab);
         bench.redraw();
       }else if(tab==='lever'){

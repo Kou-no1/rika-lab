@@ -154,7 +154,12 @@ const Junior = (() => {
         words,
         ...activityUI.snapshot(),
       };
-      store.add(row);
+      try {
+        store.add(row);
+      } catch (e) {
+        $('#jr-saved').textContent = e.message;
+        return;
+      }
       missions();
       activityUI.history?.();
       $('#jr-saved').textContent =

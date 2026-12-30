@@ -33,7 +33,7 @@ with sync_playwright() as w:
     p.set_default_timeout(90000)
     p.goto("http://127.0.0.1:%d/" % server.server_port)
     p.wait_for_function("!!navigator.serviceWorker.controller")
-    assert "v0.42.0" in p.content()
+    assert (sys.argv[2] if len(sys.argv)>2 else "v0.42.0") in p.content()
     p.evaluate("""()=>{
  const click=id=>document.getElementById(id).click();click('sw-spring')
  for(const n of [50,100]){
@@ -55,14 +55,14 @@ with sync_playwright() as w:
  const changed=new Promise(resolve=>navigator.serviceWorker.addEventListener('controllerchange',()=>resolve(true),{once:true}));
  await r.update(); return changed}""")
     p.reload()
-    assert "v0.43.0" in p.content() and state()[1] == before[1]
+    assert "v0.44.0" in p.content() and state()[1] == before[1]
     print("updated", state()[0])
     p.context.set_offline(True)
     # set_offlineだけではService Workerの通信が残ることがあるため、配信も止める。
     server.shutdown()
     server.server_close()
     p.reload()
-    assert state()[1] == before[1] and "v0.43.0" in p.content()
+    assert state()[1] == before[1] and "v0.44.0" in p.content()
     p.click("#notebook")
     assert p.locator("#bench-notes article").count() == 2
     p.click("#home")
@@ -89,5 +89,13 @@ with sync_playwright() as w:
         assert q.evaluate("localStorage.getItem(BenchLog.KEY)") == before[1]
         q.close()
     assert len(urls) == 29 and not errors, errors
-    print("PASS offline class", len(urls))
+    for lab in ['compression','melting']:
+        q = p.context.new_page()
+        q.on("pageerror", lambda e: errors.append(str(e)))
+        q.goto(home + '#class=' + lab + '&mode=grade4&hide=1')
+        q.wait_for_selector('#jr-run')
+        assert q.evaluate("localStorage.getItem(BenchLog.KEY)") == before[1]
+        q.close()
+    assert not errors, errors
+    print("PASS offline class", len(urls), "and both grade 4 activities")
     b.close()

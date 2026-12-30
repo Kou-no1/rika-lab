@@ -98,9 +98,9 @@ Junior.activities.melting = {
  ${s.ice ? cubes.map(([x, y]) => `<rect x="${x - side / 2}" y="${y - side / 2}" width="${side}" height="${side}" rx="4" fill="#d2f5ff" stroke="#5299b5"/>`).join('') : ''}
  <path d="M226 185V18" stroke="#afd3df" stroke-width="11" stroke-linecap="round"/><path d="M226 186V${level}" stroke="#ce4319" stroke-width="5"/><circle cx="226" cy="188" r="8" fill="#ce4319"/>
  ${boil ? bubbles.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="4" fill="none" stroke="white" stroke-width="2"/>`).join('') + mist.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="6" fill="#bbd6df" opacity=".7"/>`).join('') : ''}</g>
- ${[0, 50, 100].map((k) => `<path d="M234 ${186 - 1.42 * (k + 10)}h9" stroke="#123e53"/><text x="246" y="${191 - 1.42 * (k + 10)}">${k}℃</text>`).join('')}
+ ${[0, 50, 100].map((k) => `<path d="M234 ${186 - 1.42 * (k + 10)}h9" stroke="#123e53"/><text class="jr-scale" x="246" y="${191 - 1.42 * (k + 10)}">${k}℃</text>`).join('')}
  ${boil ? '<text x="4" y="20">湯気</text><text x="4" y="38">水の粒</text><path d="M50 30H135M55 171H113" stroke="#183647"/><text x="4" y="163">あわ</text><text x="4" y="189">水蒸気</text>' : ''}
- <text x="245" y="${Math.max(18, level - 9)}" style="fill:#b03713">${temp}℃</text>`,
+ <text x="296" y="${level + 5}" style="fill:#b03713">${temp}℃</text>`,
       );
       $('#jr-reading').textContent = started
         ? mins(t) +

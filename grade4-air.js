@@ -48,7 +48,7 @@ Junior.activities.compression = {
       grip.style.top = (y - 36) / 2.6 + '%';
       grip.disabled = hold.disabled = !ready();
       release.disabled = !n;
-      $('.jr-meter b').style.width = v.resistance * 100 + '%';
+      $('.jr-meter b').style.width = (finished ? Grade4.press(c) : v).resistance * 100 + '%';
       $('.jr-meter').hidden = !n && !finished;
       $('#jr-reading').textContent = finished
         ? `押したとき ${Grade4.press(c).volume} mL → 放した後 20 mL`

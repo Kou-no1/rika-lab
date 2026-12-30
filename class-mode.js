@@ -1,4 +1,7 @@
 const ClassMode = (() => {
+  const grade = typeof module === 'undefined' ? Grade4 : require('./grade4-model');
+  const dual = id => Object.hasOwn(grade.specs,id);
+  const infer = keys => ['volume','mass','energy'].some(k=>keys.includes(k)) ? 'detail' : 'grade4';
   const pendulumBase = { length: 40, mass: 100, angle: 10 };
   function defaults(core, id) {
     return id === 'pendulum' ? { ...pendulumBase } : core.defaults(id);
@@ -19,10 +22,13 @@ const ClassMode = (() => {
     const params = new URLSearchParams(hash.slice(1)),
       id = params.get('class');
     if (!core.ids.includes(id) || new Set(params.keys()).size !== params.size) return null;
-    const conditions = defaults(core, id);
+    if (params.has('mode') && (!dual(id) || !['grade4','detail'].includes(params.get('mode')))) return null;
+    const mode = dual(id) ? params.get('mode') || infer([...params.keys()]) : null;
+    const small = mode==='grade4';
+    const conditions = small ? grade.defaults(id) : defaults(core, id);
     for (const [k, value] of params) {
-      if (['class', 'lock', 'hide'].includes(k)) continue;
-      const field = fieldsFor(core,id).find((v) => v.id === k);
+      if (['class', 'lock', 'hide', 'mode'].includes(k)) continue;
+      const field = (small ? grade.fields(id) : fieldsFor(core,id)).find((v) => v.id === k);
       if (!field) return null;
       conditions[k] = field.values.find((x) => String(x) === value);
     }
@@ -33,7 +39,8 @@ const ClassMode = (() => {
     try {
       return {
         id,
-        conditions: validate(core, id, conditions),
+        ...(mode?{mode}:{}),
+        conditions: small ? grade.validate(id,conditions) : validate(core, id, conditions),
         lock,
         hide: params.has('hide'),
       };
@@ -41,16 +48,17 @@ const ClassMode = (() => {
       return null;
     }
   }
-  function build(core, { id, conditions, lock = [], hide = false }) {
-    const fields = validate(core, id, conditions);
-    const params = new URLSearchParams({ class: id, ...fields });
+  function build(core, { id, conditions, mode, lock = [], hide = false }) {
+    if (dual(id) && mode === undefined) mode=infer(Object.keys(conditions));
+    const fields = mode==='grade4'?grade.validate(id,conditions):validate(core, id, conditions);
+    const params = new URLSearchParams({ class: id, ...(mode!==undefined?{mode}:{}), ...fields });
     if (lock.length) params.set('lock', lock.join(','));
     if (hide) params.set('hide', '1');
     const hash = '#' + params.toString().replaceAll('%2C', ',');
     if (!parse(core, hash)) throw Error('授業の条件を確認してください');
     return hash;
   }
-  function teacher(container, core, id, values) {
+  function teacher(container, core, id, values, mode) {
     const panel = document.createElement('details');
     panel.className = 'class-maker';
     panel.innerHTML = '<summary>授業用URLをつくる</summary>';
@@ -58,7 +66,7 @@ const ClassMode = (() => {
     panel.ontoggle = () => {
       if (!panel.open) return;
       const c = { ...values() };
-      const fields = fieldsFor(core, id);
+      const fields = mode==='grade4'?grade.fields(id):fieldsFor(core, id);
       const incomplete = fields.some(v => !v.values.includes(c[v.id]));
       panel.innerHTML =
         '<summary>授業用URLをつくる</summary><p>最初の条件を選び、全員でそろえる項目にチェックを入れます。</p>' +
@@ -99,7 +107,7 @@ const ClassMode = (() => {
           location.pathname +
           build(core, {
             id,
-            conditions: valid,
+            mode, conditions: valid,
             lock: checked.filter((k) => k !== 'hide'),
             hide: checked.includes('hide'),
           });
@@ -172,12 +180,12 @@ const ClassMode = (() => {
     }
     // 小さい画面：装置を、下に固定したボタンより上の見える位置にする。
     function showApparatus() {
-      if (!matchMedia('(max-width: 720px), (max-height: 800px)').matches) return;
+      if (!root.querySelector(".jr-stage") && !matchMedia('(max-width: 720px), (max-height: 800px)').matches) return;
       const visible = (selector) => [...root.querySelectorAll(selector)]
         .map((el) => el.getBoundingClientRect()).filter((r) => r.height > 0);
       // 2Dのふりこは場面全体ではなく、AとBの図をまとめた範囲を基準にする。
       const rigs = visible('.sw-rig svg');
-      let box = ['#bx-stage', '.ht-stage', '.lv-scene canvas', '.lv-scene svg', '.sw-scene canvas', '.sw-scene', '.lv-scene']
+      let box = ['.jr-stage','#bx-stage', '.ht-stage', '.lv-scene canvas', '.lv-scene svg', '.sw-scene canvas', '.sw-scene', '.lv-scene']
         .flatMap(visible)[0];
       if (rigs.length) {
         const top = Math.min(...rigs.map((r) => r.top)), end = Math.max(...rigs.map((r) => r.bottom));

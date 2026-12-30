@@ -4,18 +4,19 @@ const core = require('./core'),
   mode = require('./class-mode');
 for (const id of core.ids) {
   test('class URL ' + id, () => {
+    const legacy = ['compression','melting'].includes(id);
     const fields = mode.fieldsFor(core,id);
     for (const v of fields)
       for (const x of v.values) {
         const config = {
-          id,
+          id,...(legacy?{mode:"detail"}:{}),
           conditions: { ...mode.defaults(core,id), [v.id]: x },
           lock: [v.id],
           hide: true,
         };
         assert.deepEqual(mode.parse(core, mode.build(core, config)), config);
       }
-    assert.deepEqual(mode.parse(core, '#class=' + id).conditions, mode.defaults(core,id));
+    assert.deepEqual(mode.parse(core, '#class=' + id+(legacy?'&mode=detail':'')).conditions, mode.defaults(core,id));
   });
 }
 test('Reject unknown, duplicate or out-of-range fields and leave lessons alone', () => {

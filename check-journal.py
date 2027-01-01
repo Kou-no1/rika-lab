@@ -34,7 +34,7 @@ with sync_playwright() as pw:
     for(const group of ['labs','morelab','matter','forces','thermal','chemistry','weather']){
       btn('sw-'+group).click();
       for(const lab of document.querySelectorAll('[data-lab3]:not([hidden])')){
-        lab.click();
+        lab.click();document.querySelector('[data-mode=detail]')?.click();
         const id=lab.dataset.lab3;
         check(btn('bx-run').disabled&&!btn('bx-result').textContent,id+' spoiler');
         if(id==='pulley')check(!btn('bx-labels').textContent.includes('3.5cm'),'pulley');

@@ -1,0 +1,165 @@
+.jr-modes {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  margin: 12px auto;
+}
+.jr-modes input {
+  font: inherit;
+  font-weight: bold;
+  min-height: 44px;
+  padding: 6px 20px;
+  cursor: pointer;
+  border: 1px solid #408493;
+  color: #133e51;
+  background: white;
+  border-radius: 24px;
+}
+.jr-modes input[aria-pressed='true'] {
+  background: #126557;
+  color: white;
+}
+#swing .jr {
+  align-items: start;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+}
+.jr-scene,
+.jr .sw-controls {
+  min-width: 0;
+  padding: clamp(10px, 2vw, 22px);
+}
+.jr-scene {
+  color: #16394c;
+  background: #e9f5f7;
+  align-self: stretch;
+}
+.jr-title,
+.jr-meter {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.jr-title strong {
+  font-size: clamp(17px, 2vw, 23px);
+}
+#jr-kind {
+  font-weight: 700;
+  color: #34667b;
+}
+.jr-stage {
+  isolation: isolate;
+  position: relative;
+  aspect-ratio: 36/26;
+  max-height: 54vh;
+  margin: 12px auto;
+  border-radius: 16px;
+  background: linear-gradient(#fff, #d8edf2);
+  overflow: hidden;
+}
+.jr-stage svg,
+.jr-stage canvas {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  inset: 0;
+}
+.jr-stage text,
+#jr-extra text {
+  font: bold 15px sans-serif;
+  fill: #123e53;
+}
+.has-3d .jr-flat {
+  display: none;
+}
+#swing #jr-grip {
+  position: absolute;
+  touch-action: none;
+  left: 44.44%;
+  transform: translate(-50%, -50%);
+  min-height: 32px;
+  height: 13%;
+  width: 40%;
+  font-size: 15px;
+  padding: 0;
+  color: white;
+  background: #126687;
+  border-radius: 10px;
+  cursor: grab;
+}
+.jr-meter i {
+  background: #c1d9e0;
+  height: 14px;
+  flex: 1;
+  border-radius: 10px;
+  overflow: hidden;
+}
+.jr-meter b {
+  display: block;
+  background: #d67022;
+  height: 100%;
+}
+#jr-reading {
+  font-size: 17px;
+  font-weight: bold;
+  margin: 8px 0;
+}
+#jr-tools,
+.jr fieldset div {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+#jr-tools {
+  margin-bottom: 10px;
+}
+.jr-meter {
+  flex-basis: 100%;
+}
+.jr fieldset {
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  margin: 0 0 13px;
+}
+.jr legend {
+  font-weight: bold;
+  margin-bottom: 4px;
+}
+#swing .jr button {
+  font-size: clamp(14px, 1.5vw, 17px);
+  padding: 7px 10px;
+  min-height: 44px;
+}
+#swing .jr button[aria-pressed='true'] {
+  background: #17526b;
+  color: white;
+}
+#swing #jr-run,
+#swing #jr-save {
+  background: #00695f;
+  color: white;
+  width: 100%;
+}
+.jr h2 {
+  font-size: 18px;
+  margin: 14px 0 8px;
+}
+.jr textarea {
+  display: block;
+  font: inherit;
+  width: 100%;
+  margin: 6px 0;
+  padding: 8px;
+  border: 1px solid #829ca8;
+  border-radius: 10px;
+}
+#jr-extra {
+  overflow-wrap: anywhere;
+}
+@media (max-width: 760px) {
+  #swing .jr {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

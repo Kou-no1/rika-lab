@@ -41,6 +41,7 @@ with sync_playwright() as pw:
    p.click('#sw-'+tab)
    for lab,coords,expected in rows:
     p.click('[data-lab3='+lab+']')
+    if lab in ('compression','melting') and p.locator('[data-mode=detail]').count(): p.click('[data-mode=detail]')
     drag(*coords)
     p.locator('#bx-pin').press('Enter');p.click('#bx-run')
     out=p.inner_text('#bx-result')
@@ -58,7 +59,7 @@ with sync_playwright() as pw:
    for tab in cases:
     p.locator('#sw-'+tab).evaluate('b=>b.click()')
     assert p.evaluate("""()=>[...document.querySelectorAll('[data-lab3]:not([hidden])')].every(b=>{
-     b.click();document.getElementById('bx-pin').dispatchEvent(new Event('input'));document.getElementById('bx-run').click();
+     b.click();document.querySelector('[data-mode=detail]')?.click();document.getElementById('bx-pin').dispatchEvent(new Event('input'));document.getElementById('bx-run').click();
      return document.documentElement.scrollWidth<=innerWidth && document.querySelector('#bx-result').textContent.length>0})"""),(w,tab)
   assert not errors,errors
   p.close()

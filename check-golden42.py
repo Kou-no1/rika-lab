@@ -42,7 +42,7 @@ reduce=>{
   }
   const select=id=>{
     bench.group(ids[id]);
-    buttons().find(b=>b.dataset.lab3===id).click();
+    buttons().find(b=>b.dataset.lab3===id).click();document.querySelector('[data-mode=detail]')?.click();
     stage.scrollIntoView({block:'center'});
   };
   const predict=()=>{

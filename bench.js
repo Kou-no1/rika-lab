@@ -160,10 +160,39 @@ const LabBench = {
         );
       draw();
     }
-    function select(key) {
+    let junior;
+    const detail = root.querySelector('section');
+    const adultPanel = get('note').parentElement;
+    const modes = document.createElement('div');
+    modes.className='jr-modes';
+    const elementary = document.createElement('div');
+    detail.before(modes, elementary);
+    function select(key, detailed = false) {
       stop();
 
+      junior?.dispose();
+      junior = null;
       id = key;
+      modes.replaceChildren();
+      const available = !classroom && Object.hasOwn(Junior.activities, key);
+      modes.hidden = !available;
+      if (available) {
+        for (const [value, label] of [[false,'小4'],[true,'くわしく']]) {
+          const button = document.createElement('input');
+          button.type = 'button';
+          button.value = label;
+          button.dataset.mode = value ? 'detail' : 'grade4';
+          button.setAttribute('aria-pressed', String(value === detailed));
+          button.onclick = () => select(key, value);
+          modes.append(button);
+        }
+      }
+      detail.hidden = adultPanel.hidden = available && !detailed;
+      if (detail.hidden) {
+        root.querySelectorAll('[data-lab3]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.lab3===key)));
+        junior = Junior.mount(elementary,key,null,Junior.stores?.[key]);
+        return;
+      }
       active = labs[id];
       lab = active.meta;
       c = core.defaults(id);
@@ -331,6 +360,7 @@ const LabBench = {
     get('probe').oninput = () => active.moveProbe?.();
     get('hear').onclick = () => playTone({ ...c });
     function stop() {
+      junior?.stop();
       cancelAnimationFrame(frame);
       stopTone();
       drag = null;
@@ -393,6 +423,7 @@ const LabBench = {
       stop,
       redraw: draw,
       dispose() {
+        junior?.dispose();
         watch.disconnect();
         stop();
         observer.disconnect();

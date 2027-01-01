@@ -168,7 +168,7 @@ const LabBench = {
     const elementary = document.createElement('div');
     detail.before(modes, elementary);
     function select(key, detailed = false) {
-      stop();
+      if (!junior) stop();
 
       junior?.dispose();
       junior = null;

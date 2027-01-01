@@ -1,5 +1,5 @@
 importScripts('./clips.js?v=0.43.0');
-const CACHE='manabitane-s04-v0430';const FILES=['./grade4.css?v=0.43.0','./grade4-model.js?v=0.43.0','./grade4.js?v=0.43.0','./grade4-air.js?v=0.43.0','./qrcode.js?v=0.43.0','./QR-LICENSE.txt','./class.css?v=0.43.0','./class-mode.js?v=0.43.0','./heat.css?v=0.43.0','./heat-model.js?v=0.43.0','./heat-log.js?v=0.43.0','./heat-play.js?v=0.43.0','./bench-log.js?v=0.43.0','./labs/kit.js?v=0.43.0',
+const CACHE='manabitane-s04-v0430';const FILES=['./grade4-ice.js?v=0.43.0','./grade4.css?v=0.43.0','./grade4-model.js?v=0.43.0','./grade4.js?v=0.43.0','./grade4-air.js?v=0.43.0','./qrcode.js?v=0.43.0','./QR-LICENSE.txt','./class.css?v=0.43.0','./class-mode.js?v=0.43.0','./heat.css?v=0.43.0','./heat-model.js?v=0.43.0','./heat-log.js?v=0.43.0','./heat-play.js?v=0.43.0','./bench-log.js?v=0.43.0','./labs/kit.js?v=0.43.0',
 './labs/optics-common.js?v=0.43.0',
 './labs/piston-common.js?v=0.43.0',
 './labs/pulley.js?v=0.43.0',

@@ -49,7 +49,7 @@ with sync_playwright() as pw:
         low = []
         for lab in ids:
             p = b.new_page(viewport={'width': width, 'height': height}, reduced_motion='reduce')
-            p.goto(URL + f'#class={lab}&hide=1')
+            p.goto(URL + f'#class={lab}&hide=1' + ('&mode=detail' if lab in ('compression','melting') else ''))
             p.locator('#class-show').wait_for(state='attached')
             if lab == 'heatrod':
                 p.click('[data-ht-guess="0"]')

@@ -113,3 +113,13 @@ v0.37.0 を公開。「物質を調べる」に3実験を追加。既存の計�
 ### 今後の改善項目
 
 - ホーム画面の「最初の実験」ボタンは、320px幅で最初の画面に入らない。実験タブと装置の下にあるため。手元の計測では320〜1440pxのどの幅でも最初の画面の外だった。browser-smoke.cjs の期待値は、v0.43.0でこのボタンから実験タブに変えている。
+
+## v0.44.0 小4理科（開発版）
+
+- 実験IDと従来の計算・ミッションを維持。30実験、従来の76件＋金属の2件＋小4の6件で84ミッション。配信キャッシュは `manabitane-s04-v0440`。
+- `grade4-model.js` の press / sample が2Dと3Dの共通入力。空気は20→16/13/10 mL、水は20 mL。手ごたえは押す強さに対応する空気の圧縮比から1を引いた相対量。水は同じ力の段階で示す。
+- 氷を−10℃から加熱。比熱2.1、融解熱334、水の比熱4.18、蒸発熱2256（J、g、K）。質量あたりの区切りは21、355、773、973 J/g。弱100 W、強200 W。モデル1秒を10 msで再生。攪拌を仮定し、放熱と沸騰前の蒸発は無視。最後に蒸発する割合は200/2256。実測とは異なる。
+- `class-mode.js` は2件のみ mode=grade4/detail。省略時は volume / mass / energy があれば詳細、それ以外は小4。異なるモードの条件の混在は拒否。
+- `grade4-log.js` は manabitane.s04.compression.grade4.v1 と manabitane.s04.melting.grade4.v1。バックアップは compressionGrade4 と meltingGrade4。記録IDの和集合から最新100件、達成IDは和集合。破損時は上書きしない。
+- 3D再ビルドは three@0.186.1 と esbuild@0.28.2 を使い `esbuild swing3d.src.js --bundle --minify --outfile=swing3d.js`。配信に外部接続は不要。
+- `node --test test*.cjs`、ローカル配信で `python check-grade4.py URL [画像出力先]`。更新検査は `python qa/check-upgrade.py ../v43 v0.43.0`。旧版の検査では対象2件の「くわしく」を使い、goldenのJSONは変更しない。

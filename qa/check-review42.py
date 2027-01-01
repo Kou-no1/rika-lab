@@ -117,7 +117,7 @@ with sync_playwright() as w:
         assert p.evaluate("""()=>{const c=ClassMode.parse(LabCore,new URL(document.querySelector('#sw-pane .class-maker textarea').value).hash).conditions;return Object.keys(c).filter(k=>c[k]!==ClassMode.defaults(LabCore,'pendulum')[k]).length<=1}""")
     # Collect actual UI-created records from the 26 label exercises plus remaining three.
     for id in ['lever','spring','pendulum']:
-        p.goto(url+'?record#class='+id+('&angle=60' if id=='pendulum' else '')+'&hide=1')
+        p.goto(url+'?record#class='+id+('&angle=60' if id=='pendulum' else '&mode=detail' if id in ('compression','melting') else '')+'&hide=1')
         if id=='lever':
             p.locator('[data-lv-guess]').first.click();p.click('#lv-run')
         elif id=='spring':

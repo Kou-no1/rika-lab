@@ -74,11 +74,17 @@ Junior.activities.melting = {
         boil = s.state === '沸騰',
         temp = +s.temp.toFixed(1),
         height = c.ice === 100 ? 64 : 116;
-      const top = 202 - height * s.water;
-      const side = 32 * Math.cbrt(s.ice);
-      const cubes = Array.from({ length: c.ice === 100 ? 8 : 16 }, (_, i) => [
-        99 + (i % 4) * 35,
-        Math.max(69, top) - side * (0.5 + Math.floor(i / 4)),
+      // 水面は液体に加え、浮いた氷が押しのける水の分も含める。
+      const wet = s.water > 0;
+      const top = wet ? 202 - height * (s.water + s.ice) : 202;
+      const rows = c.ice === 100 ? 2 : 4;
+      const side = (height / rows - 2) * Math.cbrt(s.ice);
+      const pitch = side + 2;
+      // 氷だけのときは底から積む。水があれば最上段の約1割だけ水面に出す。
+      const first = wet ? top - side * 0.1 : 202 - rows * pitch + 2;
+      const cubes = Array.from({ length: rows * 4 }, (_, i) => [
+        100 + (i % 4) * 34,
+        first + side / 2 + pitch * Math.floor(i / 4),
       ]);
       const bubbles = Array.from({ length: 12 }, (_, i) => [
         98 + ((i * 17) % 125),
@@ -98,9 +104,9 @@ Junior.activities.melting = {
  ${s.ice ? cubes.map(([x, y]) => `<rect x="${x - side / 2}" y="${y - side / 2}" width="${side}" height="${side}" rx="4" fill="#d2f5ff" stroke="#5299b5"/>`).join('') : ''}
  <path d="M226 185V18" stroke="#afd3df" stroke-width="11" stroke-linecap="round"/><path d="M226 186V${level}" stroke="#ce4319" stroke-width="5"/><circle cx="226" cy="188" r="8" fill="#ce4319"/>
  ${boil ? bubbles.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="4" fill="none" stroke="white" stroke-width="2"/>`).join('') + mist.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="6" fill="#bbd6df" opacity=".7"/>`).join('') : ''}</g>
- ${[0, 50, 100].map((k) => `<path d="M234 ${186 - 1.42 * (k + 10)}h9" stroke="#123e53"/><text x="246" y="${191 - 1.42 * (k + 10)}">${k}℃</text>`).join('')}
+ ${[0, 50, 100].map((k) => `<path d="M234 ${186 - 1.42 * (k + 10)}h9" stroke="#123e53"/><text class="jr-scale" x="246" y="${191 - 1.42 * (k + 10)}">${k}℃</text>`).join('')}
  ${boil ? '<text x="4" y="20">湯気</text><text x="4" y="38">水の粒</text><path d="M50 30H135M55 171H113" stroke="#183647"/><text x="4" y="163">あわ</text><text x="4" y="189">水蒸気</text>' : ''}
- <text x="245" y="${Math.max(18, level - 9)}" style="fill:#b03713">${temp}℃</text>`,
+ <text x="296" y="${level + 5}" style="fill:#b03713">${temp}℃</text>`,
       );
       $('#jr-reading').textContent = started
         ? mins(t) +
@@ -129,6 +135,7 @@ Junior.activities.melting = {
     function play() {
       stop();
       reflect(false);
+      heat.hidden = true;
       pause.textContent = '一時停止';
       start = performance.now() - t * 10;
       function tick(now) {
@@ -167,11 +174,14 @@ Junior.activities.melting = {
     return {
       reset,
       stop,
-      history,
+      afterSave() {
+        history();
+        // 入力を残したまま同じ条件で最初から温め直せるようにする。
+        heat.hidden = false;
+      },
       run() {
         reset();
         started = true;
-        heat.hidden = true;
         $('#jr-tools').hidden = false;
         extra.innerHTML =
           '<div id="jr-graph"></div><label>記録を重ねる（茶色の破線）<select id="jr-overlay"></select></label>';

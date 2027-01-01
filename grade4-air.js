@@ -11,7 +11,7 @@ Junior.activities.compression = {
   tools:
     '<button id="jr-hold">押したままにする</button><button id="jr-release">手を放す</button><div class="jr-meter">手ごたえ <i><b></b></i></div>',
   note: '模式図です。点は空気の様子を表しています。押す強さは実物の器具の耐圧を示しません。',
-  create({ $, c, stage, render, reflect, locked, sync, ready, sealed, run, store }) {
+  create({ $, c, stage, render, reflect, clearReflection, locked, ready, sealed, run, store }) {
     let level = 0,
       timer,
       drag;
@@ -48,7 +48,7 @@ Junior.activities.compression = {
       grip.style.top = (y - 36) / 2.6 + '%';
       grip.disabled = hold.disabled = !ready();
       release.disabled = !n;
-      $('.jr-meter b').style.width = v.resistance * 100 + '%';
+      $('.jr-meter b').style.width = (finished ? Grade4.press(c) : v).resistance * 100 + '%';
       $('.jr-meter').hidden = !n && !finished;
       $('#jr-reading').textContent = finished
         ? `押したとき ${Grade4.press(c).volume} mL → 放した後 20 mL`
@@ -93,8 +93,11 @@ Junior.activities.compression = {
       const distance = ((e.clientY - drag.y) * 260) / stage.clientHeight;
       if (distance < 4) return;
       if (!locked('force')) {
-        c.force = distance < 38 ? 1 : distance < 66 ? 2 : 3;
-        sync();
+        const next = distance < 38 ? 1 : distance < 66 ? 2 : 3;
+        if (next !== c.force) {
+          c.force = next;
+          clearReflection();
+        }
       }
       if (!sealed()) draw(c.force);
     };
@@ -144,7 +147,7 @@ Junior.activities.compression = {
         timer = setTimeout(finish, 1350);
       },
       stop,
-      history,
+      afterSave: history,
       snapshot: () => Grade4.press(c),
     };
   },

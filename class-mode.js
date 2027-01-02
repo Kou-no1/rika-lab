@@ -1,16 +1,21 @@
 const ClassMode = (() => {
+  const school = typeof module === 'undefined' ? SchoolModel : require('./school-model');
+  const added = id => school.ids.includes(id);
   const grade = typeof module === 'undefined' ? Grade4 : require('./grade4-model');
   const dual = id => Object.hasOwn(grade.specs,id);
   const infer = keys => ['volume','mass','energy'].some(k=>keys.includes(k)) ? 'detail' : 'grade4';
   const pendulumBase = { length: 40, mass: 100, angle: 10 };
   function defaults(core, id) {
+    if(added(id)) return school.defaults(id);
     return id === 'pendulum' ? { ...pendulumBase } : core.defaults(id);
   }
   function fieldsFor(core, id) {
+    if(added(id)) return school.specs[id].fields;
     return core.experiments[id].variables.map(v => id === 'pendulum' && v.id === 'angle'
       ? {...v, initial: 10, values: [10, 20, 30, 40, 50, 60]} : v);
   }
   function validate(core, id, conditions) {
+    if(added(id)) return school.validate(id,conditions);
     if (id !== 'pendulum') return core.validateConditions(id, conditions);
     if (!fieldsFor(core,id)[2].values.includes(conditions.angle) ||
         Object.keys(pendulumBase).filter(k => conditions[k] !== pendulumBase[k]).length > 1)
@@ -21,7 +26,7 @@ const ClassMode = (() => {
     if (!hash.startsWith('#class=') || hash.includes('&&') || hash.endsWith('&')) return null;
     const params = new URLSearchParams(hash.slice(1)),
       id = params.get('class');
-    if (!core.ids.includes(id) || new Set(params.keys()).size !== params.size) return null;
+    if ((!core.ids.includes(id) && !added(id)) || new Set(params.keys()).size !== params.size) return null;
     if (params.has('mode') && (!dual(id) || !['grade4','detail'].includes(params.get('mode')))) return null;
     const mode = dual(id) ? params.get('mode') || infer([...params.keys()]) : null;
     const small = mode==='grade4';
@@ -148,7 +153,7 @@ const ClassMode = (() => {
     document.body.classList.add('class-mode');
     main.innerHTML =
       '<div class="class-top"><strong></strong><button id="class-full" hidden>全画面</button><button id="class-exit">ふつうの画面へ</button></div><div id="swing"></div><p role="alert" id="bench-warning"></p>';
-    main.querySelector('strong').textContent = core.experiments[config.id].name;
+    main.querySelector('strong').textContent = (school.specs[config.id] || core.experiments[config.id]).name;
     const full = document.getElementById('class-full');
     if (document.fullscreenEnabled && document.documentElement.requestFullscreen) {
       full.hidden = false;

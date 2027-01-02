@@ -55,14 +55,14 @@ with sync_playwright() as w:
  const changed=new Promise(resolve=>navigator.serviceWorker.addEventListener('controllerchange',()=>resolve(true),{once:true}));
  await r.update(); return changed}""")
     p.reload()
-    assert "v0.44.0" in p.content() and state()[1] == before[1]
+    assert "v0.45.0" in p.content() and state()[1] == before[1]
     print("updated", state()[0])
     p.context.set_offline(True)
     # set_offlineだけではService Workerの通信が残ることがあるため、配信も止める。
     server.shutdown()
     server.server_close()
     p.reload()
-    assert state()[1] == before[1] and "v0.44.0" in p.content()
+    assert state()[1] == before[1] and "v0.45.0" in p.content()
     p.click("#notebook")
     assert p.locator("#bench-notes article").count() == 2
     p.click("#home")
@@ -97,5 +97,10 @@ with sync_playwright() as w:
         assert q.evaluate("localStorage.getItem(BenchLog.KEY)") == before[1]
         q.close()
     assert not errors, errors
+    for lab in ["magnet","windrubber","weight","combustion","metalsolution"]:
+        q = p.context.new_page()
+        q.goto(home + "#class=" + lab + "&hide=1")
+        q.wait_for_selector(".school #jr-run")
+        q.close()
     print("PASS offline class", len(urls), "and both grade 4 activities")
     b.close()

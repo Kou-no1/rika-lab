@@ -56,7 +56,7 @@ with sync_playwright() as pw:
                     p.select_option('#jr-overlay',index=1)
                     assert p.locator('#jr-graph polyline').count()==2
                 save(0)
-    assert '6 / 84' in p.inner_text('#bench-stats').replace('\n',' '),p.inner_text('#bench-stats')
+    assert '6 / 99' in p.inner_text('#bench-stats').replace('\n',' '),p.inner_text('#bench-stats')
     p.click('#notebook')
     assert p.locator('.jr-record').count()==6
     assert '比べた <記録>' in p.locator('.jr-record').first.inner_text()

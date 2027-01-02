@@ -21,7 +21,7 @@
         box(x + 3, y, 11, 2, steel);
       }
       if (c.scene === 1) {
-        const x = 279 - 99 * Math.min(t, 0.7) + (c.left !== c.right ? 210 : -58) * Math.max(0, t - 0.7);
+        const x = 279 - 99 * Math.min(t, 0.7) + (c.left !== c.right ? 210 : -79) * Math.max(0, t - 0.7);
         bar(90, 135, c.left);
         bar(x, 135, c.right);
         return [x, 135, -100, 0];
@@ -30,8 +30,13 @@
         const y = 65 + 65 * t;
         bar(180, y, false);
         for (let i = 0; i < c.paper; i++) box(180, 153 + i * 9, 194, 7, gold);
-        for (let i = 0; i < 8; i++)
-          clip(70 + i * 31, 226 - (i < p.clips ? Math.max(0, (t - 0.5) * 2) * (69 - c.paper * 9) : 0));
+        for (let i = 0; i < 8; i++) {
+          const rise = i < p.clips ? Math.max(0, (t - 0.5) * 2) : 0;
+          const row = Math.floor(i / 4);
+          const from = 70 + i * 31;
+          const target = 180 + ((i % 4) - (Math.min(4, p.clips) - 1) / 2) * 24;
+          clip(from + (target - from) * rise, 226 - rise * (73 - c.paper * 9 - row * 12));
+        }
         return [180, y, 0, 65];
       }
       if (c.scene === 3) {
@@ -44,7 +49,7 @@
         return [x, y, step ? 146 : -95, step ? 65 : 0];
       }
       const x = 76 + 145 * t,
-        ox = 289 - (c.item < 2 ? 19 * t : 0);
+        ox = 305 - (c.item === 0 ? 25 * t : c.item === 1 ? 17 * t : 0);
       bar(x, 125, false);
       if (!c.item) clip(ox, 125);
       else if (c.item === 3) ball(ox, 125, 34, 34, '#b76537');
@@ -59,7 +64,9 @@
   SchoolPlay.activities.windrubber = {
     question: '車はどこで止まるかな？',
     draw({ box, ball, label }, c, p, t) {
-      const x = 40 + p.meters * 28 * (1 - (1 - t) ** 2);
+      const launch = c.scene ? Math.max(0, (t - 0.32) / 0.68) : t;
+      const pull = c.scene ? (1 + c.stretch) * 22 : 0;
+      const x = 40 + pull * Math.max(0, 1 - t / 0.32) + p.meters * 28 * (1 - (1 - launch) ** 2);
       box(180, 181, 344, 7, ink);
       for (let i = 0; i <= 10; i++) {
         box(40 + i * 28, 197, 2, 13, ink);
@@ -72,8 +79,10 @@
         for (let i = 0; i <= c.wind; i++)
           box(x - 22 - Math.min(x - 28, 30), 85 + i * 15, Math.min(56, x - 25), 4, teal);
       } else {
-        for (let i = 0; i <= c.bands; i++)
-          box(46, 68 + 14 * i, (22 + 22 * c.stretch) * (1 - Math.min(1, t * 4)) + 6, 6, gold);
+        for (let i = 0; i <= c.bands; i++) {
+          const length = pull * Math.min(1, t / 0.32) * Math.max(0, 1 - launch * 6);
+          box(40 + pull - length / 2, 100 + i * 10, length + 5, 5, gold);
+        }
         label(106, 40, ['5 cm', '10 cm', '15 cm'][c.stretch]);
       }
       box(x, 150, 60, 24, red, 9);
@@ -81,7 +90,8 @@
         ball(x + a, 166, 22, 22, ink);
         ball(x + a, 166, 9, 9, gold);
       }
-      return [40, 145, 100, 0];
+      box(x, 183, 3, 14, red);
+      return [x, 145, c.scene ? -pull / 0.32 : p.meters * 28, 0];
     },
   };
   SchoolPlay.activities.weight = {

@@ -123,3 +123,12 @@ v0.37.0 を公開。「物質を調べる」に3実験を追加。既存の計�
 - `grade4-log.js` は manabitane.s04.compression.grade4.v1 と manabitane.s04.melting.grade4.v1。バックアップは compressionGrade4 と meltingGrade4。記録IDの和集合から最新100件、達成IDは和集合。破損時は上書きしない。
 - 3D再ビルドは three@0.186.1 と esbuild@0.28.2 を使い `esbuild swing3d.src.js --bundle --minify --outfile=swing3d.js`。配信に外部接続は不要。
 - `node --test test*.cjs`、ローカル配信で `python check-grade4.py URL [画像出力先]`。更新検査は `python qa/check-upgrade.py ../v43 v0.43.0`。旧版の検査では対象2件の「くわしく」を使い、goldenのJSONは変更しない。
+
+## v0.45.0 小3・小6（下書き）
+
+- 基点 e6f2d16。追加5件×3ミッションで35実験・99ミッション。既存の core.js、従来の授業セット、goldenの基準は維持。
+- school-model.js に場面、条件、予想、学習用の例、比較と達成判定をまとめた。条件は選択肢の0始まりの番号。ゴム2本の距離は例として3・7・10 m。物の重さの比較は各場面で2種類以上を記録する。水酸化ナトリウム水溶液では両金属を調べて初めて「鉄だけ」を達成。アルミと固体の磁石への反応だけでは違いを判定しない。
+- school-play.js と school-grade3.js、school-grade6.js で操作と共通の図形を生成。school3d.src.js は同じ状態を読み、WebGL2を使えない場合や失った場合はSVGに戻す。再ビルド方法はv0.44.0と同じ。
+- Grade4Log.open の追加モデル引数で、manabitane.s04.<id>.school.v1 に新しい順に100件ずつ保存。JSONの <id>School はIDが同じ記録を重複させず追加復元。達成は和集合。既存の保存キーの移行なし。
+- 配信キャッシュ manabitane-s04-v0450。node --test test*.cjs、ローカル配信のURLで python check-school.py URL、python qa/check-upgrade.py /path/to/v044 v0.44.0。更新検査は旧版の保存内容を照合してから配信を止めて授業URLを開く。
+- 授業前に使用教科書の表記・手順・例の数値、iPadとChromebookでの操作、音声と投影QRの読み取りを確認する。

@@ -11,7 +11,7 @@ const SchoolPlay = (() => {
     root.innerHTML = `<section class="jr school"><div class="jr-scene"><div class="jr-title"><strong>${spec.name}</strong><span id="jr-kind">2D</span></div>
 <div class="jr-stage"><canvas hidden id="jr-canvas"></canvas><svg viewBox="0 0 360 260" aria-hidden="true"></svg><button class="handle" disabled></button></div>
 <div id="jr-tools"><button id="pause" hidden>とめる</button></div><div role="status" id="jr-reading"></div>
-<small>数はれいです。${act.note || ''}</small><div id="jr-extra"></div></div>
+<small>数はれい（例）です。${act.note || ''}</small><div id="jr-extra"></div></div>
 <div class="sw-controls"><h1>${act.question}</h1>${spec.grade === 3 ? '<button id="read">よみあげる</button>' : ''}
 <div class="fields"></div><div class="predict"></div><button id="jr-run" disabled></button>
 <div id="jr-reflect" hidden><h2>見つけたきまり</h2><div class="rules"></div>
@@ -116,7 +116,7 @@ ${lesson ? '' : '<details class="jr-missions"><summary>ミッション</summary>
       raf = 0;
       drag = null;
       if (spoken) window.speechSynthesis?.cancel();
-      sync();
+      if (p) sync();
     }
     function reset(clear = true) {
       stop();
@@ -143,7 +143,7 @@ ${lesson ? '' : '<details class="jr-missions"><summary>ミッション</summary>
       reading.textContent =
         guess == null
           ? 'よそうをえらぼう。'
-          : '点線のところを動かそう。' + p.action + 'ボタンでもできるよ。';
+          : 'てんせんのところを動かそう。「' + p.action + '」ボタンでもできるよ。';
       draw();
       sync();
     }
@@ -196,8 +196,11 @@ ${lesson ? '' : '<details class="jr-missions"><summary>ミッション</summary>
         controls?.reset();
         reflect.hidden = true;
         $('#jr-extra').textContent = '';
+        $('#jr-saved').textContent = '';
       }
+      if (spoken) window.speechSynthesis?.cancel();
       reading.textContent = 'かんさつしよう。';
+      draw();
       const from = t,
         origin = performance.now();
       function frame(now) {
@@ -221,7 +224,7 @@ ${lesson ? '' : '<details class="jr-missions"><summary>ミッション</summary>
       const { x, y, dx, dy } = drag;
       const fraction =
         (((e.clientX - x) * dx + (e.clientY - y) * dy) * 360) / stage.clientWidth / (dx * dx + dy * dy);
-      t = Math.max(0, Math.min(0.94, fraction));
+      t = Math.max(0, Math.min(id === 'windrubber' && c.scene ? 0.32 : 0.94, fraction));
       draw();
     };
     grip.onpointercancel = () => {
@@ -248,6 +251,7 @@ ${lesson ? '' : '<details class="jr-missions"><summary>ミッション</summary>
         i = +b.dataset.index;
       if (k === 'rule') {
         rule = i;
+        $('#jr-saved').textContent = '';
         sync();
         return;
       }
@@ -259,7 +263,10 @@ ${lesson ? '' : '<details class="jr-missions"><summary>ミッション</summary>
         reset();
       }
     };
-    words.oninput = sync;
+    words.oninput = () => {
+      $('#jr-saved').textContent = '';
+      sync();
+    };
     save.onclick = () => {
       try {
         store.add(entry());

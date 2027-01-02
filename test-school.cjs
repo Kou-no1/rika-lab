@@ -68,3 +68,16 @@ test('長さと本数の両方を変えたら比較しない', () => {
   });
   assert.equal(m.achieved('windrubber', row(1, 1), [row(0, 0)])[1], false);
 });
+const mode = require('./class-mode'),
+  core = require('./core');
+for (const id of m.ids)
+  test(id + ' 授業リンクと固定、誤った条件の拒否', () => {
+    const conditions = Object.fromEntries(m.specs[id].fields.map((f) => [f.id, f.values.at(-1)]));
+    const config = { id, conditions, lock: Object.keys(conditions), hide: true };
+    const link = mode.build(core, config);
+    assert.deepEqual(mode.parse(core, link), config);
+    for (const key of Object.keys(conditions))
+      assert.equal(mode.parse(core, '#class=' + id + '&' + key + '=999'), null);
+    assert.equal(mode.parse(core, link + '&mode=detail'), null);
+    assert.equal(mode.parse(core, link + '&words=abc'), null);
+  });

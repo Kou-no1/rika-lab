@@ -41,7 +41,7 @@ with sync_playwright() as pw:
         p.on('pageerror', lambda e: errors.append(str(e)))
         p.on('console', lambda m: errors.append(m.text) if m.type == 'error' else None)
         p.goto(URL)
-        assert '/ 84' in p.inner_text('#bench-stats')
+        assert '/ 99' in p.inner_text('#bench-stats')
         p.click('#sw-heat')
         p.locator('.ht-stage').first.wait_for()
         assert p.text_content('#ht-kind') == kind, p.text_content('#ht-kind')
@@ -131,7 +131,7 @@ with sync_playwright() as pw:
         p.locator('#sw-heat-pane > section').screenshot(path=f'{SHOTS}/heat-compare.png')
     # 研究記録と再読込
     p.reload()
-    assert '/ 84' in p.inner_text('#bench-stats')
+    assert '/ 99' in p.inner_text('#bench-stats')
     p.click('#notebook')
     assert p.locator('#heat-notes article').count() == 2
     p.locator('[data-delete-heat]').first.click()

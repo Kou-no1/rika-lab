@@ -9,6 +9,7 @@ on:
       - 'dev/s04-v042-*'
       - 'dev/s04-v043-*'
       - 'dev/s04-v044-*'
+      - 'dev/s04-v045-*'
 permissions:
   contents: read
 jobs:
@@ -20,4 +21,4 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: node --test test.cjs test-motion.cjs test-lever.cjs test-bench.cjs test-journal.cjs test-labs.cjs test-class.cjs test-heat.cjs test-heat-log.cjs test-grade4.cjs
+      - run: node --test test.cjs test-motion.cjs test-lever.cjs test-bench.cjs test-journal.cjs test-labs.cjs test-class.cjs test-heat.cjs test-heat-log.cjs test-grade4.cjs test-school.cjs

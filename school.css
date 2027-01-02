@@ -1,0 +1,38 @@
+#swing .school .handle {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  width: 23%;
+  height: 24%;
+  background: transparent;
+  box-shadow: none;
+  touch-action: none;
+  cursor: grab;
+  border: 2px dashed #124960;
+  border-radius: 20px;
+}
+#swing .school .handle:disabled {
+  opacity: 0;
+  pointer-events: none;
+}
+#swing .school .jr-stage {
+  width: min(100%, 74vh);
+  max-height: none;
+}
+#swing .school button {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+.school fieldset,
+.school legend {
+  max-width: 100%;
+}
+.school .jr-scene,
+.school .sw-controls {
+  overflow-wrap: anywhere;
+}
+.school #jr-extra p {
+  background: #fff;
+  padding: 10px;
+  border-radius: 10px;
+}

@@ -1,3 +1,4 @@
+import "./school3d.src.js";
 import "./grade4-3d.src.js";
 import {acquire} from "./bench3d.src.js";
 import "./spring3d.src.js";

@@ -1,12 +1,14 @@
 const Grade4Log = (() => {
-  const model = typeof module === 'undefined' ? Grade4 : require('./grade4-model');
-  function open(storage, id, notify = () => {}) {
-    const key = 'manabitane.s04.' + id + '.grade4.v1',
-      field = id + 'Grade4',
+  const grade4 = typeof module === 'undefined' ? Grade4 : require('./grade4-model');
+  function open(storage, id, notify = () => {}, school = null) {
+    const model = school || grade4;
+    const label = school ? model.specs[id].name : '小4';
+    const key = 'manabitane.s04.' + id + (school ? '.school.v1' : '.grade4.v1'),
+      field = id + (school ? 'School' : 'Grade4'),
       air = id === 'compression',
-      mission = (i) => id + '-g4-' + i;
+      mission = (i) => id + (school ? '-school-' : '-g4-') + i;
     const bad = () => {
-      throw Error('小4の記録を確認してください');
+      throw Error(label + 'の記録を確認してください');
     };
     function validate(s) {
       if (
@@ -29,11 +31,17 @@ const Grade4Log = (() => {
           r.words.length > 300 ||
           ![0, 1].includes(r.rule) ||
           !Array.isArray(r.prediction) ||
-          r.prediction.length !== (air ? 3 : 2) ||
-          r.prediction.some((x, i) => !Number.isInteger(x) || x < 0 || x > (i === 2 ? 1 : 2))
+          r.prediction.length !== (school ? 1 : air ? 3 : 2) ||
+          r.prediction.some(
+            (x, i) =>
+              !Number.isInteger(x) ||
+              x < 0 ||
+              x > (school ? model.result(id, c).options.length - 1 : i === 2 ? 1 : 2),
+          )
         )
           bad();
         seen.add(r.id);
+        if (school) continue;
         if (air) {
           const p = model.press(c);
           if (r.volume !== p.volume || r.level !== p.level || r.resistance !== p.resistance) bad();
@@ -51,7 +59,7 @@ const Grade4Log = (() => {
       raw = storage.getItem(key);
       if (raw !== null) state = validate(JSON.parse(raw));
     } catch {
-      error = '小4の記録が読めないため保存を止めました。';
+      error = label + 'の記録が読めないため保存を止めました。';
     }
     function replace(next) {
       if (error) throw Error(error);
